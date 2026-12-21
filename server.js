@@ -303,22 +303,6 @@ const handler = async (req, res) => {
     }
 
     if ((m === "GET" || m === "HEAD") && (u === "/" || u === "/index.html")) {
-      const parsedUrl = new URL("http://localhost" + req.url);
-      const skipIntro = parsedUrl.searchParams.get("skip_intro") === "1" || parsedUrl.searchParams.get("from_intro") === "1";
-      const cookies = req.headers.cookie || "";
-      const hasVisited = cookies.includes("scc_visited=1") || cookies.includes("scc_onboarded=1") || cookies.includes("scc_lead_id=");
-
-      if (!skipIntro && !hasVisited) {
-        // First-time visitor: redirect to introductory lead capture page with query preserved
-        const qs = parsedUrl.search ? parsedUrl.search : "";
-        res.writeHead(302, {
-          "Location": "/intro" + qs,
-          "Set-Cookie": "scc_visited=1; Path=/; Max-Age=31536000; SameSite=Lax",
-          "Cache-Control": "no-cache, no-store, must-revalidate"
-        });
-        return res.end();
-      }
-
       let h = loadHtml("index.html");
       h = h.replace("<!--PIXEL-->", pixel());
       res.writeHead(200, {
@@ -433,12 +417,14 @@ const handler = async (req, res) => {
     if (m === "POST" && u === "/api/leads") {
       if (limited("lead_" + I, 30, 6e4)) return send(res, 429, { ok: false, error: "Too many requests. Please wait a moment." });
       const b = await body(req);
-      const name = clip(b.name, 100);
+      const firstName = clip(b.first_name, 50);
+      const lastName = clip(b.last_name, 50);
+      const name = clip(b.name || (firstName + " " + lastName).trim(), 100);
       const email = clip(b.email, 120).toLowerCase();
       const rawPhone = clip(b.phone, 30).replace(/[\s()\-]/g, "");
 
       if (name.length < 2) {
-        return send(res, 400, { ok: false, error: "Please enter your full name." });
+        return send(res, 400, { ok: false, error: "Please enter your first and last name." });
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         return send(res, 400, { ok: false, error: "Please enter a valid email address." });
@@ -462,13 +448,15 @@ const handler = async (req, res) => {
       if (!lead) {
         lead = {
           id: "LEAD-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
+          first_name: firstName,
+          last_name: lastName,
           name,
           email,
           phone,
           consent: true,
           consent_at: now,
-          intent: null,
-          intent_at: null,
+          intent: b.intent || null,
+          intent_at: b.intent ? now : null,
           status: "NEW",
           src: clip(b.utm_source || b.src, 60) || "direct",
           fsrc: clip(b.fsrc || b.utm_source || b.src, 60) || "direct",
@@ -477,7 +465,7 @@ const handler = async (req, res) => {
           utm_campaign: clip(b.utm_campaign, 100) || "",
           utm_content: clip(b.utm_content, 100) || "",
           utm_term: clip(b.utm_term, 100) || "",
-          landing: clip(b.landing, 100) || "/intro",
+          landing: clip(b.landing, 100) || "/",
           referrer: clip(b.referrer, 200) || "direct",
           time_on_page: 0,
           first_visit: now,
@@ -488,6 +476,8 @@ const handler = async (req, res) => {
         };
         db.leads.push(lead);
       } else {
+        if (firstName) lead.first_name = firstName;
+        if (lastName) lead.last_name = lastName;
         lead.name = name;
         lead.phone = phone;
         lead.consent = true;
