@@ -90,6 +90,15 @@ body.in #lg{display:none}
 .pw-toggle:hover{background:#f0f0ec;color:#000}
 .pw-toggle:focus-visible{outline:2px solid var(--y);color:#000}
 .draft-note{font-size:11.5px;color:#856404;font-weight:600;margin-left:8px}
+.reg-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:16px;z-index:120}
+.reg-modal.open{display:flex}
+.reg-card{background:#fff;width:min(720px,96vw);max-height:90vh;overflow-y:auto;border-radius:8px;box-shadow:0 24px 50px rgba(0,0,0,.35);padding:24px;border-top:4px solid var(--y)}
+.reg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;border-bottom:1px solid #eee;padding-bottom:12px}
+.reg-head h3{margin:0;font-size:18px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.detail-item{background:#f8f8f5;border:1px solid #e7e6df;border-radius:5px;padding:10px 12px}
+.detail-item small{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--g);margin-bottom:3px}
+.detail-item div{font-size:13px;font-weight:600;color:#111;word-break:break-word}
 </style>
 </head>
 <body>
@@ -211,11 +220,11 @@ body.in #lg{display:none}
   <!-- SECTION: LEAD MANAGEMENT -->
   <section id="sec-leads" style="margin-top:28px">
     <h2>
-      <span>Lead Management &amp; Prospects (<span id="leadsTotalText">0</span>)</span>
+      <span>Form Registrations &amp; Leads (<span id="leadsTotalText">0</span>)</span>
       <button id="btnExportLeadsCsv" class="l" style="font-size:12px">Export Leads CSV</button>
     </h2>
     <div class="bar">
-      <input id="qLeads" placeholder="Search lead name, email, phone, campaign..." style="min-width:260px">
+      <input id="qLeads" placeholder="Search first name, last name, email, phone, campaign..." style="min-width:260px">
       <select id="fltLeadStatus">
         <option value="">All Lead Statuses</option>
         <option value="NEW">NEW</option>
@@ -234,15 +243,16 @@ body.in #lg{display:none}
             <th>Last Name</th>
             <th>Email</th>
             <th>Phone</th>
+            <th>Registered At</th>
+            <th>Consent</th>
+            <th>Order Ref</th>
             <th>Status</th>
             <th>Intent Decision</th>
+            <th>Device</th>
             <th>Time on Page</th>
-            <th>First Touch</th>
-            <th>Last Touch</th>
-            <th>Campaign</th>
-            <th>Medium &amp; Content</th>
-            <th>Created At</th>
+            <th>Source / Campaign</th>
             <th>Last Visit</th>
+            <th>Full Details</th>
           </tr>
         </thead>
         <tbody id="tbodyLeads"></tbody>
@@ -338,6 +348,27 @@ body.in #lg{display:none}
   </section>
 </main>
 
+<div id="regModal" class="reg-modal" role="dialog" aria-modal="true" aria-labelledby="regModalTitle">
+  <div class="reg-card">
+    <div class="reg-head">
+      <div>
+        <h3 id="regModalTitle">Registration Details</h3>
+        <div id="regModalSub" style="font-size:12px;color:var(--g);margin-top:2px"></div>
+      </div>
+      <button type="button" id="regModalClose" class="l" style="padding:5px 10px;font-size:12px">Close</button>
+    </div>
+    <div id="regModalGrid" class="detail-grid"></div>
+    <div style="border-top:1px solid #eee;padding-top:14px">
+      <label for="regNotes" style="display:block;font-size:12px;font-weight:800;margin-bottom:6px">Saved Admin Notes</label>
+      <textarea id="regNotes" rows="3" placeholder="Add follow-up notes, payment remarks, or delivery confirmation..." style="width:100%"></textarea>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button type="button" id="regSaveNotes">Save Notes to Dashboard</button>
+        <span id="regSaveMsg" style="font-size:12px;font-weight:700;color:#155724"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 var STATUS = ["PENDING_PAYMENT","PAYMENT_REPORTED","PAYMENT_CONFIRMED","ACCESS_SENT","COMPLETED","CANCELLED","REFUNDED"];
 var PAID = ["PAYMENT_CONFIRMED","ACCESS_SENT","COMPLETED"];
@@ -351,6 +382,7 @@ var esc = function(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(
 var fmt = function(n){ return "₦" + Math.round(n || 0).toLocaleString("en-NG"); };
 var pct = function(a, b){ return b ? (a / b * 100).toFixed(1) + "%" : "0%"; };
 var dt = function(t){ return t ? new Date(t).toLocaleString("en-NG", { dateStyle: "short", timeStyle: "short" }) : "-"; };
+var dtFull = function(t){ return t ? new Date(t).toLocaleString("en-NG", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "-"; };
 var fmtSecs = function(s){
   if (!s || isNaN(s) || s <= 0) return "< 1m";
   var m = Math.floor(s / 60);
@@ -577,9 +609,13 @@ function renderOrdersTable(){
       '<a href="' + waLink + '" target="_blank" rel="noopener" class="btn-act btn-wa" title="Open chat with customer">💬 Chat</a>' +
     '</div>';
 
+    var spOrd = splitName(o.name);
+    var ordFirst = o.first_name || spOrd.first;
+    var ordLast = o.last_name || spOrd.last;
+    var regTs = o.registered_at || o.created;
     return '<tr>' +
       '<td><b>' + esc(o.id) + '</b></td>' +
-      '<td>' + esc(o.name) + '</td>' +
+      '<td><b>' + esc(o.name) + '</b><br><small style="color:var(--g)">' + esc(ordFirst) + ' / ' + esc(ordLast) + '</small></td>' +
       '<td><div>' + esc(o.email) + '</div><small style="color:var(--g)">' + esc(o.phone) + '</small></td>' +
       '<td><b>' + fmt(o.amount) + '</b></td>' +
       '<td>' + paySelect + '</td>' +
@@ -589,8 +625,8 @@ function renderOrdersTable(){
       '<td><span class="badge-wa ' + (o.wa ? 'yes' : 'no') + '">' + (o.wa ? 'CLICKED' : 'NO') + '</span></td>' +
       '<td><b>' + esc(o.src || "direct") + '</b><br><small style="color:var(--g)">first: ' + esc(o.fsrc || "direct") + '</small></td>' +
       '<td>' + (o.camp ? '<b>' + esc(o.camp) + '</b><br>' : '') + '<small style="color:var(--g)">' + esc(o.content || o.medium || "organic") + '</small></td>' +
-      '<td>' + dt(o.created) + '</td>' +
-      '<td>' + dt(o.confirmed) + '</td>' +
+      '<td>' + esc(dtFull(regTs)) + '</td>' +
+      '<td>' + esc(dtFull(o.confirmed)) + '</td>' +
     '</tr>';
   }).join("");
 }
@@ -610,7 +646,7 @@ function renderLeadsTable(){
   $("leadsTotalText").textContent = filtered.length;
 
   if (!filtered.length) {
-    $("tbodyLeads").innerHTML = '<tr><td colspan="14" class="empty">No leads recorded yet.</td></tr>';
+    $("tbodyLeads").innerHTML = '<tr><td colspan="15" class="empty">No form registrations recorded yet.</td></tr>';
     return;
   }
 
@@ -618,6 +654,7 @@ function renderLeadsTable(){
     var sp = splitName(l.name);
     var firstName = l.first_name || sp.first;
     var lastName = l.last_name || sp.last;
+    var regTs = l.registered_at || l.created;
     var leadStatusSelect = '<select class="sel-lead" data-id="' + esc(l.id) + '">' +
       LEAD_STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join("") +
     '</select>';
@@ -626,10 +663,14 @@ function renderLeadsTable(){
       (l.intent === "READY_NOW" ? 'background:#e8f5e9;color:#1b5e20' :
        l.intent === "BUY_LATER" ? 'background:#e3f2fd;color:#0d47a1' :
        l.intent === "NOT_SURE" ? 'background:#fff3e0;color:#e65100' : 'background:#eee;color:#666') + '">' +
-      (l.intent === "READY_NOW" ? '⚡ Ready Now' :
-       l.intent === "BUY_LATER" ? '⏳ Buy Later' :
-       l.intent === "NOT_SURE" ? '❓ Not Sure' : 'Pending') +
+      (l.intent === "READY_NOW" ? 'Ready Now' :
+       l.intent === "BUY_LATER" ? 'Buy Later' :
+       l.intent === "NOT_SURE" ? 'Not Sure' : 'Pending') +
     '</span>';
+
+    var consentBadge = '<span class="badge-wa ' + (l.consent === false ? 'no' : 'yes') + '">' + (l.consent === false ? 'NO' : 'YES') + '</span>';
+    var ordRef = l.order_id ? '<b>' + esc(l.order_id) + '</b>' : '<span style="color:var(--g)">-</span>';
+    var srcLine = '<b>' + esc(l.src || "direct") + '</b>' + (l.utm_campaign ? '<br><small style="color:var(--g)">' + esc(l.utm_campaign) + '</small>' : '');
 
     return '<tr>' +
       '<td><small>' + esc(l.id) + '</small></td>' +
@@ -637,18 +678,112 @@ function renderLeadsTable(){
       '<td><b>' + esc(lastName) + '</b></td>' +
       '<td>' + esc(l.email) + '</td>' +
       '<td>' + esc(l.phone) + '</td>' +
+      '<td><b>' + esc(dtFull(regTs)) + '</b></td>' +
+      '<td>' + consentBadge + '</td>' +
+      '<td>' + ordRef + '</td>' +
       '<td>' + leadStatusSelect + '</td>' +
       '<td>' + intentBadge + '</td>' +
+      '<td><span class="chip">' + esc(l.dev || "desktop") + '</span></td>' +
       '<td><span class="chip">' + fmtSecs(l.time_on_page) + '</span></td>' +
-      '<td>' + esc(l.fsrc || "direct") + '</td>' +
-      '<td><b>' + esc(l.src || "direct") + '</b></td>' +
-      '<td>' + esc(l.utm_campaign || "-") + '</td>' +
-      '<td><small>' + esc(l.utm_medium || "") + (l.utm_content ? " / " + esc(l.utm_content) : "") + '</small></td>' +
-      '<td>' + dt(l.created) + '</td>' +
-      '<td>' + dt(l.last_visit) + '</td>' +
+      '<td>' + srcLine + '</td>' +
+      '<td>' + esc(dt(l.last_visit)) + '</td>' +
+      '<td><button type="button" class="l btn-act btn-view-lead" data-lead-id="' + esc(l.id) + '">View</button></td>' +
     '</tr>';
   }).join("");
 }
+
+var activeLeadId = null;
+function openLeadModal(leadId){
+  var leads = DB.leads || [];
+  var orders = DB.orders || [];
+  var l = leads.find(function(x){ return x.id === leadId; });
+  if (!l) return;
+  activeLeadId = l.id;
+  var sp = splitName(l.name);
+  var firstName = l.first_name || sp.first;
+  var lastName = l.last_name || sp.last;
+  var linkedOrder = orders.find(function(o){ return (l.order_id && o.id === l.order_id) || (l.email && o.email === l.email); });
+  var regTs = l.registered_at || l.created;
+
+  $("regModalTitle").textContent = (l.name || (firstName + " " + lastName)).trim() + " (" + l.id + ")";
+  $("regModalSub").textContent = "Registered: " + dtFull(regTs);
+  $("regSaveMsg").textContent = "";
+  $("regNotes").value = l.notes || "";
+
+  var fields = [
+    ["First Name", firstName],
+    ["Last Name", lastName],
+    ["Email Address", l.email || "-"],
+    ["Phone / WhatsApp", l.phone || "-"],
+    ["Registered Date & Time", dtFull(regTs)],
+    ["Consent Given", l.consent === false ? "NO" : "YES (" + dtFull(l.consent_at || regTs) + ")"],
+    ["Lead Status", l.status || "NEW"],
+    ["Intent Decision", l.intent || "Pending"],
+    ["Linked Order Ref", linkedOrder ? linkedOrder.id : (l.order_id || "Not created yet")],
+    ["Order Payment Status", linkedOrder ? linkedOrder.status : "-"],
+    ["Order Delivery Status", linkedOrder ? (linkedOrder.delivery_status || "PENDING") : "-"],
+    ["Device Type", l.dev || (linkedOrder && linkedOrder.dev) || "desktop"],
+    ["Time on Page", fmtSecs(l.time_on_page)],
+    ["First Touch Source", l.fsrc || "direct"],
+    ["Last Touch Source", l.src || "direct"],
+    ["UTM Campaign", l.utm_campaign || "-"],
+    ["UTM Medium", l.utm_medium || "-"],
+    ["UTM Content", l.utm_content || "-"],
+    ["UTM Term", l.utm_term || "-"],
+    ["Landing Page", l.landing || "/"],
+    ["Referrer", l.referrer || "direct"],
+    ["First Visit", dtFull(l.first_visit || regTs)],
+    ["Last Visit", dtFull(l.last_visit || regTs)]
+  ];
+
+  $("regModalGrid").innerHTML = fields.map(function(f){
+    return '<div class="detail-item"><small>' + esc(f[0]) + '</small><div>' + esc(f[1]) + '</div></div>';
+  }).join("");
+
+  $("regModal").classList.add("open");
+}
+
+function closeLeadModal(){
+  activeLeadId = null;
+  $("regModal").classList.remove("open");
+}
+
+$("regModalClose").addEventListener("click", closeLeadModal);
+$("regModal").addEventListener("click", function(e){
+  if (e.target === $("regModal")) closeLeadModal();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && $("regModal").classList.contains("open")) closeLeadModal();
+});
+$("tbodyLeads").addEventListener("click", function(e){
+  var btn = e.target.closest("button.btn-view-lead");
+  if (!btn) return;
+  openLeadModal(btn.dataset.leadId);
+});
+$("regSaveNotes").addEventListener("click", async function(){
+  if (!activeLeadId) return;
+  var btn = this;
+  btn.disabled = true;
+  $("regSaveMsg").textContent = "Saving...";
+  try {
+    var notesVal = $("regNotes").value.trim();
+    var res = await api("/api/admin/leads/" + encodeURIComponent(activeLeadId), {
+      method: "PATCH",
+      body: JSON.stringify({ notes: notesVal })
+    });
+    if (res && res.ok) {
+      $("regSaveMsg").style.color = "#155724";
+      $("regSaveMsg").textContent = "Saved to dashboard!";
+      flash("Registration notes saved!", false);
+      pull();
+    }
+  } catch(x){
+    $("regSaveMsg").style.color = "#b00020";
+    $("regSaveMsg").textContent = "Failed to save notes.";
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 function renderAttribution(){
   var orders = DB.orders || [];

@@ -448,6 +448,8 @@ const handler = async (req, res) => {
       }
 
       const now = Date.now();
+      const timeOnPage = Math.min(86400, Math.max(0, +b.time_on_page || 0));
+      const devType = b.dev === "mobile" ? "mobile" : "desktop";
       let lead = db.leads.find(l => l.email === email || l.phone === phone || l.phone === rawPhone);
       if (!lead) {
         lead = {
@@ -462,6 +464,7 @@ const handler = async (req, res) => {
           intent: b.intent || null,
           intent_at: b.intent ? now : null,
           status: "NEW",
+          dev: devType,
           src: clip(b.utm_source || b.src, 60) || "direct",
           fsrc: clip(b.fsrc || b.utm_source || b.src, 60) || "direct",
           utm_source: clip(b.utm_source, 60) || "direct",
@@ -471,7 +474,8 @@ const handler = async (req, res) => {
           utm_term: clip(b.utm_term, 100) || "",
           landing: clip(b.landing, 100) || "/",
           referrer: clip(b.referrer, 200) || "direct",
-          time_on_page: 0,
+          time_on_page: timeOnPage,
+          registered_at: now,
           first_visit: now,
           last_visit: now,
           created: now,
@@ -486,9 +490,16 @@ const handler = async (req, res) => {
         lead.phone = phone;
         lead.consent = true;
         lead.consent_at = lead.consent_at || now;
+        lead.registered_at = lead.registered_at || lead.created || now;
+        lead.dev = devType;
+        if (timeOnPage > 0) lead.time_on_page = Math.max(lead.time_on_page || 0, timeOnPage);
         lead.last_visit = now;
         lead.updated = now;
         if (b.utm_campaign) lead.utm_campaign = clip(b.utm_campaign, 100);
+        if (b.utm_source) lead.utm_source = clip(b.utm_source, 60);
+        if (b.utm_medium) lead.utm_medium = clip(b.utm_medium, 60);
+        if (b.utm_content) lead.utm_content = clip(b.utm_content, 100);
+        if (b.utm_term) lead.utm_term = clip(b.utm_term, 100);
       }
 
       db.events.push({
@@ -638,20 +649,28 @@ const handler = async (req, res) => {
       const product = (db.config && db.config.product) || "STOP CHASING CLIENTS";
       const timeOnPage = Math.min(86400, Math.max(0, +b.time_on_page || 0));
 
+      const now = Date.now();
+      const devType = b.dev === "mobile" ? "mobile" : "desktop";
+      let lead = db.leads.find(l => (b.lead_id && l.id === b.lead_id) || l.email === email || l.phone === phone);
+      const regTime = lead ? (lead.registered_at || lead.created || now) : now;
+
       // Create Order
       const newOrder = {
         id,
-        lead_id: clip(b.lead_id, 50) || "",
+        lead_id: clip(b.lead_id, 50) || (lead ? lead.id : ""),
         first_name: firstName,
         last_name: lastName,
         name,
         email,
         phone,
+        consent: true,
+        consent_at: (lead && lead.consent_at) || now,
+        registered_at: regTime,
         amount: currentPrice,
         product,
         status: "PENDING_PAYMENT",
         delivery_status: "PENDING",
-        created: Date.now(),
+        created: now,
         confirmed: null,
         src: clip(lt.utm_source || b.src, 60) || "direct",
         fsrc: clip(ft.utm_source || b.fsrc, 60) || "direct",
@@ -659,7 +678,7 @@ const handler = async (req, res) => {
         camp: clip(lt.utm_campaign, 100) || "",
         content: clip(lt.utm_content, 100) || "",
         term: clip(lt.utm_term, 100) || "",
-        dev: b.dev === "mobile" ? "mobile" : "desktop",
+        dev: devType,
         wa: false,
         wa_clicked_at: null,
         hear: clip(b.hear, 30),
@@ -672,7 +691,6 @@ const handler = async (req, res) => {
       db.orders.push(newOrder);
 
       // Create or update Lead
-      let lead = db.leads.find(l => (b.lead_id && l.id === b.lead_id) || l.email === email || l.phone === phone);
       if (!lead) {
         lead = {
           id: "LEAD-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
@@ -683,8 +701,10 @@ const handler = async (req, res) => {
           email,
           phone,
           consent: true,
-          consent_at: Date.now(),
+          consent_at: now,
+          registered_at: now,
           status: "PAYMENT_PENDING",
+          dev: devType,
           src: clip(lt.utm_source || b.src, 60) || "direct",
           fsrc: clip(ft.utm_source || b.fsrc, 60) || "direct",
           utm_source: clip(lt.utm_source, 60) || clip(b.src, 60) || "direct",
@@ -695,10 +715,10 @@ const handler = async (req, res) => {
           landing: clip(b.landing, 100) || "/",
           referrer: clip(b.referrer, 200) || "direct",
           time_on_page: timeOnPage,
-          first_visit: ft.t ? +ft.t : Date.now(),
-          last_visit: Date.now(),
-          created: Date.now(),
-          updated: Date.now(),
+          first_visit: ft.t ? +ft.t : now,
+          last_visit: now,
+          created: now,
+          updated: now,
           notes: ""
         };
         db.leads.push(lead);
@@ -709,11 +729,13 @@ const handler = async (req, res) => {
         lead.name = name;
         lead.phone = phone;
         lead.consent = true;
-        lead.consent_at = lead.consent_at || Date.now();
+        lead.consent_at = lead.consent_at || now;
+        lead.registered_at = lead.registered_at || lead.created || now;
+        lead.dev = devType;
         lead.status = "PAYMENT_PENDING";
-        lead.last_visit = Date.now();
-        lead.time_on_page = timeOnPage;
-        lead.updated = Date.now();
+        lead.last_visit = now;
+        if (timeOnPage > 0) lead.time_on_page = Math.max(lead.time_on_page || 0, timeOnPage);
+        lead.updated = now;
         if (lt.utm_campaign) lead.utm_campaign = clip(lt.utm_campaign, 100);
       }
 
@@ -812,7 +834,7 @@ const handler = async (req, res) => {
       // Orders CSV Export with Time on Page
       if (m === "GET" && u === "/api/admin/export.csv") {
         const headers = [
-          "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Amount", "Product", "Payment Status", "Delivery Status",
+          "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Consent", "Registered At", "Amount", "Product", "Payment Status", "Delivery Status",
           "Created At", "Payment Confirmed At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term",
           "Time on Page (Seconds)", "Time on Page (Formatted)", "WhatsApp Status", "Device", "Notes"
         ];
@@ -830,13 +852,17 @@ const handler = async (req, res) => {
         const rows = (db.orders || []).map(o => {
           const secs = o.time_on_page || 0;
           const sp = splitName(o.name);
+          const regAt = o.registered_at || o.created;
           return [
-            o.id, o.first_name || sp.first, o.last_name || sp.last, o.name, o.email, o.phone, o.amount, o.product, o.status, o.delivery_status || "PENDING",
+            o.id, o.first_name || sp.first, o.last_name || sp.last, o.name, o.email, o.phone,
+            o.consent === false ? "NO" : "YES",
+            regAt ? new Date(regAt).toISOString() : "",
+            o.amount, o.product, o.status, o.delivery_status || "PENDING",
             o.created ? new Date(o.created).toISOString() : "",
             o.confirmed ? new Date(o.confirmed).toISOString() : "",
             o.src, o.fsrc, o.camp, o.content, o.medium, o.term,
             secs, fmtSecs(secs),
-            o.wa ? "CLICKED" : "NO", o.dev, o.notes || ""
+            o.wa ? "CLICKED" : "NO", o.dev || "", o.notes || ""
           ].map(q).join(",");
         });
         res.writeHead(200, {
@@ -849,8 +875,8 @@ const handler = async (req, res) => {
       // Leads CSV Export with Time on Page
       if (m === "GET" && u === "/api/admin/export-leads.csv") {
         const headers = [
-          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Status", "Purchase Intention", "Intention Selected At",
-          "Consent Status", "Consent At", "Source", "First Source",
+          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Registered At", "Status", "Purchase Intention", "Intention Selected At",
+          "Consent Status", "Consent At", "Device", "Source", "First Source",
           "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Landing Page",
           "Referrer", "Time on Page (Seconds)", "Time on Page (Formatted)",
           "First Visit", "Last Visit", "Created At", "Order ID", "Notes"
@@ -869,11 +895,15 @@ const handler = async (req, res) => {
         const rows = (db.leads || []).map(l => {
           const secs = l.time_on_page || 0;
           const sp = splitName(l.name);
+          const regAt = l.registered_at || l.created;
           return [
-            l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone, l.status, l.intent || "NONE",
+            l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone,
+            regAt ? new Date(regAt).toISOString() : "",
+            l.status, l.intent || "NONE",
             l.intent_at ? new Date(l.intent_at).toISOString() : "",
             l.consent ? "YES" : "NO",
             l.consent_at ? new Date(l.consent_at).toISOString() : "",
+            l.dev || "",
             l.src, l.fsrc,
             l.utm_campaign, l.utm_medium, l.utm_content, l.utm_term, l.landing,
             l.referrer, secs, fmtSecs(secs),
