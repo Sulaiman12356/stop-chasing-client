@@ -75,7 +75,7 @@ footer{text-align:center;padding:24px;font-size:13px;color:#777;border-top:1px s
         <div class="info-box">
           <h3 style="margin:0 0 6px;font:800 15px Montserrat">Next Steps for Receiving Your Ebook:</h3>
           <ul style="margin:6px 0 0;padding-left:18px">
-            <li>Your complete ebook package and all 3 bonus career resources have been dispatched to your email address: <b id="confEmail">-</b>.</li>
+            <li>Both ebooks (<b>STOP CHASING CLIENTS</b> + FREE <b>STOP BEGGING FOR SALES!</b>) and your bonus resources have been dispatched to your email address: <b id="confEmail">-</b>.</li>
             <li>If you do not see it in your primary inbox, please check your Promotions or Spam folder.</li>
             <li>You can also connect with Mr. Clarity directly on WhatsApp below for priority delivery assistance.</li>
           </ul>
@@ -98,8 +98,8 @@ footer{text-align:center;padding:24px;font-size:13px;color:#777;border-top:1px s
 
         <div class="ref-box">
           <div>Order Reference: <b id="pendRef">-</b></div>
-          <div style="margin-top:4px">Product: <b>STOP CHASING CLIENTS</b></div>
-          <div style="margin-top:4px">Amount Payable: <b id="pendAmount">₦5,500</b></div>
+          <div style="margin-top:4px">Product: <b>STOP CHASING CLIENTS + FREE Stop Begging for Sales!</b></div>
+          <div style="margin-top:4px">Amount Payable: <b id="pendAmount">₦2,000</b></div>
         </div>
 
         <div class="info-box">
@@ -196,7 +196,7 @@ async function checkStatus(overrideRef){
       showState("stateConfirmed");
     } else {
       $("pendRef").textContent = o.id;
-      $("pendAmount").textContent = fmt(o.amount || 5500);
+      $("pendAmount").textContent = fmt(o.amount || 2000);
       $("btnWaPending").href = makeWaLink(o.id, false);
       showState("statePending");
     }

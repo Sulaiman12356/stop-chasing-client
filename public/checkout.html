@@ -77,19 +77,19 @@ footer{text-align:center;padding:24px;font-size:13px;color:#777;border-top:1px s
       <div class="order-summary">
         <div class="summary-row">
           <span>STOP CHASING CLIENTS (Digital Ebook)</span>
-          <span id="dispCorePrice">₦5,500</span>
+          <span id="dispCorePrice">₦2,000</span>
         </div>
         <div class="summary-row">
-          <span>Clarity Client Attraction Framework & Worksheets</span>
+          <span>STOP BEGGING FOR SALES! (Bonus Ebook)</span>
+          <span style="color:#c81e1e;font-weight:800">FREE GIFT</span>
+        </div>
+        <div class="summary-row">
+          <span>Career &amp; Remote Job Bonus Guides</span>
           <span style="color:#2e7d32;font-weight:700">INCLUDED</span>
         </div>
         <div class="summary-row">
-          <span>Remote Job Application Guide & Opportunity Access</span>
-          <span style="color:#2e7d32;font-weight:700">FREE BONUS</span>
-        </div>
-        <div class="summary-row">
           <span>Total Amount to Transfer</span>
-          <span id="dispTotal" style="color:#000;font-size:20px">₦5,500</span>
+          <span id="dispTotal" style="color:#000;font-size:20px">₦2,000</span>
         </div>
       </div>
 
@@ -116,7 +116,7 @@ footer{text-align:center;padding:24px;font-size:13px;color:#777;border-top:1px s
 
       <h3 style="font:800 16px Montserrat;margin:20px 0 8px">Next Steps to Receive Your Book:</h3>
       <ol class="steps">
-        <li>Open your mobile banking app and transfer the exact amount (<b id="stepAmt">₦5,500</b>) to the account above.</li>
+        <li>Open your mobile banking app and transfer the exact amount (<b id="stepAmt">₦2,000</b>) to the account above.</li>
         <li>Use your order reference (<b id="stepRef">-</b>) as the transfer remark or description.</li>
         <li>Once transferred, tap the button below to send your prefilled WhatsApp confirmation with your receipt.</li>
         <li>Mr. Clarity will verify your payment and email your instant ebook access immediately.</li>
@@ -149,7 +149,7 @@ try {
 } catch(e){}
 
 var CFG = {
-  price: 5500,
+  price: 2000,
   regular: 12500,
   wa: "2348051780169",
   product: "STOP CHASING CLIENTS",
@@ -172,7 +172,7 @@ if (!orderRef || !orderRef.startsWith("SCC-")) {
 }
 
 function updateDisplay(){
-  var activePrice = CFG.price || 5500;
+  var activePrice = CFG.price || 2000;
   $("dispRef").textContent = orderRef;
   $("dispCustomer").textContent = lead.name || "Valued Reader";
   $("dispEmail").textContent = lead.email || "Registered Email";
@@ -190,7 +190,7 @@ function updateDisplay(){
 
   // Build WhatsApp prefilled message
   var waPhone = String(CFG.wa || "2348051780169").replace(/\D/g, "");
-  var msg = "Hello Mr. Clarity,\n\nI have made payment for the " + CFG.product + " ebook.\n\nName: " + (lead.name || "") + "\nEmail: " + (lead.email || "") + "\nPhone: " + (lead.phone || "") + "\nAmount: " + fmt(activePrice) + "\nOrder: " + orderRef + "\n\nPlease confirm my payment and send my access.";
+  var msg = "Hello Mr. Clarity,\n\nI have made payment for the " + CFG.product + " + FREE Stop Begging for Sales! bundle.\n\nName: " + (lead.name || "") + "\nEmail: " + (lead.email || "") + "\nPhone: " + (lead.phone || "") + "\nAmount: " + fmt(activePrice) + "\nOrder: " + orderRef + "\n\nPlease confirm my payment and send both ebooks.";
   $("btnWa").href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg);
 
   $("linkCheckStatus").href = "/payment-status?ref=" + encodeURIComponent(orderRef);
@@ -238,7 +238,7 @@ async function recordOrder(){
     name: lead.name || "Customer",
     email: lead.email || "",
     phone: lead.phone || "",
-    amount: CFG.price || 5500,
+    amount: CFG.price || 2000,
     consent: true,
     src: sp.get("utm_source") || "direct",
     medium: sp.get("utm_medium") || "",

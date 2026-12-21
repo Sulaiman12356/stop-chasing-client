@@ -13,7 +13,7 @@ const isVercel = !!(process.env.VERCEL || process.env.VERCEL_ENV || process.env.
 const PORT = 3000;
 const HOST = "0.0.0.0";
 let FILE = E.DATA_FILE || (isVercel ? "/tmp/scc_data.json" : path.join(__dirname, "data.json"));
-const PRICE = +E.PRICE || 5500;
+const PRICE = +E.PRICE || 2000;
 
 // Admin authentication - strictly clarityofficial85@gmail.com
 const USER = (E.ADMIN_USER || "clarityofficial85@gmail.com").trim().toLowerCase();
@@ -213,7 +213,7 @@ async function capi(o) {
           client_user_agent: o.dev === "mobile" ? "Mobile Safari" : "Desktop Browser"
         },
         custom_data: {
-          value: +o.amount || 5500,
+          value: +o.amount || 2000,
           currency: "NGN",
           content_name: o.product || "STOP CHASING CLIENTS",
           content_type: "product",
@@ -258,6 +258,33 @@ const handler = async (req, res) => {
 
   try {
     if ((m === "GET" || m === "HEAD") && u === "/healthz") return send(res, 200, { ok: 1 });
+
+    // Serve static assets from /public/assets/ (e.g. attached book covers)
+    if ((m === "GET" || m === "HEAD") && u.startsWith("/assets/")) {
+      const safeRel = path.normalize(decodeURIComponent(u)).replace(/^(\.\.(\/|\\|$))+/, "").replace(/^\/+/, "");
+      const assetsRoot = path.resolve(__dirname, "public", "assets");
+      const fullPath = path.resolve(__dirname, "public", safeRel);
+      if (fullPath.startsWith(assetsRoot + path.sep) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+        const ext = path.extname(fullPath).toLowerCase();
+        const mimeMap = {
+          ".png": "image/png",
+          ".jpg": "image/jpeg",
+          ".jpeg": "image/jpeg",
+          ".webp": "image/webp",
+          ".gif": "image/gif",
+          ".svg": "image/svg+xml",
+          ".ico": "image/x-icon",
+          ".woff2": "font/woff2"
+        };
+        res.writeHead(200, {
+          "Content-Type": mimeMap[ext] || "application/octet-stream",
+          "Cache-Control": "public, max-age=604800"
+        });
+        return m === "HEAD" ? res.end() : fs.createReadStream(fullPath).pipe(res);
+      }
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      return res.end("Not found");
+    }
 
     if ((m === "GET" || m === "HEAD") && u === "/robots.txt") {
       res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" });

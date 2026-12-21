@@ -14,7 +14,7 @@ services:
       - {key: DATA_FILE, value: /var/data/data.json}
       - {key: NODE_ENV, value: production}
       - {key: ADMIN_USER, value: Clarity}
-      - {key: PRICE, value: "5500"}
+      - {key: PRICE, value: "2000"}
       - {key: ADMIN_PASSWORD_HASH, sync: false}
       - {key: SESSION_SECRET, sync: false}
       - {key: SITE_URL, sync: false}

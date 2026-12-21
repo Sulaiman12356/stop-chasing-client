@@ -599,7 +599,7 @@ function renderAttribution(){
 
 function populateSettings(cfg){
   if (!cfg) return;
-  if (document.activeElement !== $("cfgPrice")) $("cfgPrice").value = cfg.price || 5500;
+  if (document.activeElement !== $("cfgPrice")) $("cfgPrice").value = cfg.price || 2000;
   if (document.activeElement !== $("cfgRegular")) $("cfgRegular").value = cfg.regular || 12500;
   if (document.activeElement !== $("cfgBankName")) $("cfgBankName").value = (cfg.bank && cfg.bank.name) || "";
   if (document.activeElement !== $("cfgBankAccount")) $("cfgBankAccount").value = (cfg.bank && cfg.bank.account) || "";
