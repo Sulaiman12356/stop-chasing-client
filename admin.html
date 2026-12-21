@@ -84,6 +84,12 @@ body.in #lg{display:none}
 .badge-wa.yes{background:#25d366;color:#fff}
 .badge-wa.no{background:#eee;color:#777}
 .chip{display:inline-block;padding:2px 6px;background:#eef;border-radius:3px;font-size:11px;font-weight:600;color:#335}
+.pw-wrap{position:relative;display:flex;align-items:center;width:100%}
+.pw-wrap input{width:100%;padding-right:42px}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#555;padding:6px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;line-height:1}
+.pw-toggle:hover{background:#f0f0ec;color:#000}
+.pw-toggle:focus-visible{outline:2px solid var(--y);color:#000}
+.draft-note{font-size:11.5px;color:#856404;font-weight:600;margin-left:8px}
 </style>
 </head>
 <body>
@@ -115,7 +121,13 @@ body.in #lg{display:none}
       <input id="lu" type="text" autocomplete="username" placeholder="Enter administrator email" required>
     </label>
     <label>Password
-      <input id="lp" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      <div class="pw-wrap">
+        <input id="lp" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <button type="button" class="pw-toggle" data-toggle-pw="lp" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+        </button>
+      </div>
     </label>
     <div id="le" role="alert" style="color:#b00020;min-height:18px;font-size:12px"></div>
     <button style="padding:11px;font-size:14px">Sign In to Dashboard</button>
@@ -218,7 +230,8 @@ body.in #lg{display:none}
         <thead>
           <tr>
             <th>Lead ID</th>
-            <th>Lead Name</th>
+            <th>First Name</th>
+            <th>Last Name</th>
             <th>Email</th>
             <th>Phone</th>
             <th>Status</th>
@@ -271,8 +284,9 @@ body.in #lg{display:none}
             <small style="color:var(--g);display:block;margin-top:2px">Controls the live countdown on landing page &amp; payment instructions. When expired, price returns to normal price.</small>
           </div>
           <div style="grid-column:1/-1"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Copies Allocation (optional)</label><input id="cfgAllocation" type="number" style="width:100%"></div>
-          <div style="grid-column:1/-1;margin-top:6px">
+          <div style="grid-column:1/-1;margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
             <button type="submit" style="padding:10px 18px">Save Offer &amp; Bank Details</button>
+            <span id="cfgDraftNote" class="draft-note" style="display:none">Unsaved changes — click Save to apply</span>
           </div>
         </form>
       </div>
@@ -299,13 +313,24 @@ body.in #lg{display:none}
           </div>
           <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px">
             <div><label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Meta API Version</label><input id="cfgMetaApiVer" placeholder="v21.0" value="v21.0" style="width:100%"></div>
-            <div><label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Meta Access Token (CAPI)</label><input id="cfgMetaToken" type="password" placeholder="Paste access token for server-side Purchase" style="width:100%"></div>
+            <div>
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Meta Access Token (CAPI)</label>
+              <div class="pw-wrap">
+                <input id="cfgMetaToken" type="password" autocomplete="off" placeholder="Paste access token for server-side Purchase" style="width:100%">
+                <button type="button" class="pw-toggle" data-toggle-pw="cfgMetaToken" aria-label="Show access token" aria-pressed="false" title="Show access token">
+                  <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+                </button>
+              </div>
+              <small id="metaTokenStatus" style="color:var(--g);display:block;margin-top:2px"></small>
+            </div>
           </div>
           <div style="font-size:12px;color:var(--g);line-height:1.4">
             <b>Server-Side CAPI:</b> When an administrator marks an order as <b>PAYMENT_CONFIRMED</b>, a deduplicated Purchase event is automatically fired via Meta Conversions API.
           </div>
-          <div style="margin-top:4px">
+          <div style="margin-top:4px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
             <button type="submit" style="padding:10px 18px">Save Meta Advertising Settings</button>
+            <span id="metaDraftNote" class="draft-note" style="display:none">Unsaved changes — click Save to apply</span>
           </div>
         </form>
       </div>
@@ -332,6 +357,75 @@ var fmtSecs = function(s){
   var rem = Math.round(s % 60);
   return m > 0 ? (m + "m " + rem + "s") : (rem + "s");
 };
+var splitName = function(name){
+  var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  return { first: parts[0] || "-", last: parts.slice(1).join(" ") || "-" };
+};
+var CFG_DRAFT_KEY = "scc_admin_cfg_draft";
+var META_DRAFT_KEY = "scc_admin_meta_draft";
+var ADMIN_EMAIL_KEY = "scc_admin_email";
+var cfgDirty = false;
+var metaDirty = false;
+
+function readDraft(key){
+  try {
+    var raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch(x){ return null; }
+}
+function saveCfgDraft(){
+  cfgDirty = true;
+  if ($("cfgDraftNote")) $("cfgDraftNote").style.display = "inline";
+  try {
+    localStorage.setItem(CFG_DRAFT_KEY, JSON.stringify({
+      price: $("cfgPrice").value,
+      regular: $("cfgRegular").value,
+      bankName: $("cfgBankName").value,
+      bankAccount: $("cfgBankAccount").value,
+      bankHolder: $("cfgBankHolder").value,
+      wa: $("cfgWa").value,
+      deadline: $("cfgDeadline").value,
+      allocation: $("cfgAllocation").value
+    }));
+  } catch(x){}
+}
+function clearCfgDraft(){
+  cfgDirty = false;
+  if ($("cfgDraftNote")) $("cfgDraftNote").style.display = "none";
+  try { localStorage.removeItem(CFG_DRAFT_KEY); } catch(x){}
+}
+function saveMetaDraft(){
+  metaDirty = true;
+  if ($("metaDraftNote")) $("metaDraftNote").style.display = "inline";
+  try {
+    localStorage.setItem(META_DRAFT_KEY, JSON.stringify({
+      pixelId: $("cfgMetaPixel").value,
+      datasetId: $("cfgMetaDataset").value,
+      apiVer: $("cfgMetaApiVer").value,
+      pixelCode: $("cfgMetaPixelCode").value
+    }));
+  } catch(x){}
+}
+function clearMetaDraft(){
+  metaDirty = false;
+  if ($("metaDraftNote")) $("metaDraftNote").style.display = "none";
+  try { localStorage.removeItem(META_DRAFT_KEY); } catch(x){}
+}
+function resetPwToggle(inputId){
+  var input = $(inputId);
+  if (input) input.type = "password";
+  var btn = document.querySelector('[data-toggle-pw="' + inputId + '"]');
+  if (btn) {
+    var eo = btn.querySelector(".eye-open");
+    var ec = btn.querySelector(".eye-closed");
+    if (eo) eo.style.display = "";
+    if (ec) ec.style.display = "none";
+    var label = inputId === "cfgMetaToken" ? "Show access token" : "Show password";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("title", label);
+  }
+}
 
 async function api(u, o){
   var tok = sessionStorage.getItem("scc_admin_token");
@@ -449,7 +543,7 @@ function renderOrdersTable(){
     if (dst && (o.delivery_status || "PENDING") !== dst) return false;
     if (o.created < d1 || o.created >= d2) return false;
     if (!q) return true;
-    var hay = [o.id, o.name, o.email, o.phone, o.camp, o.src, o.content].join(" ").toLowerCase();
+    var hay = [o.id, o.first_name, o.last_name, o.name, o.email, o.phone, o.camp, o.src, o.content].join(" ").toLowerCase();
     return hay.indexOf(q) > -1;
   }).sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
 
@@ -509,18 +603,21 @@ function renderLeadsTable(){
   var filtered = leads.filter(function(l){
     if (st && l.status !== st) return false;
     if (!q) return true;
-    var hay = [l.id, l.name, l.email, l.phone, l.utm_campaign, l.utm_source, l.src].join(" ").toLowerCase();
+    var hay = [l.id, l.first_name, l.last_name, l.name, l.email, l.phone, l.utm_campaign, l.utm_source, l.src].join(" ").toLowerCase();
     return hay.indexOf(q) > -1;
   }).sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
 
   $("leadsTotalText").textContent = filtered.length;
 
   if (!filtered.length) {
-    $("tbodyLeads").innerHTML = '<tr><td colspan="12" class="empty">No leads recorded yet.</td></tr>';
+    $("tbodyLeads").innerHTML = '<tr><td colspan="14" class="empty">No leads recorded yet.</td></tr>';
     return;
   }
 
   $("tbodyLeads").innerHTML = filtered.map(function(l){
+    var sp = splitName(l.name);
+    var firstName = l.first_name || sp.first;
+    var lastName = l.last_name || sp.last;
     var leadStatusSelect = '<select class="sel-lead" data-id="' + esc(l.id) + '">' +
       LEAD_STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join("") +
     '</select>';
@@ -536,7 +633,8 @@ function renderLeadsTable(){
 
     return '<tr>' +
       '<td><small>' + esc(l.id) + '</small></td>' +
-      '<td><b>' + esc(l.name) + '</b></td>' +
+      '<td><b>' + esc(firstName) + '</b></td>' +
+      '<td><b>' + esc(lastName) + '</b></td>' +
       '<td>' + esc(l.email) + '</td>' +
       '<td>' + esc(l.phone) + '</td>' +
       '<td>' + leadStatusSelect + '</td>' +
@@ -599,35 +697,73 @@ function renderAttribution(){
 
 function populateSettings(cfg){
   if (!cfg) return;
-  if (document.activeElement !== $("cfgPrice")) $("cfgPrice").value = cfg.price || 2000;
-  if (document.activeElement !== $("cfgRegular")) $("cfgRegular").value = cfg.regular || 12500;
-  if (document.activeElement !== $("cfgBankName")) $("cfgBankName").value = (cfg.bank && cfg.bank.name) || "";
-  if (document.activeElement !== $("cfgBankAccount")) $("cfgBankAccount").value = (cfg.bank && cfg.bank.account) || "";
-  if (document.activeElement !== $("cfgBankHolder")) $("cfgBankHolder").value = (cfg.bank && cfg.bank.holder) || "";
-  if (document.activeElement !== $("cfgWa")) $("cfgWa").value = cfg.wa || "";
-  if (document.activeElement !== $("cfgDeadline")) {
-    if (cfg.deadline) {
-      try {
-        var d = new Date(cfg.deadline);
-        if (!isNaN(d.getTime())) {
-          var pad = function(n){ return n < 10 ? "0" + n : String(n); };
-          $("cfgDeadline").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
-        } else {
+  var cfgDraft = readDraft(CFG_DRAFT_KEY);
+  var metaDraft = readDraft(META_DRAFT_KEY);
+
+  if (cfgDraft && !cfgDirty) {
+    $("cfgPrice").value = cfgDraft.price !== undefined ? cfgDraft.price : (cfg.price || 2000);
+    $("cfgRegular").value = cfgDraft.regular !== undefined ? cfgDraft.regular : (cfg.regular || 12500);
+    $("cfgBankName").value = cfgDraft.bankName !== undefined ? cfgDraft.bankName : ((cfg.bank && cfg.bank.name) || "");
+    $("cfgBankAccount").value = cfgDraft.bankAccount !== undefined ? cfgDraft.bankAccount : ((cfg.bank && cfg.bank.account) || "");
+    $("cfgBankHolder").value = cfgDraft.bankHolder !== undefined ? cfgDraft.bankHolder : ((cfg.bank && cfg.bank.holder) || "");
+    $("cfgWa").value = cfgDraft.wa !== undefined ? cfgDraft.wa : (cfg.wa || "");
+    $("cfgDeadline").value = cfgDraft.deadline !== undefined ? cfgDraft.deadline : "";
+    $("cfgAllocation").value = cfgDraft.allocation !== undefined ? cfgDraft.allocation : (cfg.allocation || "");
+    cfgDirty = true;
+    if ($("cfgDraftNote")) $("cfgDraftNote").style.display = "inline";
+  } else if (!cfgDirty) {
+    if (document.activeElement !== $("cfgPrice")) $("cfgPrice").value = cfg.price || 2000;
+    if (document.activeElement !== $("cfgRegular")) $("cfgRegular").value = cfg.regular || 12500;
+    if (document.activeElement !== $("cfgBankName")) $("cfgBankName").value = (cfg.bank && cfg.bank.name) || "";
+    if (document.activeElement !== $("cfgBankAccount")) $("cfgBankAccount").value = (cfg.bank && cfg.bank.account) || "";
+    if (document.activeElement !== $("cfgBankHolder")) $("cfgBankHolder").value = (cfg.bank && cfg.bank.holder) || "";
+    if (document.activeElement !== $("cfgWa")) $("cfgWa").value = cfg.wa || "";
+    if (document.activeElement !== $("cfgDeadline")) {
+      if (cfg.deadline) {
+        try {
+          var d = new Date(cfg.deadline);
+          if (!isNaN(d.getTime())) {
+            var pad = function(n){ return n < 10 ? "0" + n : String(n); };
+            $("cfgDeadline").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+          } else {
+            $("cfgDeadline").value = String(cfg.deadline).slice(0, 16);
+          }
+        } catch(x){
           $("cfgDeadline").value = String(cfg.deadline).slice(0, 16);
         }
-      } catch(x){
-        $("cfgDeadline").value = String(cfg.deadline).slice(0, 16);
+      } else {
+        $("cfgDeadline").value = "";
       }
+    }
+    if (document.activeElement !== $("cfgAllocation")) $("cfgAllocation").value = cfg.allocation || "";
+  }
+
+  if (metaDraft && !metaDirty) {
+    $("cfgMetaPixel").value = metaDraft.pixelId !== undefined ? metaDraft.pixelId : (cfg.meta_pixel_id || "");
+    $("cfgMetaDataset").value = metaDraft.datasetId !== undefined ? metaDraft.datasetId : (cfg.meta_dataset_id || "");
+    $("cfgMetaApiVer").value = metaDraft.apiVer !== undefined ? metaDraft.apiVer : (cfg.meta_api_version || "v21.0");
+    $("cfgMetaPixelCode").value = metaDraft.pixelCode !== undefined ? metaDraft.pixelCode : (cfg.meta_pixel_code || "");
+    metaDirty = true;
+    if ($("metaDraftNote")) $("metaDraftNote").style.display = "inline";
+  } else if (!metaDirty) {
+    if (document.activeElement !== $("cfgMetaPixel")) $("cfgMetaPixel").value = cfg.meta_pixel_id || "";
+    if (document.activeElement !== $("cfgMetaDataset")) $("cfgMetaDataset").value = cfg.meta_dataset_id || "";
+    if (document.activeElement !== $("cfgMetaApiVer")) $("cfgMetaApiVer").value = cfg.meta_api_version || "v21.0";
+    if (document.activeElement !== $("cfgMetaPixelCode")) $("cfgMetaPixelCode").value = cfg.meta_pixel_code || "";
+  }
+
+  var tokNote = $("metaTokenStatus");
+  if (tokNote) {
+    if (cfg.meta_access_token_set) {
+      $("cfgMetaToken").placeholder = "Saved on server — paste new token to replace";
+      tokNote.style.color = "#155724";
+      tokNote.textContent = "A Meta Access Token is saved on the server. Leave blank to keep it.";
     } else {
-      $("cfgDeadline").value = "";
+      $("cfgMetaToken").placeholder = "Paste access token for server-side Purchase";
+      tokNote.style.color = "var(--g)";
+      tokNote.textContent = "No Meta Access Token saved yet.";
     }
   }
-  if (document.activeElement !== $("cfgAllocation")) $("cfgAllocation").value = cfg.allocation || "";
-
-  if (document.activeElement !== $("cfgMetaPixel")) $("cfgMetaPixel").value = cfg.meta_pixel_id || "";
-  if (document.activeElement !== $("cfgMetaDataset")) $("cfgMetaDataset").value = cfg.meta_dataset_id || "";
-  if (document.activeElement !== $("cfgMetaApiVer")) $("cfgMetaApiVer").value = cfg.meta_api_version || "v21.0";
-  if (document.activeElement !== $("cfgMetaPixelCode")) $("cfgMetaPixelCode").value = cfg.meta_pixel_code || "";
 
   var badge = $("metaStatusBadge");
   if (badge) {
@@ -722,6 +858,7 @@ function setDeadlineOffset(hours){
   var d = new Date(Date.now() + (hours * 3600 * 1000));
   var pad = function(n){ return n < 10 ? "0" + n : String(n); };
   $("cfgDeadline").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  saveCfgDraft();
   flash("Deadline set to " + d.toLocaleString("en-NG") + ". Click 'Save Offer & Bank Details' to apply!", false);
 }
 $("btnDl24h").onclick = function(){ setDeadlineOffset(24); };
@@ -729,8 +866,23 @@ $("btnDl48h").onclick = function(){ setDeadlineOffset(48); };
 $("btnDl3d").onclick = function(){ setDeadlineOffset(72); };
 $("btnDlClear").onclick = function(){
   $("cfgDeadline").value = "";
+  saveCfgDraft();
   flash("Deadline cleared. Click 'Save Offer & Bank Details' to apply!", false);
 };
+
+// Track unsaved edits on Offer & Bank form and Meta form
+["cfgPrice", "cfgRegular", "cfgBankName", "cfgBankAccount", "cfgBankHolder", "cfgWa", "cfgDeadline", "cfgAllocation"].forEach(function(id){
+  $(id).addEventListener("input", saveCfgDraft);
+  $(id).addEventListener("change", saveCfgDraft);
+});
+["cfgMetaPixel", "cfgMetaDataset", "cfgMetaApiVer", "cfgMetaPixelCode"].forEach(function(id){
+  $(id).addEventListener("input", saveMetaDraft);
+  $(id).addEventListener("change", saveMetaDraft);
+});
+$("cfgMetaToken").addEventListener("input", function(){
+  metaDirty = true;
+  if ($("metaDraftNote")) $("metaDraftNote").style.display = "inline";
+});
 
 // Offer & Bank Settings Save
 $("cfgForm").addEventListener("submit", async function(e){
@@ -750,6 +902,7 @@ $("cfgForm").addEventListener("submit", async function(e){
     };
     var res = await api("/api/admin/config", { method: "PATCH", body: JSON.stringify(payload) });
     if (res && res.ok) {
+      clearCfgDraft();
       flash("Offer and bank details updated & synchronized with landing page!", false);
       pull();
     }
@@ -773,8 +926,10 @@ $("metaForm").addEventListener("submit", async function(e){
 
     var res = await api("/api/admin/config", { method: "PATCH", body: JSON.stringify(payload) });
     if (res && res.ok) {
-      flash("Meta Advertising Code & Settings saved successfully!", false);
+      clearMetaDraft();
       $("cfgMetaToken").value = "";
+      resetPwToggle("cfgMetaToken");
+      flash("Meta Advertising Code & Settings saved successfully!", false);
       pull();
     }
   } catch(x){
@@ -788,6 +943,7 @@ $("btnCopyStdPixel").onclick = function(){
   var code = '<!-- Meta Pixel Code -->\n<script>\n!function(f,b,e,v,n,t,s)\n{if(f.fbq)return;n=f.fbq=function(){n.callMethod?\nn.callMethod.apply(n,arguments):n.queue.push(arguments)};\nif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version=\'2.0\';\nn.queue=[];t=b.createElement(e);t.async=!0;\nt.src=v;s=b.getElementsByTagName(e)[0];\ns.parentNode.insertBefore(t,s)}(window, document,\'script\',\n\'https://connect.facebook.net/en_US/fbevents.js\');\nfbq(\'init\', \'' + pid + '\');\nfbq(\'track\', \'PageView\');\n<\/script>\n<noscript><img height="1" width="1" style="display:none"\nsrc="https://www.facebook.com/tr?id=' + pid + '&ev=PageView&noscript=1"\n/><\/noscript>\n<!-- End Meta Pixel Code -->';
   
   $("cfgMetaPixelCode").value = code;
+  saveMetaDraft();
   if (navigator.clipboard) {
     navigator.clipboard.writeText(code).then(function(){
       flash("Meta Pixel base code copied to clipboard and pasted into textarea!", false);
@@ -805,6 +961,7 @@ $("btnPastePixel").onclick = async function(){
       var text = await navigator.clipboard.readText();
       if (text) {
         $("cfgMetaPixelCode").value = text;
+        saveMetaDraft();
         flash("Meta Pixel code pasted from clipboard! Click Save to apply.", false);
         return;
       }
@@ -816,6 +973,7 @@ $("btnPastePixel").onclick = async function(){
 
 $("btnClearPixel").onclick = function(){
   $("cfgMetaPixelCode").value = "";
+  saveMetaDraft();
   flash("Meta Pixel code cleared. Click Save to remove from landing page.", false);
 };
 
@@ -866,6 +1024,38 @@ $("rfBtn").onclick = async function(){
   flash("Latest data refreshed", false);
 };
 
+// Password show/hide eyeball toggles
+document.querySelectorAll("[data-toggle-pw]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var input = $(btn.dataset.togglePw);
+    if (!input) return;
+    var showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    var eyeOpen = btn.querySelector(".eye-open");
+    var eyeClosed = btn.querySelector(".eye-closed");
+    if (eyeOpen) eyeOpen.style.display = showing ? "" : "none";
+    if (eyeClosed) eyeClosed.style.display = showing ? "none" : "";
+    var label = btn.dataset.togglePw === "cfgMetaToken"
+      ? (showing ? "Show access token" : "Hide access token")
+      : (showing ? "Show password" : "Hide password");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-pressed", showing ? "false" : "true");
+    btn.setAttribute("title", label);
+    input.focus();
+  });
+});
+
+// Restore remembered admin email (never store password)
+try {
+  var savedEmail = localStorage.getItem(ADMIN_EMAIL_KEY);
+  if (savedEmail && $("lu")) $("lu").value = savedEmail;
+} catch(x){}
+if ($("lu")) {
+  $("lu").addEventListener("input", function(){
+    try { localStorage.setItem(ADMIN_EMAIL_KEY, $("lu").value.trim()); } catch(x){}
+  });
+}
+
 // Authentication
 async function boot(){
   try {
@@ -877,11 +1067,13 @@ async function boot(){
 $("lf").addEventListener("submit", async function(e){
   e.preventDefault();
   $("le").textContent = "";
+  var userVal = $("lu").value.trim();
+  try { localStorage.setItem(ADMIN_EMAIL_KEY, userVal); } catch(x){}
   try {
     var r = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user: $("lu").value.trim(), pass: $("lp").value })
+      body: JSON.stringify({ user: userVal, pass: $("lp").value })
     });
     if (!r.ok) {
       $("le").textContent = r.status === 429 ? "Too many attempts. Try again in 15 minutes." : "Incorrect email address or password.";
@@ -890,6 +1082,16 @@ $("lf").addEventListener("submit", async function(e){
     var d = await r.json().catch(function(){ return {}; });
     if (d && d.token) sessionStorage.setItem("scc_admin_token", d.token);
     $("lp").value = "";
+    $("lp").type = "password";
+    var lpBtn = document.querySelector('[data-toggle-pw="lp"]');
+    if (lpBtn) {
+      var eo = lpBtn.querySelector(".eye-open");
+      var ec = lpBtn.querySelector(".eye-closed");
+      if (eo) eo.style.display = "";
+      if (ec) ec.style.display = "none";
+      lpBtn.setAttribute("aria-label", "Show password");
+      lpBtn.setAttribute("aria-pressed", "false");
+    }
     boot();
   } catch(x){
     $("le").textContent = "Could not reach server.";

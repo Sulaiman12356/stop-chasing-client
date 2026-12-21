@@ -148,6 +148,10 @@ const pwOk = p => {
 };
 
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
+const splitName = name => {
+  const parts = clip(name, 100).split(/\s+/).filter(Boolean);
+  return { first: parts[0] || "", last: parts.slice(1).join(" ") };
+};
 const send = (res, c, o, h = {}) => {
   res.writeHead(c, { "Content-Type": "application/json", "Cache-Control": "no-store", ...h });
   res.end(JSON.stringify(o));
@@ -496,7 +500,7 @@ const handler = async (req, res) => {
       });
       if (db.events.length > 5e4) db.events.shift();
 
-      save();
+      flush();
       return send(res, 200, { ok: true, lead_id: lead.id, lead });
     }
 
@@ -531,7 +535,7 @@ const handler = async (req, res) => {
       });
       if (db.events.length > 5e4) db.events.shift();
 
-      save();
+      flush();
       return send(res, 200, { ok: true, lead_id: leadId, intent: b.intent });
     }
 
@@ -540,10 +544,13 @@ const handler = async (req, res) => {
     if (m === "GET" && pmGetLead) {
       const l = db.leads.find(x => x.id === pmGetLead[1]);
       if (!l) return send(res, 404, { ok: false, error: "Lead not found" });
+      const sp = splitName(l.name);
       return send(res, 200, {
         ok: true,
         lead: {
           id: l.id,
+          first_name: l.first_name || sp.first,
+          last_name: l.last_name || sp.last,
           name: l.name,
           email: l.email,
           phone: l.phone,
@@ -601,7 +608,7 @@ const handler = async (req, res) => {
         l.updated = now;
       }
 
-      save();
+      flush();
       return send(res, 200, { ok: true, message: "Payment verified successfully", order: o });
     }
 
@@ -609,7 +616,12 @@ const handler = async (req, res) => {
     if (m === "POST" && u === "/api/orders") {
       if (limited("o" + I, 20, 6e4)) return send(res, 429, {});
       const b = await body(req);
-      const name = clip(b.name, 100);
+      const rawFirst = clip(b.first_name, 50);
+      const rawLast = clip(b.last_name, 50);
+      const name = clip(b.name || (rawFirst + " " + rawLast).trim(), 100);
+      const sp = splitName(name);
+      const firstName = rawFirst || sp.first;
+      const lastName = rawLast || sp.last;
       const email = clip(b.email, 120).toLowerCase();
       const phone = clip(b.phone, 20).replace(/[\s()-]/g, "");
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+?\d{10,15}$/.test(phone) || b.consent !== true) {
@@ -629,6 +641,9 @@ const handler = async (req, res) => {
       // Create Order
       const newOrder = {
         id,
+        lead_id: clip(b.lead_id, 50) || "",
+        first_name: firstName,
+        last_name: lastName,
         name,
         email,
         phone,
@@ -657,14 +672,18 @@ const handler = async (req, res) => {
       db.orders.push(newOrder);
 
       // Create or update Lead
-      let lead = db.leads.find(l => l.email === email || l.phone === phone);
+      let lead = db.leads.find(l => (b.lead_id && l.id === b.lead_id) || l.email === email || l.phone === phone);
       if (!lead) {
         lead = {
           id: "LEAD-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
           order_id: id,
+          first_name: firstName,
+          last_name: lastName,
           name,
           email,
           phone,
+          consent: true,
+          consent_at: Date.now(),
           status: "PAYMENT_PENDING",
           src: clip(lt.utm_source || b.src, 60) || "direct",
           fsrc: clip(ft.utm_source || b.fsrc, 60) || "direct",
@@ -685,7 +704,12 @@ const handler = async (req, res) => {
         db.leads.push(lead);
       } else {
         lead.order_id = id;
+        if (firstName) lead.first_name = firstName;
+        if (lastName) lead.last_name = lastName;
         lead.name = name;
+        lead.phone = phone;
+        lead.consent = true;
+        lead.consent_at = lead.consent_at || Date.now();
         lead.status = "PAYMENT_PENDING";
         lead.last_visit = Date.now();
         lead.time_on_page = timeOnPage;
@@ -693,7 +717,9 @@ const handler = async (req, res) => {
         if (lt.utm_campaign) lead.utm_campaign = clip(lt.utm_campaign, 100);
       }
 
-      save();
+      if (!newOrder.lead_id && lead && lead.id) newOrder.lead_id = lead.id;
+
+      flush();
       return send(res, 200, { ref: id });
     }
 
@@ -708,7 +734,7 @@ const handler = async (req, res) => {
         if (o.status === "PENDING_PAYMENT") o.status = "PAYMENT_REPORTED";
         const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
         if (l && l.status === "NEW") l.status = "PAYMENT_PENDING";
-        save();
+        flush();
       }
       return send(res, 200, { ok: 1 });
     }
@@ -739,7 +765,16 @@ const handler = async (req, res) => {
 
       // All analytics, orders, leads, events, config
       if (m === "GET" && u === "/api/admin/data") {
-        return send(res, 200, db);
+        const safeCfg = Object.assign({}, db.config || {});
+        const hasToken = !!(safeCfg.meta_access_token && String(safeCfg.meta_access_token).trim());
+        delete safeCfg.meta_access_token;
+        safeCfg.meta_access_token_set = hasToken;
+        return send(res, 200, {
+          orders: db.orders,
+          leads: db.leads,
+          events: db.events,
+          config: safeCfg
+        });
       }
 
       // Settings & Configuration Update
@@ -760,18 +795,24 @@ const handler = async (req, res) => {
         }
         if (b.meta_pixel_id !== undefined) db.config.meta_pixel_id = clip(b.meta_pixel_id, 50);
         if (b.meta_dataset_id !== undefined) db.config.meta_dataset_id = clip(b.meta_dataset_id, 50);
-        if (b.meta_access_token !== undefined) db.config.meta_access_token = clip(b.meta_access_token, 300);
+        if (b.meta_access_token !== undefined && String(b.meta_access_token).trim()) {
+          db.config.meta_access_token = clip(b.meta_access_token, 300);
+        }
         if (b.meta_api_version !== undefined) db.config.meta_api_version = clip(b.meta_api_version, 20);
         if (b.meta_pixel_code !== undefined) db.config.meta_pixel_code = String(b.meta_pixel_code).trim().slice(0, 20000);
         if (b.delivery) db.config.delivery = clip(b.delivery, 255);
         flush();
-        return send(res, 200, { ok: 1, config: db.config });
+        const safeCfg = Object.assign({}, db.config);
+        const hasToken = !!(safeCfg.meta_access_token && String(safeCfg.meta_access_token).trim());
+        delete safeCfg.meta_access_token;
+        safeCfg.meta_access_token_set = hasToken;
+        return send(res, 200, { ok: 1, config: safeCfg });
       }
 
       // Orders CSV Export with Time on Page
       if (m === "GET" && u === "/api/admin/export.csv") {
         const headers = [
-          "Order ID", "Customer Name", "Email", "Phone", "Amount", "Product", "Payment Status", "Delivery Status",
+          "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Amount", "Product", "Payment Status", "Delivery Status",
           "Created At", "Payment Confirmed At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term",
           "Time on Page (Seconds)", "Time on Page (Formatted)", "WhatsApp Status", "Device", "Notes"
         ];
@@ -788,8 +829,9 @@ const handler = async (req, res) => {
         };
         const rows = (db.orders || []).map(o => {
           const secs = o.time_on_page || 0;
+          const sp = splitName(o.name);
           return [
-            o.id, o.name, o.email, o.phone, o.amount, o.product, o.status, o.delivery_status || "PENDING",
+            o.id, o.first_name || sp.first, o.last_name || sp.last, o.name, o.email, o.phone, o.amount, o.product, o.status, o.delivery_status || "PENDING",
             o.created ? new Date(o.created).toISOString() : "",
             o.confirmed ? new Date(o.confirmed).toISOString() : "",
             o.src, o.fsrc, o.camp, o.content, o.medium, o.term,
@@ -807,7 +849,7 @@ const handler = async (req, res) => {
       // Leads CSV Export with Time on Page
       if (m === "GET" && u === "/api/admin/export-leads.csv") {
         const headers = [
-          "Lead ID", "Name", "Email", "Phone", "Status", "Purchase Intention", "Intention Selected At",
+          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Status", "Purchase Intention", "Intention Selected At",
           "Consent Status", "Consent At", "Source", "First Source",
           "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Landing Page",
           "Referrer", "Time on Page (Seconds)", "Time on Page (Formatted)",
@@ -826,8 +868,9 @@ const handler = async (req, res) => {
         };
         const rows = (db.leads || []).map(l => {
           const secs = l.time_on_page || 0;
+          const sp = splitName(l.name);
           return [
-            l.id, l.name, l.email, l.phone, l.status, l.intent || "NONE",
+            l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone, l.status, l.intent || "NONE",
             l.intent_at ? new Date(l.intent_at).toISOString() : "",
             l.consent ? "YES" : "NO",
             l.consent_at ? new Date(l.consent_at).toISOString() : "",
@@ -880,7 +923,7 @@ const handler = async (req, res) => {
 
         if (b.notes !== undefined) o.notes = clip(b.notes, 500);
 
-        save();
+        flush();
         return send(res, 200, { ok: 1, order: o });
       }
 
@@ -896,7 +939,7 @@ const handler = async (req, res) => {
         }
         if (b.notes !== undefined) l.notes = clip(b.notes, 500);
         l.updated = Date.now();
-        save();
+        flush();
         return send(res, 200, { ok: 1, lead: l });
       }
     }
