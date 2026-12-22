@@ -157,16 +157,65 @@ const send = (res, c, o, h = {}) => {
   res.end(JSON.stringify(o));
 };
 
-const body = r => new Promise(ok => {
-  let s = "";
+const rawBody = r => new Promise(ok => {
+  const chunks = [];
+  let len = 0;
   r.on("data", c => {
-    s += c;
-    if (s.length > 2e5) r.destroy();
+    chunks.push(c);
+    len += c.length;
+    if (len > 2e5) r.destroy();
   });
-  r.on("end", () => {
-    try { ok(JSON.parse(s || "{}")); } catch { ok({}); }
-  });
+  r.on("end", () => ok(Buffer.concat(chunks).toString("utf8")));
 });
+
+const body = async r => {
+  const s = await rawBody(r);
+  try { return JSON.parse(s || "{}"); } catch { return {}; }
+};
+
+const getDeliveryLinks = () => {
+  const main = String(E.EBOOK_MAIN_URL || "").trim();
+  const bonus = String(E.EBOOK_BONUS_URL || "").trim();
+  const valid = u => /^https?:\/\//i.test(u);
+  return {
+    main_url: valid(main) ? main : "",
+    bonus_url: valid(bonus) ? bonus : ""
+  };
+};
+
+const getBaseUrl = req => {
+  if (E.SITE_URL && /^https?:\/\//i.test(E.SITE_URL)) return E.SITE_URL.replace(/\/+$/, "");
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || `127.0.0.1:${PORT}`).split(",")[0].trim();
+  return `${proto}://${host}`;
+};
+
+const confirmPaidOrder = (o, meta = {}) => {
+  if (!o) return false;
+  const now = Date.now();
+  const alreadyPaid = PAID.includes(o.status);
+  o.status = alreadyPaid ? o.status : "PAYMENT_CONFIRMED";
+  o.confirmed = o.confirmed || now;
+  if (meta.provider) o.payment_provider = meta.provider;
+  if (meta.reference) o.payment_reference = meta.reference;
+  if (meta.paid_amount != null) o.paid_amount = meta.paid_amount;
+
+  if (!o.purchase_fired) {
+    o.purchase_fired = true;
+    db.events.push({ t: now, n: "purchase", id: o.id, src: o.src, dev: o.dev });
+    if (db.events.length > 5e4) db.events.shift();
+    capi(o);
+  }
+
+  const l = db.leads.find(x => x.order_id === o.id || (o.email && x.email === o.email));
+  if (l) {
+    l.status = "CONVERTED";
+    l.order_id = l.order_id || o.id;
+    l.updated = now;
+  }
+  flush();
+  return !alreadyPaid;
+};
 
 const sha = v => crypto.createHash("sha256").update(v).digest("hex");
 
@@ -367,6 +416,23 @@ const handler = async (req, res) => {
       return res.end(m === "HEAD" ? "" : h);
     }
 
+    // Legal & Policy Pages
+    if ((m === "GET" || m === "HEAD") && (u === "/privacy" || u === "/privacy.html" || u === "/privacy-policy")) {
+      const h = loadHtml("privacy.html");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(m === "HEAD" ? "" : h);
+    }
+    if ((m === "GET" || m === "HEAD") && (u === "/terms" || u === "/terms.html" || u === "/terms-and-conditions")) {
+      const h = loadHtml("terms.html");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(m === "HEAD" ? "" : h);
+    }
+    if ((m === "GET" || m === "HEAD") && (u === "/refund" || u === "/refund.html" || u === "/refund-policy" || u === "/delivery-policy")) {
+      const h = loadHtml("refund.html");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      return res.end(m === "HEAD" ? "" : h);
+    }
+
     if ((m === "GET" || m === "HEAD") && (u === "/admin" || u === "/admin.html")) {
       const h = loadHtml("admin.html");
       res.writeHead(200, {
@@ -377,10 +443,12 @@ const handler = async (req, res) => {
       return res.end(m === "HEAD" ? "" : h);
     }
 
-    // Public config endpoint - strictly removes access token
+    // Public config endpoint - strictly removes private secrets
     if (m === "GET" && u === "/api/config") {
       const cfg = Object.assign({}, db.config || DEFAULT_CONFIG);
       delete cfg.meta_access_token;
+      cfg.paystack_enabled = !!(E.PAYSTACK_SECRET_KEY && String(E.PAYSTACK_SECRET_KEY).trim());
+      cfg.support_email = clip(E.SUPPORT_EMAIL || "", 120);
       return send(res, 200, cfg, {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Pragma": "no-cache",
@@ -428,7 +496,7 @@ const handler = async (req, res) => {
       const rawPhone = clip(b.phone, 30).replace(/[\s()\-]/g, "");
 
       if (name.length < 2) {
-        return send(res, 400, { ok: false, error: "Please enter your first and last name." });
+        return send(res, 400, { ok: false, error: "Please enter your first name." });
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         return send(res, 400, { ok: false, error: "Please enter a valid email address." });
@@ -570,13 +638,15 @@ const handler = async (req, res) => {
       });
     }
 
-    // Order Verification Status Query
+    // Order Verification Status Query (only exposes delivery links once payment is verified)
     if (m === "GET" && u.startsWith("/api/orders/status")) {
       const parsedUrl = new URL("http://localhost" + req.url);
-      const ref = clip(parsedUrl.searchParams.get("ref"), 50);
+      const ref = clip(parsedUrl.searchParams.get("ref"), 50).toUpperCase();
       if (!ref) return send(res, 400, { ok: false, error: "Missing order reference." });
-      const o = db.orders.find(x => x.id === ref);
+      const o = db.orders.find(x => x.id === ref || (x.payment_reference && x.payment_reference.toUpperCase() === ref));
       if (!o) return send(res, 200, { ok: true, found: false });
+      const isVerifiedPaid = PAID.includes(o.status);
+      const links = isVerifiedPaid ? getDeliveryLinks() : { main_url: "", bonus_url: "" };
       return send(res, 200, {
         ok: true,
         found: true,
@@ -588,42 +658,178 @@ const handler = async (req, res) => {
           amount: o.amount,
           status: o.status,
           delivery_status: o.delivery_status || "PENDING",
+          payment_provider: o.payment_provider || "bank_transfer",
           created: o.created,
-          confirmed: o.confirmed
+          confirmed: o.confirmed,
+          delivery_links: (links.main_url || links.bonus_url) ? links : null
         }
       });
     }
 
-    // Verified Payment Webhook / Server Confirmation Endpoint
-    if (m === "POST" && (u === "/api/webhook/payment" || u === "/api/payments/verify")) {
+    // Paystack: Initialize Server-Verified Transaction
+    if (m === "POST" && u === "/api/payments/paystack/initialize") {
+      if (limited("ps_init_" + I, 20, 6e4)) return send(res, 429, { ok: false, error: "Too many payment attempts. Please wait a moment." });
+      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
+      if (!paystackKey) {
+        return send(res, 503, {
+          ok: false,
+          configured: false,
+          fallback: "bank_transfer",
+          error: "Online card checkout is not configured yet. Please use the verified bank transfer option."
+        });
+      }
+
       const b = await body(req);
-      const orderRef = clip(b.order_id || b.ref || (b.data && b.data.id), 50);
-      if (!orderRef) return send(res, 400, { ok: false, error: "Missing order reference." });
-
-      const o = db.orders.find(x => x.id === orderRef);
-      if (!o) return send(res, 404, { ok: false, error: "Order not found." });
-
-      const now = Date.now();
-      o.status = "PAYMENT_CONFIRMED";
-      o.confirmed = now;
-
-      if (!o.purchase_fired) {
-        o.purchase_fired = true;
-        db.events.push({ t: now, n: "purchase", id: o.id, src: o.src, dev: o.dev });
-        capi(o);
+      const ref = clip(b.order_id || b.ref, 50).toUpperCase();
+      const o = db.orders.find(x => x.id === ref);
+      if (!o) return send(res, 404, { ok: false, error: "Order not found. Please submit your details first." });
+      if (PAID.includes(o.status)) {
+        return send(res, 200, { ok: true, already_paid: true, reference: o.id, redirect_url: `/payment-status?ref=${encodeURIComponent(o.id)}` });
       }
 
-      const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
-      if (l) {
-        l.status = "CONVERTED";
-        l.updated = now;
+      const expectedAmount = (db.config && db.config.price) ? Math.round(+db.config.price) : PRICE;
+      const amountKobo = expectedAmount * 100;
+      const callbackUrl = `${getBaseUrl(req)}/payment-status?ref=${encodeURIComponent(o.id)}`;
+
+      const psRes = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${paystackKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: o.email,
+          amount: amountKobo,
+          currency: "NGN",
+          reference: o.id,
+          callback_url: callbackUrl,
+          metadata: {
+            order_id: o.id,
+            customer_name: o.name,
+            phone: o.phone,
+            bundle: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!"
+          }
+        })
+      });
+      const psData = await psRes.json().catch(() => ({}));
+      if (!psRes.ok || !psData.status || !psData.data || !psData.data.authorization_url) {
+        return send(res, 502, { ok: false, error: psData.message || "Could not start Paystack checkout. Please try again or use bank transfer." });
       }
 
+      o.payment_provider = "paystack";
+      o.payment_reference = psData.data.reference || o.id;
+      o.amount = expectedAmount;
       flush();
-      return send(res, 200, { ok: true, message: "Payment verified successfully", order: o });
+      return send(res, 200, {
+        ok: true,
+        configured: true,
+        authorization_url: psData.data.authorization_url,
+        reference: o.payment_reference
+      });
     }
 
-    // Create Order & Lead
+    // Paystack: Verify Transaction Server-Side (amounts & currency checked)
+    if (m === "GET" && u === "/api/payments/paystack/verify") {
+      if (limited("ps_ver_" + I, 30, 6e4)) return send(res, 429, { ok: false, error: "Too many verification requests." });
+      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
+      if (!paystackKey) {
+        return send(res, 503, { ok: false, configured: false, error: "Paystack verification is not configured on the server." });
+      }
+
+      const parsedUrl = new URL("http://localhost" + req.url);
+      const ref = clip(parsedUrl.searchParams.get("reference") || parsedUrl.searchParams.get("ref"), 80);
+      if (!ref) return send(res, 400, { ok: false, error: "Missing payment reference." });
+
+      const o = db.orders.find(x => x.id === ref || x.payment_reference === ref);
+      if (!o) return send(res, 404, { ok: false, error: "Order reference not found." });
+
+      if (PAID.includes(o.status)) {
+        const links = getDeliveryLinks();
+        return send(res, 200, {
+          ok: true,
+          verified: true,
+          order: { id: o.id, name: o.name, email: o.email, amount: o.amount, status: o.status, delivery_links: (links.main_url || links.bonus_url) ? links : null }
+        });
+      }
+
+      const psRes = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(ref)}`, {
+        headers: { "Authorization": `Bearer ${paystackKey}` }
+      });
+      const psData = await psRes.json().catch(() => ({}));
+      const tx = psData && psData.data;
+      const expectedKobo = Math.round((+o.amount || PRICE) * 100);
+
+      if (!psRes.ok || !psData.status || !tx || tx.status !== "success") {
+        return send(res, 200, { ok: true, verified: false, status: tx ? tx.status : "unverified" });
+      }
+      if (String(tx.currency || "").toUpperCase() !== "NGN" || +tx.amount < expectedKobo) {
+        return send(res, 400, { ok: false, verified: false, error: "Payment amount or currency mismatch." });
+      }
+
+      confirmPaidOrder(o, {
+        provider: "paystack",
+        reference: tx.reference || ref,
+        paid_amount: Math.round(+tx.amount / 100)
+      });
+
+      const links = getDeliveryLinks();
+      return send(res, 200, {
+        ok: true,
+        verified: true,
+        order: {
+          id: o.id,
+          name: o.name,
+          email: o.email,
+          amount: o.amount,
+          status: o.status,
+          delivery_links: (links.main_url || links.bonus_url) ? links : null
+        }
+      });
+    }
+
+    // Paystack Webhook (HMAC-SHA512 verified)
+    if (m === "POST" && u === "/api/webhook/paystack") {
+      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
+      if (!paystackKey) return send(res, 503, { ok: false, error: "Paystack webhook secret not configured." });
+
+      const raw = await rawBody(req);
+      const sig = String(req.headers["x-paystack-signature"] || "");
+      const computed = crypto.createHmac("sha512", paystackKey).update(raw).digest("hex");
+      const a = Buffer.from(computed);
+      const b = Buffer.from(sig);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return send(res, 401, { ok: false, error: "Invalid webhook signature." });
+      }
+
+      let evt = {};
+      try { evt = JSON.parse(raw || "{}"); } catch {}
+      if (evt.event === "charge.success" && evt.data) {
+        const tx = evt.data;
+        const ref = clip(tx.reference || (tx.metadata && tx.metadata.order_id), 80);
+        const o = db.orders.find(x => x.id === ref || x.payment_reference === ref);
+        if (o && String(tx.currency || "").toUpperCase() === "NGN") {
+          const expectedKobo = Math.round((+o.amount || PRICE) * 100);
+          if (+tx.amount >= expectedKobo) {
+            confirmPaidOrder(o, {
+              provider: "paystack",
+              reference: tx.reference || ref,
+              paid_amount: Math.round(+tx.amount / 100)
+            });
+          }
+        }
+      }
+      return send(res, 200, { ok: true });
+    }
+
+    // Legacy unauthenticated payment confirmation routes disabled for security
+    if (m === "POST" && (u === "/api/webhook/payment" || u === "/api/payments/verify")) {
+      return send(res, 401, {
+        ok: false,
+        error: "Direct unverified payment confirmation is disabled. Use Paystack verification (/api/payments/paystack/verify), signed webhook (/api/webhook/paystack), or admin confirmation."
+      });
+    }
+
+    // Create Order & Lead (deduplicates pending orders & protects paid orders)
     if (m === "POST" && u === "/api/orders") {
       if (limited("o" + I, 20, 6e4)) return send(res, 429, {});
       const b = await body(req);
@@ -635,13 +841,27 @@ const handler = async (req, res) => {
       const lastName = rawLast || sp.last;
       const email = clip(b.email, 120).toLowerCase();
       const phone = clip(b.phone, 20).replace(/[\s()-]/g, "");
-      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+?\d{10,15}$/.test(phone) || b.consent !== true) {
+      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+?\d{8,18}$/.test(phone) || b.consent !== true) {
         return send(res, 400, { error: "invalid" });
       }
 
-      const id = /^SCC-[A-Z0-9]{5,20}$/.test(b.id) && !db.orders.some(o => o.id === b.id)
-        ? b.id
-        : "SCC-" + crypto.randomBytes(5).toString("hex").toUpperCase();
+      const requestedId = /^SCC-[A-Z0-9]{5,20}$/.test(b.id) ? b.id : "";
+      const existingById = requestedId ? db.orders.find(o => o.id === requestedId) : null;
+      if (existingById) {
+        return send(res, 200, { ref: existingById.id, existing: true, paid: PAID.includes(existingById.status) });
+      }
+
+      const thirtyMinAgo = Date.now() - 30 * 60 * 1000;
+      const existingPending = db.orders.find(o =>
+        o.email === email &&
+        o.status === "PENDING_PAYMENT" &&
+        (o.created || 0) >= thirtyMinAgo
+      );
+      if (existingPending) {
+        return send(res, 200, { ref: existingPending.id, existing: true, paid: false });
+      }
+
+      const id = requestedId || ("SCC-" + crypto.randomBytes(5).toString("hex").toUpperCase());
 
       const lt = b.lt || {};
       const ft = b.ft || {};
