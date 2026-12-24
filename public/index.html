@@ -1883,7 +1883,7 @@ footer {
 
             <div class="chk-line">
               <input type="checkbox" id="buyerConsent" checked required>
-              <label for="buyerConsent">Deliver both ebooks and order updates to this email &amp; WhatsApp. Read our <a href="/privacy" class="inline-link" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+              <label for="buyerConsent">I agree to have my details stored so Mr. Clarity can contact me via email &amp; WhatsApp about my order and deliver both ebooks. Read our <a href="/privacy" class="inline-link" target="_blank" rel="noopener">Privacy Policy</a>.</label>
             </div>
             <div class="field-err" id="errForm"></div>
 
@@ -2295,23 +2295,22 @@ if ($("btnPaystack")) {
 if ($("waConfirmBtn")) {
   $("waConfirmBtn").addEventListener("click", function(){
     var ref = ($("uRef") ? $("uRef").textContent.trim() : "") || currentOrderRef || "";
-    if (ref && ref !== "-") {
-      try {
-        var leadKey = "scc_lead_px_" + ref;
-        if (!localStorage.getItem(leadKey)) {
-          localStorage.setItem(leadKey, "1");
-          track("lead", { order_id: ref, event_id: "SCC-LEAD-" + ref });
-        }
-      } catch(e){
-        track("lead", { order_id: ref, event_id: "SCC-LEAD-" + ref });
+    var cKey = "scc_contact_px_" + (ref && ref !== "-" ? ref : "support");
+    var eid = ref && ref !== "-" ? ("SCC-CONTACT-" + ref) : ("SCC-CONTACT-" + sessionStartTime);
+    try {
+      if (!sessionStorage.getItem(cKey)) {
+        sessionStorage.setItem(cKey, "1");
+        track("wa", ref && ref !== "-" ? { order_id: ref, event_id: eid } : { event_id: eid });
       }
+    } catch(e){
+      track("wa", ref && ref !== "-" ? { order_id: ref, event_id: eid } : { event_id: eid });
+    }
+    if (ref && ref !== "-") {
       fetch("/api/wa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: ref })
       }).catch(function(){});
-    } else {
-      track("wa");
     }
   });
 }
@@ -2359,6 +2358,7 @@ if ($("buyerForm")) {
           utm_campaign: LT.utm_campaign,
           utm_content: LT.utm_content,
           utm_term: LT.utm_term,
+          fbclid: LT.fbclid || "",
           referrer: LT.referrer,
           landing: "/",
           time_on_page: getTimeSpentSecs(),
@@ -2408,6 +2408,16 @@ if ($("buyerForm")) {
         document.cookie = "scc_visited=1; Path=/; Max-Age=31536000; SameSite=Lax";
         document.cookie = "scc_lead_id=" + encodeURIComponent(leadId) + "; Path=/; Max-Age=31536000; SameSite=Lax";
       } catch(e){}
+
+      try {
+        var leadKey = "scc_lead_px_" + leadId;
+        if (!localStorage.getItem(leadKey)) {
+          localStorage.setItem(leadKey, "1");
+          track("lead", { order_id: orderRef, event_id: "SCC-LEAD-" + leadId });
+        }
+      } catch(e){
+        track("lead", { order_id: orderRef, event_id: "SCC-LEAD-" + leadId });
+      }
 
       try {
         var icKey = "scc_ic_" + orderRef;

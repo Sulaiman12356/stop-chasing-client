@@ -293,7 +293,17 @@ $("searchForm").onsubmit = function(e){
     el.addEventListener("click", function(){
       try {
         if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked" });
-        if (window.fbq) fbq("track", "Contact");
+        if (window.fbq) {
+          var refTag = (queryRef || "status");
+          var cKey = "scc_contact_px_" + refTag;
+          if (!sessionStorage.getItem(cKey)) {
+            sessionStorage.setItem(cKey, "1");
+            fbq("track", "Contact", {
+              content_ids: ["stop-chasing-clients-bundle"],
+              content_type: "product"
+            }, { eventID: "SCC-CONTACT-" + refTag });
+          }
+        }
       } catch(e){}
     });
   }

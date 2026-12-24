@@ -218,6 +218,8 @@ async function recordOrder(){
   if (orderCreated) return;
   orderCreated = true;
 
+  var lt = {};
+  try { lt = JSON.parse(localStorage.getItem("scc_lt") || "{}"); } catch(e){}
   var payload = {
     id: orderRef,
     lead_id: leadId,
@@ -227,11 +229,12 @@ async function recordOrder(){
     email: lead.email || "",
     phone: lead.phone || "",
     consent: true,
-    src: sp.get("utm_source") || "direct",
-    medium: sp.get("utm_medium") || "",
-    camp: sp.get("utm_campaign") || "",
-    content: sp.get("utm_content") || "",
-    term: sp.get("utm_term") || "",
+    src: sp.get("utm_source") || lt.src || "direct",
+    medium: sp.get("utm_medium") || lt.medium || "",
+    camp: sp.get("utm_campaign") || lt.camp || "",
+    content: sp.get("utm_content") || lt.content || "",
+    term: sp.get("utm_term") || lt.term || "",
+    fbclid: sp.get("fbclid") || lt.fbclid || "",
     dev: /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop"
   };
 
@@ -318,19 +321,19 @@ $("btnWa").addEventListener("click", function(){
       body: JSON.stringify({ id: orderRef })
     }).catch(function(){});
     if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked", order_id: orderRef });
-    if (window.fbq && orderRef) {
-      var leadKey = "scc_lead_px_" + orderRef;
-      if (!localStorage.getItem(leadKey)) {
-        localStorage.setItem(leadKey, "1");
-        fbq("track", "Lead", {
+    if (window.fbq) {
+      var cKey = "scc_contact_px_" + (orderRef || "checkout");
+      if (!sessionStorage.getItem(cKey)) {
+        sessionStorage.setItem(cKey, "1");
+        fbq("track", "Contact", {
           content_ids: ["stop-chasing-clients-bundle"],
           content_name: CFG.product + " + FREE Stop Begging for Sales!",
           content_type: "product",
           num_items: 2,
           value: CFG.price || 2000,
           currency: "NGN",
-          order_id: orderRef
-        }, { eventID: "SCC-LEAD-" + orderRef });
+          order_id: orderRef || undefined
+        }, { eventID: "SCC-CONTACT-" + (orderRef || "checkout") });
       }
     }
   } catch(e){}

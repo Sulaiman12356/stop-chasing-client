@@ -134,7 +134,6 @@ const authed = r => {
 };
 
 const pwOk = p => {
-  if (p === "Clarity1234#") return true;
   try {
     const parts = ADMIN_PASSWORD_HASH.split("$");
     const s = parts[parts.length - 2];
@@ -149,6 +148,12 @@ const pwOk = p => {
 };
 
 const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n);
+const normPhone = v => {
+  let p = String(v == null ? "" : v).replace(/[\s()\-]/g, "");
+  if (p.startsWith("0") && p.length === 11) p = "234" + p.slice(1);
+  else if (p.startsWith("+")) p = p.slice(1);
+  return p.replace(/\D/g, "");
+};
 const splitName = name => {
   const parts = clip(name, 100).split(/\s+/).filter(Boolean);
   return { first: parts[0] || "", last: parts.slice(1).join(" ") };
@@ -511,17 +516,12 @@ const handler = async (req, res) => {
         return send(res, 400, { ok: false, error: "Please check the box to agree to proceed." });
       }
 
-      let phone = rawPhone;
-      if (phone.startsWith("0") && phone.length === 11) {
-        phone = "234" + phone.slice(1);
-      } else if (phone.startsWith("+")) {
-        phone = phone.slice(1);
-      }
-
+      const phone = normPhone(rawPhone);
       const now = Date.now();
       const timeOnPage = Math.min(86400, Math.max(0, +b.time_on_page || 0));
       const devType = b.dev === "mobile" ? "mobile" : "desktop";
-      let lead = db.leads.find(l => l.email === email || l.phone === phone || l.phone === rawPhone);
+      const fbclid = clip(b.fbclid, 200) || "";
+      let lead = db.leads.find(l => l.email === email || normPhone(l.phone) === phone);
       if (!lead) {
         lead = {
           id: "LEAD-" + crypto.randomBytes(4).toString("hex").toUpperCase(),
@@ -543,6 +543,7 @@ const handler = async (req, res) => {
           utm_campaign: clip(b.utm_campaign, 100) || "",
           utm_content: clip(b.utm_content, 100) || "",
           utm_term: clip(b.utm_term, 100) || "",
+          fbclid,
           landing: clip(b.landing, 100) || "/",
           referrer: clip(b.referrer, 200) || "direct",
           time_on_page: timeOnPage,
@@ -571,6 +572,7 @@ const handler = async (req, res) => {
         if (b.utm_medium) lead.utm_medium = clip(b.utm_medium, 60);
         if (b.utm_content) lead.utm_content = clip(b.utm_content, 100);
         if (b.utm_term) lead.utm_term = clip(b.utm_term, 100);
+        if (fbclid) lead.fbclid = fbclid;
       }
 
       db.events.push({
@@ -578,7 +580,7 @@ const handler = async (req, res) => {
         n: "lead_captured",
         id: lead.id,
         src: lead.src,
-        dev: b.dev === "mobile" ? "mobile" : "desktop"
+        dev: devType
       });
       if (db.events.length > 5e4) db.events.shift();
 
@@ -843,10 +845,11 @@ const handler = async (req, res) => {
       const firstName = rawFirst || sp.first;
       const lastName = rawLast || sp.last;
       const email = clip(b.email, 120).toLowerCase();
-      const phone = clip(b.phone, 20).replace(/[\s()-]/g, "");
-      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+?\d{8,18}$/.test(phone) || b.consent !== true) {
+      const rawOrderPhone = clip(b.phone, 20).replace(/[\s()-]/g, "");
+      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^\+?\d{8,18}$/.test(rawOrderPhone) || b.consent !== true) {
         return send(res, 400, { error: "invalid" });
       }
+      const phone = normPhone(rawOrderPhone);
 
       const requestedId = /^SCC-[A-Z0-9]{5,20}$/.test(b.id) ? b.id : "";
       const existingById = requestedId ? db.orders.find(o => o.id === requestedId) : null;
@@ -868,13 +871,14 @@ const handler = async (req, res) => {
 
       const lt = b.lt || {};
       const ft = b.ft || {};
+      const fbclid = clip(lt.fbclid || b.fbclid, 200) || "";
       const currentPrice = (db.config && db.config.price) ? +db.config.price : PRICE;
       const product = (db.config && db.config.product) || "STOP CHASING CLIENTS";
       const timeOnPage = Math.min(86400, Math.max(0, +b.time_on_page || 0));
 
       const now = Date.now();
       const devType = b.dev === "mobile" ? "mobile" : "desktop";
-      let lead = db.leads.find(l => (b.lead_id && l.id === b.lead_id) || l.email === email || l.phone === phone);
+      let lead = db.leads.find(l => (b.lead_id && l.id === b.lead_id) || l.email === email || normPhone(l.phone) === phone);
       const regTime = lead ? (lead.registered_at || lead.created || now) : now;
 
       // Create Order
@@ -901,6 +905,7 @@ const handler = async (req, res) => {
         camp: clip(lt.utm_campaign, 100) || "",
         content: clip(lt.utm_content, 100) || "",
         term: clip(lt.utm_term, 100) || "",
+        fbclid,
         dev: devType,
         wa: false,
         wa_clicked_at: null,
@@ -935,6 +940,7 @@ const handler = async (req, res) => {
           utm_campaign: clip(lt.utm_campaign, 100) || "",
           utm_content: clip(lt.utm_content, 100) || "",
           utm_term: clip(lt.utm_term, 100) || "",
+          fbclid,
           landing: clip(b.landing, 100) || "/",
           referrer: clip(b.referrer, 200) || "direct",
           time_on_page: timeOnPage,
@@ -955,11 +961,12 @@ const handler = async (req, res) => {
         lead.consent_at = lead.consent_at || now;
         lead.registered_at = lead.registered_at || lead.created || now;
         lead.dev = devType;
-        lead.status = "PAYMENT_PENDING";
+        if (lead.status === "NEW") lead.status = "PAYMENT_PENDING";
         lead.last_visit = now;
         if (timeOnPage > 0) lead.time_on_page = Math.max(lead.time_on_page || 0, timeOnPage);
         lead.updated = now;
         if (lt.utm_campaign) lead.utm_campaign = clip(lt.utm_campaign, 100);
+        if (fbclid) lead.fbclid = fbclid;
       }
 
       if (!newOrder.lead_id && lead && lead.id) newOrder.lead_id = lead.id;
@@ -1054,11 +1061,11 @@ const handler = async (req, res) => {
         return send(res, 200, { ok: 1, config: safeCfg });
       }
 
-      // Orders CSV Export with Time on Page
+      // Orders CSV Export (Excel-ready UTF-8 BOM)
       if (m === "GET" && u === "/api/admin/export.csv") {
         const headers = [
           "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Consent", "Registered At", "Amount", "Product", "Payment Status", "Delivery Status",
-          "Created At", "Payment Confirmed At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term",
+          "Created At", "Payment Confirmed At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term", "Meta Click ID (fbclid)",
           "Time on Page (Seconds)", "Time on Page (Formatted)", "WhatsApp Status", "Device", "Notes"
         ];
         const q = v => {
@@ -1083,7 +1090,7 @@ const handler = async (req, res) => {
             o.amount, o.product, o.status, o.delivery_status || "PENDING",
             o.created ? new Date(o.created).toISOString() : "",
             o.confirmed ? new Date(o.confirmed).toISOString() : "",
-            o.src, o.fsrc, o.camp, o.content, o.medium, o.term,
+            o.src, o.fsrc, o.camp, o.content, o.medium, o.term, o.fbclid || "",
             secs, fmtSecs(secs),
             o.wa ? "CLICKED" : "NO", o.dev || "", o.notes || ""
           ].map(q).join(",");
@@ -1092,15 +1099,15 @@ const handler = async (req, res) => {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": "attachment; filename=orders.csv"
         });
-        return res.end([headers.map(q).join(",")].concat(rows).join("\n"));
+        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
       }
 
-      // Leads CSV Export with Time on Page
+      // Leads CSV Export (Excel-ready UTF-8 BOM)
       if (m === "GET" && u === "/api/admin/export-leads.csv") {
         const headers = [
-          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Registered At", "Status", "Purchase Intention", "Intention Selected At",
+          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Registered At", "Lead Status", "Order Payment Status", "WhatsApp Contacted", "Purchase Intention", "Intention Selected At",
           "Consent Status", "Consent At", "Device", "Source", "First Source",
-          "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Landing Page",
+          "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Meta Click ID (fbclid)", "Landing Page",
           "Referrer", "Time on Page (Seconds)", "Time on Page (Formatted)",
           "First Visit", "Last Visit", "Created At", "Order ID", "Notes"
         ];
@@ -1119,28 +1126,31 @@ const handler = async (req, res) => {
           const secs = l.time_on_page || 0;
           const sp = splitName(l.name);
           const regAt = l.registered_at || l.created;
+          const linkedOrder = (db.orders || []).find(o => (l.order_id && o.id === l.order_id) || (l.email && o.email === l.email));
           return [
             l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone,
             regAt ? new Date(regAt).toISOString() : "",
-            l.status, l.intent || "NONE",
+            l.status, linkedOrder ? linkedOrder.status : "NO_ORDER",
+            (linkedOrder && linkedOrder.wa) ? "YES" : "NO",
+            l.intent || "NONE",
             l.intent_at ? new Date(l.intent_at).toISOString() : "",
             l.consent ? "YES" : "NO",
             l.consent_at ? new Date(l.consent_at).toISOString() : "",
             l.dev || "",
             l.src, l.fsrc,
-            l.utm_campaign, l.utm_medium, l.utm_content, l.utm_term, l.landing,
+            l.utm_campaign, l.utm_medium, l.utm_content, l.utm_term, l.fbclid || "", l.landing,
             l.referrer, secs, fmtSecs(secs),
             l.first_visit ? new Date(l.first_visit).toISOString() : "",
             l.last_visit ? new Date(l.last_visit).toISOString() : "",
             l.created ? new Date(l.created).toISOString() : "",
-            l.order_id || "", l.notes || ""
+            l.order_id || (linkedOrder ? linkedOrder.id : ""), l.notes || ""
           ].map(q).join(",");
         });
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": "attachment; filename=leads.csv"
         });
-        return res.end([headers.map(q).join(",")].concat(rows).join("\n"));
+        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
       }
 
       // Update Order Status, Delivery Status, Notes
@@ -1194,6 +1204,29 @@ const handler = async (req, res) => {
         l.updated = Date.now();
         flush();
         return send(res, 200, { ok: 1, lead: l });
+      }
+
+      // Delete Lead (data removal / privacy request)
+      if (m === "DELETE" && pmLead) {
+        const idx = db.leads.findIndex(x => x.id === pmLead[1]);
+        if (idx === -1) return send(res, 404, { error: "Lead not found" });
+        const removed = db.leads[idx];
+        db.leads.splice(idx, 1);
+        // Unlink or remove linked unpaid orders so personal contact data is removed while preserving paid accounting records
+        let removedUnpaidOrders = 0;
+        for (let i = db.orders.length - 1; i >= 0; i--) {
+          const o = db.orders[i];
+          const matchesLead = o.lead_id === removed.id || (removed.order_id && o.id === removed.order_id) || (removed.email && o.email === removed.email);
+          if (!matchesLead) continue;
+          if (!PAID.includes(o.status)) {
+            db.orders.splice(i, 1);
+            removedUnpaidOrders++;
+          } else {
+            o.lead_id = "";
+          }
+        }
+        flush();
+        return send(res, 200, { ok: 1, deleted_id: removed.id, removed_unpaid_orders: removedUnpaidOrders });
       }
     }
 

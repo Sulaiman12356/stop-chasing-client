@@ -358,6 +358,18 @@ form.addEventListener("submit", async function(ev){
         dataLayer.push({ event: "LeadCaptured", lead_id: data.lead_id });
       }
       if (window.fbq) {
+        var lKey = "scc_lead_px_" + data.lead_id;
+        if (!localStorage.getItem(lKey)) {
+          localStorage.setItem(lKey, "1");
+          fbq("track", "Lead", {
+            content_ids: ["stop-chasing-clients-bundle"],
+            content_name: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!",
+            content_type: "product",
+            num_items: 2,
+            value: 2000,
+            currency: "NGN"
+          }, { eventID: "SCC-LEAD-" + data.lead_id });
+        }
         fbq("trackCustom", "LeadCaptured", { content_name: "STOP CHASING CLIENTS Enquiry" });
       }
     } catch (e) {}

@@ -52,6 +52,19 @@ button.btn-deliv{background:#0057e7;color:#fff}
 button.btn-deliv:hover{background:#0045b5}
 button.btn-wa{background:#25d366;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 button.btn-wa:hover{background:#1ebe57}
+button.btn-del{background:#fff;color:#b02a37;border:1px solid #f1aeb5}
+button.btn-del:hover{background:#f8d7da}
+button.btn-del-confirm{background:#b02a37;color:#fff;border:1px solid #b02a37}
+button.btn-del-confirm:hover{background:#842029}
+a.btn-act{padding:4px 8px;font-size:11px;border-radius:3px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+a.btn-wa{background:#25d366;color:#fff}
+a.btn-wa:hover{background:#1ebe57}
+.lead-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lead-stat{background:#fff;border:1px solid #ddd;border-left:4px solid var(--k);border-radius:4px;padding:8px 12px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px}
+.lead-stat b{font-size:16px;color:#000}
+.lead-stat.is-new{border-left-color:var(--blue)}
+.lead-stat.is-prev{border-left-color:#777}
+.lead-stat.is-unpaid{border-left-color:#d97706}
 .tw{overflow-x:auto;background:#fff;border:1px solid #ddd;border-radius:4px}
 table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:1160px}
 th,td{padding:10px 12px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
@@ -221,10 +234,23 @@ body.in #lg{display:none}
   <section id="sec-leads" style="margin-top:28px">
     <h2>
       <span>Form Registrations &amp; Leads (<span id="leadsTotalText">0</span>)</span>
-      <button id="btnExportLeadsCsv" class="l" style="font-size:12px">Export Leads CSV</button>
+      <button id="btnExportLeadsCsv" class="l" style="font-size:12px">Export Leads CSV (Excel)</button>
     </h2>
+    <div class="lead-stats" id="leadStatsBar">
+      <div class="lead-stat">Total Leads <b id="lsTotal">0</b></div>
+      <div class="lead-stat is-new">New (Last 24h) <b id="lsNew">0</b></div>
+      <div class="lead-stat is-prev">Previous (24h+) <b id="lsPrev">0</b></div>
+      <div class="lead-stat is-unpaid">Unpaid / Incomplete <b id="lsUnpaid">0</b></div>
+    </div>
     <div class="bar">
-      <input id="qLeads" placeholder="Search first name, last name, email, phone, campaign..." style="min-width:260px">
+      <input id="qLeads" placeholder="Search name, email, phone, campaign..." style="min-width:240px">
+      <select id="fltLeadSegment">
+        <option value="">All Leads</option>
+        <option value="NEW_24H">New Leads (Last 24h)</option>
+        <option value="PREVIOUS">Previous Leads (24h+)</option>
+        <option value="UNPAID">Unpaid / Incomplete Payment</option>
+        <option value="PAID">Paid / Converted</option>
+      </select>
       <select id="fltLeadStatus">
         <option value="">All Lead Statuses</option>
         <option value="NEW">NEW</option>
@@ -233,6 +259,8 @@ body.in #lg{display:none}
         <option value="CONVERTED">CONVERTED</option>
         <option value="LOST">LOST</option>
       </select>
+      <label style="font-size:12px;color:var(--g)">From: <input type="date" id="leadDate1"></label>
+      <label style="font-size:12px;color:var(--g)">To: <input type="date" id="leadDate2"></label>
     </div>
     <div class="tw">
       <table id="tblLeads">
@@ -246,13 +274,14 @@ body.in #lg{display:none}
             <th>Registered At</th>
             <th>Consent</th>
             <th>Order Ref</th>
-            <th>Status</th>
-            <th>Intent Decision</th>
+            <th>Payment Status</th>
+            <th>Lead Status</th>
+            <th>Intent</th>
             <th>Device</th>
             <th>Time on Page</th>
             <th>Source / Campaign</th>
-            <th>Last Visit</th>
-            <th>Full Details</th>
+            <th>WhatsApp</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="tbodyLeads"></tbody>
@@ -363,6 +392,12 @@ body.in #lg{display:none}
       <textarea id="regNotes" rows="3" placeholder="Add follow-up notes, payment remarks, or delivery confirmation..." style="width:100%"></textarea>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
         <button type="button" id="regSaveNotes">Save Notes to Dashboard</button>
+        <a id="regModalWa" href="#" target="_blank" rel="noopener" class="btn-act btn-wa" style="padding:8px 12px;font-size:12px">Chat on WhatsApp</a>
+        <span id="regDelWrap" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">
+          <button type="button" id="regModalDel" class="btn-act btn-del" style="padding:7px 12px;font-size:12px">Delete Lead</button>
+          <button type="button" id="regModalDelConfirm" class="btn-act btn-del-confirm" style="display:none;padding:7px 12px;font-size:12px">Confirm Delete</button>
+          <button type="button" id="regModalDelCancel" class="l btn-act" style="display:none;padding:7px 12px;font-size:12px">Cancel</button>
+        </span>
         <span id="regSaveMsg" style="font-size:12px;font-weight:700;color:#155724"></span>
       </div>
     </div>
@@ -631,22 +666,72 @@ function renderOrdersTable(){
   }).join("");
 }
 
+function findLinkedOrder(l){
+  var orders = DB.orders || [];
+  return orders.find(function(o){
+    return (l.order_id && o.id === l.order_id) ||
+      (o.lead_id && l.id && o.lead_id === l.id) ||
+      (l.email && o.email && o.email.toLowerCase() === l.email.toLowerCase());
+  }) || null;
+}
+
+function leadWaUrl(l, linkedOrder){
+  var cleanPhone = String(l.phone || "").replace(/\D/g, "");
+  if (!cleanPhone) return "";
+  var waPhone = cleanPhone.startsWith("0") ? "234" + cleanPhone.slice(1) : (cleanPhone.startsWith("234") ? cleanPhone : "234" + cleanPhone);
+  var firstName = l.first_name || splitName(l.name).first || "there";
+  var refPart = linkedOrder ? " (Order: " + linkedOrder.id + ")" : "";
+  var msg = "Hello " + firstName + ", following up on your interest in STOP CHASING CLIENTS" + refPart + ". Do you need any help completing your order?";
+  return "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg);
+}
+
+var confirmDeleteLeadId = null;
+
 function renderLeadsTable(){
   var leads = DB.leads || [];
+  var now = Date.now();
+  var dayMs = 864e5;
+  var newCount = 0, prevCount = 0, unpaidCount = 0;
+
+  leads.forEach(function(l){
+    var ts = l.registered_at || l.created || 0;
+    if (now - ts < dayMs) newCount++;
+    else prevCount++;
+    var lo = findLinkedOrder(l);
+    var isPaid = lo && PAID.indexOf(lo.status) > -1;
+    if (!isPaid && l.status !== "CONVERTED") unpaidCount++;
+  });
+
+  if ($("lsTotal")) $("lsTotal").textContent = leads.length;
+  if ($("lsNew")) $("lsNew").textContent = newCount;
+  if ($("lsPrev")) $("lsPrev").textContent = prevCount;
+  if ($("lsUnpaid")) $("lsUnpaid").textContent = unpaidCount;
+
   var q = ($("qLeads").value || "").toLowerCase();
   var st = $("fltLeadStatus").value;
+  var seg = $("fltLeadSegment") ? $("fltLeadSegment").value : "";
+  var d1 = ($("leadDate1") && $("leadDate1").value) ? new Date($("leadDate1").value).getTime() : 0;
+  var d2 = ($("leadDate2") && $("leadDate2").value) ? new Date($("leadDate2").value).getTime() + dayMs : 1e15;
 
   var filtered = leads.filter(function(l){
+    var ts = l.registered_at || l.created || 0;
+    if (ts < d1 || ts >= d2) return false;
     if (st && l.status !== st) return false;
+    var lo = findLinkedOrder(l);
+    var isPaid = lo && PAID.indexOf(lo.status) > -1;
+    if (seg === "NEW_24H" && (now - ts >= dayMs)) return false;
+    if (seg === "PREVIOUS" && (now - ts < dayMs)) return false;
+    if (seg === "UNPAID" && (isPaid || l.status === "CONVERTED")) return false;
+    if (seg === "PAID" && !isPaid && l.status !== "CONVERTED") return false;
     if (!q) return true;
-    var hay = [l.id, l.first_name, l.last_name, l.name, l.email, l.phone, l.utm_campaign, l.utm_source, l.src].join(" ").toLowerCase();
+    var hay = [l.id, l.first_name, l.last_name, l.name, l.email, l.phone, l.utm_campaign, l.utm_source, l.src, l.order_id, l.fbclid].join(" ").toLowerCase();
     return hay.indexOf(q) > -1;
-  }).sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
+  }).sort(function(a, b){ return (b.registered_at || b.created || 0) - (a.registered_at || a.created || 0); });
 
   $("leadsTotalText").textContent = filtered.length;
 
   if (!filtered.length) {
-    $("tbodyLeads").innerHTML = '<tr><td colspan="15" class="empty">No form registrations recorded yet.</td></tr>';
+    $("tbodyLeads").innerHTML = '<tr><td colspan="16" class="empty">No matching leads found.</td></tr>';
     return;
   }
 
@@ -655,9 +740,18 @@ function renderLeadsTable(){
     var firstName = l.first_name || sp.first;
     var lastName = l.last_name || sp.last;
     var regTs = l.registered_at || l.created;
+    var linkedOrder = findLinkedOrder(l);
+    var waLink = leadWaUrl(l, linkedOrder);
+
     var leadStatusSelect = '<select class="sel-lead" data-id="' + esc(l.id) + '">' +
       LEAD_STATUSES.map(function(s){ return '<option value="' + s + '"' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join("") +
     '</select>';
+
+    var payCell = linkedOrder
+      ? '<select class="sel-lead-pay" data-order-id="' + esc(linkedOrder.id) + '">' +
+          STATUS.map(function(s){ return '<option value="' + s + '"' + (s === linkedOrder.status ? ' selected' : '') + '>' + s + '</option>'; }).join("") +
+        '</select>'
+      : '<span class="tag-st st-PENDING_PAYMENT">NO ORDER</span>';
 
     var intentBadge = '<span class="chip" style="font-size:11px;font-weight:700;' +
       (l.intent === "READY_NOW" ? 'background:#e8f5e9;color:#1b5e20' :
@@ -669,8 +763,17 @@ function renderLeadsTable(){
     '</span>';
 
     var consentBadge = '<span class="badge-wa ' + (l.consent === false ? 'no' : 'yes') + '">' + (l.consent === false ? 'NO' : 'YES') + '</span>';
-    var ordRef = l.order_id ? '<b>' + esc(l.order_id) + '</b>' : '<span style="color:var(--g)">-</span>';
+    var ordRef = linkedOrder ? '<b>' + esc(linkedOrder.id) + '</b>' : (l.order_id ? '<b>' + esc(l.order_id) + '</b>' : '<span style="color:var(--g)">-</span>');
     var srcLine = '<b>' + esc(l.src || "direct") + '</b>' + (l.utm_campaign ? '<br><small style="color:var(--g)">' + esc(l.utm_campaign) + '</small>' : '');
+    var waBtn = waLink ? '<a href="' + esc(waLink) + '" target="_blank" rel="noopener" class="btn-act btn-wa" title="Chat on WhatsApp">Chat</a>' : '<span style="color:var(--g)">-</span>';
+    var isConfirming = confirmDeleteLeadId === l.id;
+    var actBtns = '<div style="display:flex;gap:4px;align-items:center">' +
+      '<button type="button" class="l btn-act btn-view-lead" data-lead-id="' + esc(l.id) + '">View</button>' +
+      (isConfirming
+        ? '<button type="button" class="btn-act btn-del-confirm" data-del-confirm="' + esc(l.id) + '">Confirm</button>' +
+          '<button type="button" class="l btn-act" data-del-cancel="1">Cancel</button>'
+        : '<button type="button" class="btn-act btn-del" data-del-start="' + esc(l.id) + '">Delete</button>') +
+    '</div>';
 
     return '<tr>' +
       '<td><small>' + esc(l.id) + '</small></td>' +
@@ -681,34 +784,50 @@ function renderLeadsTable(){
       '<td><b>' + esc(dtFull(regTs)) + '</b></td>' +
       '<td>' + consentBadge + '</td>' +
       '<td>' + ordRef + '</td>' +
+      '<td>' + payCell + '</td>' +
       '<td>' + leadStatusSelect + '</td>' +
       '<td>' + intentBadge + '</td>' +
       '<td><span class="chip">' + esc(l.dev || "desktop") + '</span></td>' +
       '<td><span class="chip">' + fmtSecs(l.time_on_page) + '</span></td>' +
       '<td>' + srcLine + '</td>' +
-      '<td>' + esc(dt(l.last_visit)) + '</td>' +
-      '<td><button type="button" class="l btn-act btn-view-lead" data-lead-id="' + esc(l.id) + '">View</button></td>' +
+      '<td>' + waBtn + '</td>' +
+      '<td>' + actBtns + '</td>' +
     '</tr>';
   }).join("");
+}
+
+function resetModalDeleteUI(){
+  if ($("regModalDel")) $("regModalDel").style.display = "";
+  if ($("regModalDelConfirm")) $("regModalDelConfirm").style.display = "none";
+  if ($("regModalDelCancel")) $("regModalDelCancel").style.display = "none";
 }
 
 var activeLeadId = null;
 function openLeadModal(leadId){
   var leads = DB.leads || [];
-  var orders = DB.orders || [];
   var l = leads.find(function(x){ return x.id === leadId; });
   if (!l) return;
   activeLeadId = l.id;
+  resetModalDeleteUI();
   var sp = splitName(l.name);
   var firstName = l.first_name || sp.first;
   var lastName = l.last_name || sp.last;
-  var linkedOrder = orders.find(function(o){ return (l.order_id && o.id === l.order_id) || (l.email && o.email === l.email); });
+  var linkedOrder = findLinkedOrder(l);
   var regTs = l.registered_at || l.created;
+  var waLink = leadWaUrl(l, linkedOrder);
 
   $("regModalTitle").textContent = (l.name || (firstName + " " + lastName)).trim() + " (" + l.id + ")";
   $("regModalSub").textContent = "Registered: " + dtFull(regTs);
   $("regSaveMsg").textContent = "";
   $("regNotes").value = l.notes || "";
+  if ($("regModalWa")) {
+    if (waLink) {
+      $("regModalWa").href = waLink;
+      $("regModalWa").style.display = "inline-flex";
+    } else {
+      $("regModalWa").style.display = "none";
+    }
+  }
 
   var fields = [
     ["First Name", firstName],
@@ -720,8 +839,9 @@ function openLeadModal(leadId){
     ["Lead Status", l.status || "NEW"],
     ["Intent Decision", l.intent || "Pending"],
     ["Linked Order Ref", linkedOrder ? linkedOrder.id : (l.order_id || "Not created yet")],
-    ["Order Payment Status", linkedOrder ? linkedOrder.status : "-"],
+    ["Order Payment Status", linkedOrder ? linkedOrder.status : "Unpaid / No Order"],
     ["Order Delivery Status", linkedOrder ? (linkedOrder.delivery_status || "PENDING") : "-"],
+    ["WhatsApp Contacted", linkedOrder ? (linkedOrder.wa ? "YES" : "NO") : "-"],
     ["Device Type", l.dev || (linkedOrder && linkedOrder.dev) || "desktop"],
     ["Time on Page", fmtSecs(l.time_on_page)],
     ["First Touch Source", l.fsrc || "direct"],
@@ -730,6 +850,7 @@ function openLeadModal(leadId){
     ["UTM Medium", l.utm_medium || "-"],
     ["UTM Content", l.utm_content || "-"],
     ["UTM Term", l.utm_term || "-"],
+    ["Meta Click ID (fbclid)", l.fbclid || "-"],
     ["Landing Page", l.landing || "/"],
     ["Referrer", l.referrer || "direct"],
     ["First Visit", dtFull(l.first_visit || regTs)],
@@ -745,7 +866,24 @@ function openLeadModal(leadId){
 
 function closeLeadModal(){
   activeLeadId = null;
+  resetModalDeleteUI();
   $("regModal").classList.remove("open");
+}
+
+async function deleteLeadById(leadId){
+  try {
+    var res = await api("/api/admin/leads/" + encodeURIComponent(leadId), { method: "DELETE" });
+    if (res && res.ok) {
+      confirmDeleteLeadId = null;
+      if (activeLeadId === leadId) closeLeadModal();
+      flash("Lead " + leadId + " deleted permanently.", false);
+      pull();
+    } else {
+      flash("Failed to delete lead", true);
+    }
+  } catch(x){
+    flash("Failed to delete lead", true);
+  }
 }
 
 $("regModalClose").addEventListener("click", closeLeadModal);
@@ -755,10 +893,38 @@ $("regModal").addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && $("regModal").classList.contains("open")) closeLeadModal();
 });
-$("tbodyLeads").addEventListener("click", function(e){
-  var btn = e.target.closest("button.btn-view-lead");
-  if (!btn) return;
-  openLeadModal(btn.dataset.leadId);
+$("regModalDel").addEventListener("click", function(){
+  $("regModalDel").style.display = "none";
+  $("regModalDelConfirm").style.display = "";
+  $("regModalDelCancel").style.display = "";
+});
+$("regModalDelCancel").addEventListener("click", resetModalDeleteUI);
+$("regModalDelConfirm").addEventListener("click", async function(){
+  if (!activeLeadId) return;
+  this.disabled = true;
+  await deleteLeadById(activeLeadId);
+  this.disabled = false;
+});
+$("tbodyLeads").addEventListener("click", async function(e){
+  var viewBtn = e.target.closest("button.btn-view-lead");
+  if (viewBtn) { openLeadModal(viewBtn.dataset.leadId); return; }
+  var startDel = e.target.closest("button[data-del-start]");
+  if (startDel) {
+    confirmDeleteLeadId = startDel.dataset.delStart;
+    renderLeadsTable();
+    return;
+  }
+  var cancelDel = e.target.closest("button[data-del-cancel]");
+  if (cancelDel) {
+    confirmDeleteLeadId = null;
+    renderLeadsTable();
+    return;
+  }
+  var confirmDel = e.target.closest("button[data-del-confirm]");
+  if (confirmDel) {
+    confirmDel.disabled = true;
+    await deleteLeadById(confirmDel.dataset.delConfirm);
+  }
 });
 $("regSaveNotes").addEventListener("click", async function(){
   if (!activeLeadId) return;
@@ -967,6 +1133,21 @@ $("tbodyOrders").addEventListener("change", async function(e){
 
 $("tbodyLeads").addEventListener("change", async function(e){
   var sel = e.target;
+  if (sel.classList.contains("sel-lead-pay")) {
+    var orderId = sel.dataset.orderId;
+    if (!orderId) return;
+    try {
+      var ordRes = await api("/api/admin/orders/" + encodeURIComponent(orderId), { method: "PATCH", body: JSON.stringify({ status: sel.value }) });
+      if (ordRes && ordRes.ok) {
+        flash("Payment status for order " + orderId + " updated to " + sel.value, false);
+        pull();
+      }
+    } catch(x){
+      flash("Failed to update payment status", true);
+    }
+    return;
+  }
+
   var id = sel.dataset.id;
   if (!id || !sel.classList.contains("sel-lead")) return;
 
@@ -984,8 +1165,11 @@ $("tbodyLeads").addEventListener("change", async function(e){
 ["qOrders", "fltPayStatus", "fltDelivStatus", "d1", "d2"].forEach(function(id){
   $(id).addEventListener("input", renderOrdersTable);
 });
-["qLeads", "fltLeadStatus"].forEach(function(id){
-  $(id).addEventListener("input", renderLeadsTable);
+["qLeads", "fltLeadSegment", "fltLeadStatus", "leadDate1", "leadDate2"].forEach(function(id){
+  if ($(id)) {
+    $(id).addEventListener("input", renderLeadsTable);
+    $(id).addEventListener("change", renderLeadsTable);
+  }
 });
 
 // Deadline Quick Presets
