@@ -49,6 +49,7 @@ if (!Array.isArray(db.orders)) db.orders = [];
 if (!Array.isArray(db.leads)) db.leads = [];
 if (!Array.isArray(db.events)) db.events = [];
 
+const DEFAULT_PIXEL_ID = "1065001129595286";
 const DEFAULT_CONFIG = {
   price: PRICE,
   regular: 12500,
@@ -62,7 +63,7 @@ const DEFAULT_CONFIG = {
   },
   product: "STOP CHASING CLIENTS",
   delivery: "Access is sent to your email after your payment is verified.",
-  meta_pixel_id: E.META_PIXEL_ID || "",
+  meta_pixel_id: E.META_PIXEL_ID || DEFAULT_PIXEL_ID,
   meta_dataset_id: E.META_DATASET_ID || "",
   meta_access_token: E.META_ACCESS_TOKEN || "",
   meta_api_version: E.META_API_VERSION || "v21.0",
@@ -222,7 +223,7 @@ const sha = v => crypto.createHash("sha256").update(v).digest("hex");
 const metaConfig = () => {
   const cfg = db.config || {};
   return {
-    id: String(cfg.meta_pixel_id || cfg.meta_dataset_id || E.META_DATASET_ID || E.META_PIXEL_ID || "").trim(),
+    id: String(cfg.meta_pixel_id || cfg.meta_dataset_id || E.META_DATASET_ID || E.META_PIXEL_ID || DEFAULT_PIXEL_ID).trim(),
     token: String(cfg.meta_access_token || E.META_ACCESS_TOKEN || "").trim(),
     version: String(cfg.meta_api_version || E.META_API_VERSION || "v21.0").trim(),
     pixel_code: String(cfg.meta_pixel_code || E.META_PIXEL_CODE || "").trim()
@@ -243,7 +244,7 @@ const pixel = () => {
   if (!mc.id) return "";
   const cleanId = String(mc.id).replace(/\D/g, "");
   if (!cleanId) return "";
-  return `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq("init","${cleanId}");fbq("track","PageView")</script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${cleanId}&ev=PageView&noscript=1"/></noscript>`;
+  return `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");window.__sccPxInited=window.__sccPxInited||{};if(!window.__sccPxInited["${cleanId}"]){window.__sccPxInited["${cleanId}"]=true;fbq("init","${cleanId}");}if(!window.__sccPvSent){window.__sccPvSent=true;fbq("track","PageView");}</script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${cleanId}&amp;ev=PageView&amp;noscript=1" alt=""/></noscript>`;
 };
 
 async function capi(o) {
@@ -268,8 +269,10 @@ async function capi(o) {
         custom_data: {
           value: +o.amount || 2000,
           currency: "NGN",
-          content_name: o.product || "STOP CHASING CLIENTS",
+          content_ids: ["stop-chasing-clients-bundle"],
+          content_name: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!",
           content_type: "product",
+          num_items: 2,
           order_id: o.id,
           utm_source: o.src,
           utm_medium: o.medium,
@@ -416,20 +419,20 @@ const handler = async (req, res) => {
       return res.end(m === "HEAD" ? "" : h);
     }
 
-    // Legal & Policy Pages
+    // Legal & Policy Pages (with global Meta Pixel base code)
     if ((m === "GET" || m === "HEAD") && (u === "/privacy" || u === "/privacy.html" || u === "/privacy-policy")) {
-      const h = loadHtml("privacy.html");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      const h = loadHtml("privacy.html").replace("<!--PIXEL-->", pixel());
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
       return res.end(m === "HEAD" ? "" : h);
     }
     if ((m === "GET" || m === "HEAD") && (u === "/terms" || u === "/terms.html" || u === "/terms-and-conditions")) {
-      const h = loadHtml("terms.html");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      const h = loadHtml("terms.html").replace("<!--PIXEL-->", pixel());
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
       return res.end(m === "HEAD" ? "" : h);
     }
     if ((m === "GET" || m === "HEAD") && (u === "/refund" || u === "/refund.html" || u === "/refund-policy" || u === "/delivery-policy")) {
-      const h = loadHtml("refund.html");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      const h = loadHtml("refund.html").replace("<!--PIXEL-->", pixel());
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
       return res.end(m === "HEAD" ? "" : h);
     }
 

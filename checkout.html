@@ -257,7 +257,15 @@ async function recordOrder(){
         dataLayer.push({ event: "CheckoutInitiated", order_id: orderRef, value: CFG.price });
       }
       if (window.fbq) {
-        fbq("track", "InitiateCheckout", { content_name: CFG.product + " + FREE Stop Begging for Sales!", value: CFG.price, currency: "NGN", order_id: orderRef });
+        fbq("track", "InitiateCheckout", {
+          content_ids: ["stop-chasing-clients-bundle"],
+          content_name: CFG.product + " + FREE Stop Begging for Sales!",
+          content_type: "product",
+          num_items: 2,
+          value: CFG.price || 2000,
+          currency: "NGN",
+          order_id: orderRef
+        }, { eventID: "SCC-IC-" + orderRef });
       }
     }
   } catch(e){}
@@ -310,7 +318,21 @@ $("btnWa").addEventListener("click", function(){
       body: JSON.stringify({ id: orderRef })
     }).catch(function(){});
     if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked", order_id: orderRef });
-    if (window.fbq) fbq("track", "Contact", { order_id: orderRef });
+    if (window.fbq && orderRef) {
+      var leadKey = "scc_lead_px_" + orderRef;
+      if (!localStorage.getItem(leadKey)) {
+        localStorage.setItem(leadKey, "1");
+        fbq("track", "Lead", {
+          content_ids: ["stop-chasing-clients-bundle"],
+          content_name: CFG.product + " + FREE Stop Begging for Sales!",
+          content_type: "product",
+          num_items: 2,
+          value: CFG.price || 2000,
+          currency: "NGN",
+          order_id: orderRef
+        }, { eventID: "SCC-LEAD-" + orderRef });
+      }
+    }
   } catch(e){}
 });
 </script>

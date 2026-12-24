@@ -213,8 +213,10 @@ function renderConfirmed(o){
       if (window.dataLayer) dataLayer.push({ event: "PaymentConfirmed", order_id: o.id, value: o.amount });
       if (window.fbq) {
         fbq("track", "Purchase", {
+          content_ids: ["stop-chasing-clients-bundle"],
           content_name: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!",
           content_type: "product",
+          num_items: 2,
           value: o.amount || 2000,
           currency: "NGN",
           order_id: o.id

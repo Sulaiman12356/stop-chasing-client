@@ -2144,8 +2144,10 @@ function track(n, cp){
 
   if (window.fbq) {
     var p = Object.assign({
+      content_ids: ["stop-chasing-clients-bundle"],
       content_name: CFG.product + " + FREE Stop Begging for Sales!",
       content_type: "product",
+      num_items: 2,
       value: CFG.price || 2000,
       currency: "NGN",
       event_source_url: location.href,
@@ -2156,18 +2158,54 @@ function track(n, cp){
       utm_term: LT.utm_term || "",
       fbclid: LT.fbclid || ""
     }, cp || {});
-    if (n === "view_content") fbq("track", "ViewContent", p);
-    if (n === "lead") fbq("track", "Lead", p);
-    if (n === "checkout") fbq("track", "InitiateCheckout", p);
-    if (n === "wa") fbq("track", "Contact", p);
+    var eid = p.event_id || "";
+    delete p.event_id;
+    var opts = eid ? { eventID: eid } : undefined;
+    if (n === "view_content") fbq("track", "ViewContent", p, opts);
+    if (n === "lead") fbq("track", "Lead", p, opts);
+    if (n === "checkout") fbq("track", "InitiateCheckout", p, opts);
+    if (n === "wa") fbq("track", "Contact", p, opts);
   }
 }
 
 track("view");
+
+/* Reliable deduplicated ViewContent when visitor views the ebook offer */
 var vcDone = false;
-window.addEventListener("scroll", function(){
-  if (!vcDone && scrollY > 240) { vcDone = true; track("view_content"); }
-}, { passive: true, once: true });
+function fireViewContentOnce(){
+  if (vcDone) return;
+  try {
+    if (sessionStorage.getItem("scc_vc_sent") === "1") { vcDone = true; return; }
+    sessionStorage.setItem("scc_vc_sent", "1");
+  } catch(e){}
+  vcDone = true;
+  track("view_content", { event_id: "SCC-VC-" + sessionStartTime });
+}
+try {
+  if ("IntersectionObserver" in window) {
+    var vcObs = new IntersectionObserver(function(entries){
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          fireViewContentOnce();
+          vcObs.disconnect();
+          break;
+        }
+      }
+    }, { threshold: 0.2 });
+    ["hero", "bundle"].forEach(function(id){
+      var el = $(id);
+      if (el) vcObs.observe(el);
+    });
+  }
+} catch(e){}
+function onVcScroll(){
+  if (vcDone) { window.removeEventListener("scroll", onVcScroll); return; }
+  if (scrollY > 240) {
+    fireViewContentOnce();
+    window.removeEventListener("scroll", onVcScroll);
+  }
+}
+window.addEventListener("scroll", onVcScroll, { passive: true });
 
 /* BUYER DETAILS GATE → UNLOCK PAYMENT OPTIONS */
 var currentOrderRef = "";
@@ -2256,14 +2294,24 @@ if ($("btnPaystack")) {
 
 if ($("waConfirmBtn")) {
   $("waConfirmBtn").addEventListener("click", function(){
-    track("wa");
-    var ref = $("uRef") ? $("uRef").textContent.trim() : "";
+    var ref = ($("uRef") ? $("uRef").textContent.trim() : "") || currentOrderRef || "";
     if (ref && ref !== "-") {
+      try {
+        var leadKey = "scc_lead_px_" + ref;
+        if (!localStorage.getItem(leadKey)) {
+          localStorage.setItem(leadKey, "1");
+          track("lead", { order_id: ref, event_id: "SCC-LEAD-" + ref });
+        }
+      } catch(e){
+        track("lead", { order_id: ref, event_id: "SCC-LEAD-" + ref });
+      }
       fetch("/api/wa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: ref })
       }).catch(function(){});
+    } else {
+      track("wa");
     }
   });
 }
@@ -2361,8 +2409,15 @@ if ($("buyerForm")) {
         document.cookie = "scc_lead_id=" + encodeURIComponent(leadId) + "; Path=/; Max-Age=31536000; SameSite=Lax";
       } catch(e){}
 
-      track("lead");
-      track("checkout", { order_id: orderRef });
+      try {
+        var icKey = "scc_ic_" + orderRef;
+        if (!sessionStorage.getItem(icKey)) {
+          sessionStorage.setItem(icKey, "1");
+          track("checkout", { order_id: orderRef, event_id: "SCC-IC-" + orderRef });
+        }
+      } catch(e){
+        track("checkout", { order_id: orderRef, event_id: "SCC-IC-" + orderRef });
+      }
       showUnlockedPanel(leadObj, orderRef);
     } catch (err) {
       $("errForm").textContent = err.message || "Something went wrong. Please try again.";
