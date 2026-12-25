@@ -1,5 +1,5 @@
 "use strict";
-const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), zlib = require("zlib");
 
 try {
   fs.readFileSync(path.join(__dirname, ".env"), "utf8").split("\n").forEach(l => {
@@ -67,7 +67,8 @@ const DEFAULT_CONFIG = {
   meta_dataset_id: E.META_DATASET_ID || "",
   meta_access_token: E.META_ACCESS_TOKEN || "",
   meta_api_version: E.META_API_VERSION || "v21.0",
-  meta_pixel_code: E.META_PIXEL_CODE || ""
+  meta_pixel_code: E.META_PIXEL_CODE || "",
+  meta_test_event_code: E.META_TEST_EVENT_CODE || ""
 };
 
 if (!db.config || typeof db.config !== "object") {
@@ -163,6 +164,24 @@ const send = (res, c, o, h = {}) => {
   res.end(JSON.stringify(o));
 };
 
+const sendHtml = (req, res, html, headers = {}) => {
+  const baseHeaders = { "Content-Type": "text/html; charset=utf-8", ...headers };
+  const ae = String(req.headers["accept-encoding"] || "");
+  if (ae.includes("gzip") && html.length > 1024) {
+    zlib.gzip(Buffer.from(html, "utf8"), { level: 6 }, (err, gz) => {
+      if (err) {
+        res.writeHead(200, baseHeaders);
+        return res.end(req.method === "HEAD" ? "" : html);
+      }
+      res.writeHead(200, { ...baseHeaders, "Content-Encoding": "gzip", "Vary": "Accept-Encoding" });
+      return res.end(req.method === "HEAD" ? "" : gz);
+    });
+    return;
+  }
+  res.writeHead(200, baseHeaders);
+  return res.end(req.method === "HEAD" ? "" : html);
+};
+
 const rawBody = r => new Promise(ok => {
   const chunks = [];
   let len = 0;
@@ -196,21 +215,25 @@ const getBaseUrl = req => {
   return `${proto}://${host}`;
 };
 
-const confirmPaidOrder = (o, meta = {}) => {
+const confirmPaidOrder = async (o, meta = {}) => {
   if (!o) return false;
   const now = Date.now();
   const alreadyPaid = PAID.includes(o.status);
   o.status = alreadyPaid ? o.status : "PAYMENT_CONFIRMED";
+  o.payment_provider = meta.provider || o.payment_provider || "bank_transfer";
   o.confirmed = o.confirmed || now;
-  if (meta.provider) o.payment_provider = meta.provider;
-  if (meta.reference) o.payment_reference = meta.reference;
+  o.purchase_event_id = o.purchase_event_id || ("SCC-PURCHASE-" + o.id);
   if (meta.paid_amount != null) o.paid_amount = meta.paid_amount;
 
   if (!o.purchase_fired) {
     o.purchase_fired = true;
+    o.capi_status = "PENDING";
     db.events.push({ t: now, n: "purchase", id: o.id, src: o.src, dev: o.dev });
     if (db.events.length > 5e4) db.events.shift();
-    capi(o);
+    flush();
+    await capi(o);
+  } else {
+    flush();
   }
 
   const l = db.leads.find(x => x.order_id === o.id || (o.email && x.email === o.email));
@@ -231,7 +254,8 @@ const metaConfig = () => {
     id: String(cfg.meta_pixel_id || cfg.meta_dataset_id || E.META_DATASET_ID || E.META_PIXEL_ID || DEFAULT_PIXEL_ID).trim(),
     token: String(cfg.meta_access_token || E.META_ACCESS_TOKEN || "").trim(),
     version: String(cfg.meta_api_version || E.META_API_VERSION || "v21.0").trim(),
-    pixel_code: String(cfg.meta_pixel_code || E.META_PIXEL_CODE || "").trim()
+    pixel_code: String(cfg.meta_pixel_code || E.META_PIXEL_CODE || "").trim(),
+    test_event_code: String(E.META_TEST_EVENT_CODE || cfg.meta_test_event_code || "").trim()
   };
 };
 
@@ -252,50 +276,93 @@ const pixel = () => {
   return `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");window.__sccPxInited=window.__sccPxInited||{};if(!window.__sccPxInited["${cleanId}"]){window.__sccPxInited["${cleanId}"]=true;fbq("init","${cleanId}");}if(!window.__sccPvSent){window.__sccPvSent=true;fbq("track","PageView");}</script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${cleanId}&amp;ev=PageView&amp;noscript=1" alt=""/></noscript>`;
 };
 
-async function capi(o) {
+async function capi(o, options = {}) {
   const mc = metaConfig();
-  if (!mc.id || !mc.token || !mc.version) return;
+  if (!o || !PAID.includes(o.status)) {
+    return { ok: false, status: "NOT_PAID", error: "Order must be verified as PAID before sending Purchase." };
+  }
+  // Safe deduplication: never re-send a Purchase event that Meta already accepted unless explicitly forced
+  if (o.capi_status === "SENT" && !options.force) {
+    return { ok: true, status: "SENT", already_sent: true, event_id: o.purchase_event_id };
+  }
+  const eventId = o.purchase_event_id || ("SCC-PURCHASE-" + o.id);
+  o.purchase_event_id = eventId;
+  o.capi_attempts = (+o.capi_attempts || 0) + 1;
+
+  if (!mc.id || !mc.token || !mc.version) {
+    o.capi_status = "PENDING_TOKEN";
+    o.capi_error = "META_ACCESS_TOKEN not configured on server. Add it in Vercel environment variables or Admin Settings.";
+    flush();
+    return { ok: false, status: "PENDING_TOKEN", error: o.capi_error, event_id: eventId };
+  }
   try {
-    const rawPh = String(o.phone || "").replace(/\D/g, "");
-    const ph = rawPh.startsWith("0") ? "234" + rawPh.slice(1) : (rawPh.startsWith("234") ? rawPh : "234" + rawPh);
-    const eventId = "SCC-PURCHASE-" + o.id;
+    const ph = normPhone(o.phone);
+    const emHash = o.email ? sha(String(o.email).trim().toLowerCase()) : "";
+    const phHash = ph ? sha(ph) : "";
+    const sp = splitName(o.name);
+    const fn = clip(o.first_name || sp.first, 50).toLowerCase();
+    const ln = clip(o.last_name || sp.last, 50).toLowerCase();
+    const userData = {
+      client_user_agent: o.dev === "mobile" ? "Mobile Safari" : "Desktop Browser"
+    };
+    if (emHash) userData.em = [emHash];
+    if (phHash) userData.ph = [phHash];
+    if (fn) userData.fn = [sha(fn)];
+    if (ln) userData.ln = [sha(ln)];
+    if (o.fbclid) userData.fbc = `fb.1.${o.created || Date.now()}.${o.fbclid}`;
+
     const bodyPayload = {
       data: [{
         event_name: "Purchase",
-        event_time: Math.floor(Date.now() / 1e3),
+        event_time: o.confirmed ? Math.floor(o.confirmed / 1e3) : Math.floor(Date.now() / 1e3),
         event_id: eventId,
         action_source: "website",
-        event_source_url: E.SITE_URL || undefined,
-        user_data: {
-          em: [sha(String(o.email || "").trim().toLowerCase())],
-          ph: [sha(ph)],
-          client_user_agent: o.dev === "mobile" ? "Mobile Safari" : "Desktop Browser"
-        },
+        event_source_url: E.SITE_URL || "https://stop-chasing-client-guide.vercel.app/payment-status",
+        user_data: userData,
         custom_data: {
-          value: +o.amount || 2000,
+          value: +o.amount || PRICE,
           currency: "NGN",
           content_ids: ["stop-chasing-clients-bundle"],
           content_name: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!",
           content_type: "product",
           num_items: 2,
-          order_id: o.id,
-          utm_source: o.src,
-          utm_medium: o.medium,
-          utm_campaign: o.camp,
-          utm_content: o.content,
-          utm_term: o.term
+          order_id: o.id
         }
       }]
     };
-    const res = await fetch(`https://graph.facebook.com/${mc.version}/${mc.id}/events?access_token=${encodeURIComponent(mc.token)}`, {
+    if (mc.test_event_code) bodyPayload.test_event_code = mc.test_event_code;
+
+    const res = await fetch(`https://graph.facebook.com/${encodeURIComponent(mc.version)}/${encodeURIComponent(mc.id)}/events`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${mc.token}`
+      },
       body: JSON.stringify(bodyPayload)
     });
     const resData = await res.json().catch(() => ({}));
-    console.log("[Meta CAPI] Purchase event sent for", o.id, "result:", resData);
+    if (res.ok && resData && (+resData.events_received >= 1 || !resData.error)) {
+      o.capi_status = "SENT";
+      o.capi_sent_at = Date.now();
+      o.capi_error = "";
+      o.capi_fbtrace_id = resData.fbtrace_id || "";
+      flush();
+      console.log("[Meta CAPI] Purchase event sent for", o.id, "event_id:", eventId);
+      return { ok: true, status: "SENT", event_id: eventId, events_received: resData.events_received || 1 };
+    }
+    const errMsg = (resData && resData.error && resData.error.message) ? resData.error.message : `Meta API HTTP ${res.status}`;
+    o.capi_status = "FAILED";
+    o.capi_error = clip(errMsg, 300);
+    o.capi_fbtrace_id = (resData && resData.error && resData.error.fbtrace_id) || "";
+    flush();
+    console.error("[Meta CAPI] Purchase failed for", o.id, errMsg);
+    return { ok: false, status: "FAILED", error: o.capi_error, event_id: eventId };
   } catch (err) {
+    o.capi_status = "FAILED";
+    o.capi_error = clip(err.message || "Network error", 300);
+    flush();
     console.error("Meta CAPI request failed:", err.message);
+    return { ok: false, status: "FAILED", error: o.capi_error, event_id: eventId };
   }
 }
 
@@ -337,9 +404,10 @@ const handler = async (req, res) => {
           ".ico": "image/x-icon",
           ".woff2": "font/woff2"
         };
+        const isOptimized = safeRel.startsWith("assets/optimized/");
         res.writeHead(200, {
           "Content-Type": mimeMap[ext] || "application/octet-stream",
-          "Cache-Control": "public, max-age=604800"
+          "Cache-Control": isOptimized ? "public, max-age=31536000, immutable" : "public, max-age=604800"
         });
         return m === "HEAD" ? res.end() : fs.createReadStream(fullPath).pipe(res);
       }
@@ -364,98 +432,64 @@ const handler = async (req, res) => {
     }
 
     if ((m === "GET" || m === "HEAD") && (u === "/" || u === "/index.html")) {
-      let h = loadHtml("index.html");
-      h = h.replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
+      const h = loadHtml("index.html").replace("<!--PIXEL-->", pixel());
+      return sendHtml(req, res, h, {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Set-Cookie": "scc_visited=1; Path=/; Max-Age=31536000; SameSite=Lax",
         "Pragma": "no-cache",
         "Expires": "0"
       });
-      return res.end(m === "HEAD" ? "" : h);
     }
 
     // First-Time Visitor Lead Capture Page
     if ((m === "GET" || m === "HEAD") && (u === "/intro" || u === "/intro.html" || u === "/welcome")) {
-      let h = loadHtml("intro.html");
-      h = h.replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      });
-      return res.end(m === "HEAD" ? "" : h);
+      const h = loadHtml("intro.html").replace("<!--PIXEL-->", pixel());
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" });
     }
 
     // Purchase-Intention Selection Page
     if ((m === "GET" || m === "HEAD") && (u === "/intent" || u === "/intent.html")) {
-      let h = loadHtml("intent.html");
-      h = h.replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      });
-      return res.end(m === "HEAD" ? "" : h);
+      const h = loadHtml("intent.html").replace("<!--PIXEL-->", pixel());
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" });
     }
 
     // Dedicated Checkout Page
     if ((m === "GET" || m === "HEAD") && (u === "/checkout" || u === "/checkout.html" || u === "/payment")) {
-      let h = loadHtml("checkout.html");
-      h = h.replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      });
-      return res.end(m === "HEAD" ? "" : h);
+      const h = loadHtml("checkout.html").replace("<!--PIXEL-->", pixel());
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" });
     }
 
     // Verified Payment Status & Ebook Access Page
     if ((m === "GET" || m === "HEAD") && (u === "/payment-status" || u === "/payment-status.html" || u === "/success")) {
-      let h = loadHtml("payment-status.html");
-      h = h.replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      });
-      return res.end(m === "HEAD" ? "" : h);
+      const h = loadHtml("payment-status.html").replace("<!--PIXEL-->", pixel());
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" });
     }
 
     // Legal & Policy Pages (with global Meta Pixel base code)
     if ((m === "GET" || m === "HEAD") && (u === "/privacy" || u === "/privacy.html" || u === "/privacy-policy")) {
       const h = loadHtml("privacy.html").replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
-      return res.end(m === "HEAD" ? "" : h);
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate" });
     }
     if ((m === "GET" || m === "HEAD") && (u === "/terms" || u === "/terms.html" || u === "/terms-and-conditions")) {
       const h = loadHtml("terms.html").replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
-      return res.end(m === "HEAD" ? "" : h);
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate" });
     }
     if ((m === "GET" || m === "HEAD") && (u === "/refund" || u === "/refund.html" || u === "/refund-policy" || u === "/delivery-policy")) {
       const h = loadHtml("refund.html").replace("<!--PIXEL-->", pixel());
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, no-store, must-revalidate" });
-      return res.end(m === "HEAD" ? "" : h);
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate" });
     }
 
     if ((m === "GET" || m === "HEAD") && (u === "/admin" || u === "/admin.html")) {
       const h = loadHtml("admin.html");
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Pragma": "no-cache"
-      });
-      return res.end(m === "HEAD" ? "" : h);
+      return sendHtml(req, res, h, { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" });
     }
 
-    // Public config endpoint - strictly removes private secrets
+    // Public config endpoint - strictly removes private secrets; manual bank transfer only
     if (m === "GET" && u === "/api/config") {
       const cfg = Object.assign({}, db.config || DEFAULT_CONFIG);
       delete cfg.meta_access_token;
-      cfg.paystack_enabled = !!(E.PAYSTACK_SECRET_KEY && String(E.PAYSTACK_SECRET_KEY).trim());
+      delete cfg.meta_test_event_code;
+      cfg.payment_method = "bank_transfer_whatsapp";
       cfg.support_email = clip(E.SUPPORT_EMAIL || "", 120);
       return send(res, 200, cfg, {
         "Cache-Control": "no-cache, no-store, must-revalidate",
@@ -671,166 +705,11 @@ const handler = async (req, res) => {
       });
     }
 
-    // Paystack: Initialize Server-Verified Transaction
-    if (m === "POST" && u === "/api/payments/paystack/initialize") {
-      if (limited("ps_init_" + I, 20, 6e4)) return send(res, 429, { ok: false, error: "Too many payment attempts. Please wait a moment." });
-      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
-      if (!paystackKey) {
-        return send(res, 503, {
-          ok: false,
-          configured: false,
-          fallback: "bank_transfer",
-          error: "Online card checkout is not configured yet. Please use the verified bank transfer option."
-        });
-      }
-
-      const b = await body(req);
-      const ref = clip(b.order_id || b.ref, 50).toUpperCase();
-      const o = db.orders.find(x => x.id === ref);
-      if (!o) return send(res, 404, { ok: false, error: "Order not found. Please submit your details first." });
-      if (PAID.includes(o.status)) {
-        return send(res, 200, { ok: true, already_paid: true, reference: o.id, redirect_url: `/payment-status?ref=${encodeURIComponent(o.id)}` });
-      }
-
-      const expectedAmount = (db.config && db.config.price) ? Math.round(+db.config.price) : PRICE;
-      const amountKobo = expectedAmount * 100;
-      const callbackUrl = `${getBaseUrl(req)}/payment-status?ref=${encodeURIComponent(o.id)}`;
-
-      const psRes = await fetch("https://api.paystack.co/transaction/initialize", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${paystackKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email: o.email,
-          amount: amountKobo,
-          currency: "NGN",
-          reference: o.id,
-          callback_url: callbackUrl,
-          metadata: {
-            order_id: o.id,
-            customer_name: o.name,
-            phone: o.phone,
-            bundle: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!"
-          }
-        })
-      });
-      const psData = await psRes.json().catch(() => ({}));
-      if (!psRes.ok || !psData.status || !psData.data || !psData.data.authorization_url) {
-        return send(res, 502, { ok: false, error: psData.message || "Could not start Paystack checkout. Please try again or use bank transfer." });
-      }
-
-      o.payment_provider = "paystack";
-      o.payment_reference = psData.data.reference || o.id;
-      o.amount = expectedAmount;
-      flush();
-      return send(res, 200, {
-        ok: true,
-        configured: true,
-        authorization_url: psData.data.authorization_url,
-        reference: o.payment_reference
-      });
-    }
-
-    // Paystack: Verify Transaction Server-Side (amounts & currency checked)
-    if (m === "GET" && u === "/api/payments/paystack/verify") {
-      if (limited("ps_ver_" + I, 30, 6e4)) return send(res, 429, { ok: false, error: "Too many verification requests." });
-      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
-      if (!paystackKey) {
-        return send(res, 503, { ok: false, configured: false, error: "Paystack verification is not configured on the server." });
-      }
-
-      const parsedUrl = new URL("http://localhost" + req.url);
-      const ref = clip(parsedUrl.searchParams.get("reference") || parsedUrl.searchParams.get("ref"), 80);
-      if (!ref) return send(res, 400, { ok: false, error: "Missing payment reference." });
-
-      const o = db.orders.find(x => x.id === ref || x.payment_reference === ref);
-      if (!o) return send(res, 404, { ok: false, error: "Order reference not found." });
-
-      if (PAID.includes(o.status)) {
-        const links = getDeliveryLinks();
-        return send(res, 200, {
-          ok: true,
-          verified: true,
-          order: { id: o.id, name: o.name, email: o.email, amount: o.amount, status: o.status, delivery_links: (links.main_url || links.bonus_url) ? links : null }
-        });
-      }
-
-      const psRes = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(ref)}`, {
-        headers: { "Authorization": `Bearer ${paystackKey}` }
-      });
-      const psData = await psRes.json().catch(() => ({}));
-      const tx = psData && psData.data;
-      const expectedKobo = Math.round((+o.amount || PRICE) * 100);
-
-      if (!psRes.ok || !psData.status || !tx || tx.status !== "success") {
-        return send(res, 200, { ok: true, verified: false, status: tx ? tx.status : "unverified" });
-      }
-      if (String(tx.currency || "").toUpperCase() !== "NGN" || +tx.amount < expectedKobo) {
-        return send(res, 400, { ok: false, verified: false, error: "Payment amount or currency mismatch." });
-      }
-
-      confirmPaidOrder(o, {
-        provider: "paystack",
-        reference: tx.reference || ref,
-        paid_amount: Math.round(+tx.amount / 100)
-      });
-
-      const links = getDeliveryLinks();
-      return send(res, 200, {
-        ok: true,
-        verified: true,
-        order: {
-          id: o.id,
-          name: o.name,
-          email: o.email,
-          amount: o.amount,
-          status: o.status,
-          delivery_links: (links.main_url || links.bonus_url) ? links : null
-        }
-      });
-    }
-
-    // Paystack Webhook (HMAC-SHA512 verified)
-    if (m === "POST" && u === "/api/webhook/paystack") {
-      const paystackKey = String(E.PAYSTACK_SECRET_KEY || "").trim();
-      if (!paystackKey) return send(res, 503, { ok: false, error: "Paystack webhook secret not configured." });
-
-      const raw = await rawBody(req);
-      const sig = String(req.headers["x-paystack-signature"] || "");
-      const computed = crypto.createHmac("sha512", paystackKey).update(raw).digest("hex");
-      const a = Buffer.from(computed);
-      const b = Buffer.from(sig);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-        return send(res, 401, { ok: false, error: "Invalid webhook signature." });
-      }
-
-      let evt = {};
-      try { evt = JSON.parse(raw || "{}"); } catch {}
-      if (evt.event === "charge.success" && evt.data) {
-        const tx = evt.data;
-        const ref = clip(tx.reference || (tx.metadata && tx.metadata.order_id), 80);
-        const o = db.orders.find(x => x.id === ref || x.payment_reference === ref);
-        if (o && String(tx.currency || "").toUpperCase() === "NGN") {
-          const expectedKobo = Math.round((+o.amount || PRICE) * 100);
-          if (+tx.amount >= expectedKobo) {
-            confirmPaidOrder(o, {
-              provider: "paystack",
-              reference: tx.reference || ref,
-              paid_amount: Math.round(+tx.amount / 100)
-            });
-          }
-        }
-      }
-      return send(res, 200, { ok: true });
-    }
-
-    // Legacy unauthenticated payment confirmation routes disabled for security
+    // Unauthenticated payment confirmation & legacy payment gateway routes disabled (Manual bank transfer + admin verification only)
     if (m === "POST" && (u === "/api/webhook/payment" || u === "/api/payments/verify")) {
       return send(res, 401, {
         ok: false,
-        error: "Direct unverified payment confirmation is disabled. Use Paystack verification (/api/payments/paystack/verify), signed webhook (/api/webhook/paystack), or admin confirmation."
+        error: "Direct unverified payment confirmation is disabled. Orders are confirmed by the administrator after verifying the bank transfer."
       });
     }
 
@@ -901,10 +780,10 @@ const handler = async (req, res) => {
         confirmed: null,
         src: clip(lt.utm_source || b.src, 60) || "direct",
         fsrc: clip(ft.utm_source || b.fsrc, 60) || "direct",
-        medium: clip(lt.utm_medium, 60) || "",
-        camp: clip(lt.utm_campaign, 100) || "",
-        content: clip(lt.utm_content, 100) || "",
-        term: clip(lt.utm_term, 100) || "",
+        medium: clip(lt.utm_medium || b.medium, 60) || "",
+        camp: clip(lt.utm_campaign || b.camp, 100) || "",
+        content: clip(lt.utm_content || b.content, 100) || "",
+        term: clip(lt.utm_term || b.term, 100) || "",
         fbclid,
         dev: devType,
         wa: false,
@@ -913,7 +792,13 @@ const handler = async (req, res) => {
         referrer: clip(b.referrer, 200),
         landing: clip(b.landing, 100),
         time_on_page: timeOnPage,
+        payment_provider: "bank_transfer",
         purchase_fired: false,
+        purchase_event_id: "",
+        capi_status: "NOT_TRIGGERED",
+        capi_attempts: 0,
+        capi_sent_at: null,
+        capi_error: "",
         notes: ""
       };
       db.orders.push(newOrder);
@@ -1064,8 +949,8 @@ const handler = async (req, res) => {
       // Orders CSV Export (Excel-ready UTF-8 BOM)
       if (m === "GET" && u === "/api/admin/export.csv") {
         const headers = [
-          "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Consent", "Registered At", "Amount", "Product", "Payment Status", "Delivery Status",
-          "Created At", "Payment Confirmed At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term", "Meta Click ID (fbclid)",
+          "Order ID", "First Name", "Last Name", "Customer Name", "Email", "Phone", "Consent", "Registered At", "Amount", "Product", "Payment Method", "Payment Status", "Delivery Status",
+          "Created At", "Payment Confirmed At", "Purchase Event ID", "CAPI Status", "CAPI Sent At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term", "Meta Click ID (fbclid)",
           "Time on Page (Seconds)", "Time on Page (Formatted)", "WhatsApp Status", "Device", "Notes"
         ];
         const q = v => {
@@ -1087,9 +972,11 @@ const handler = async (req, res) => {
             o.id, o.first_name || sp.first, o.last_name || sp.last, o.name, o.email, o.phone,
             o.consent === false ? "NO" : "YES",
             regAt ? new Date(regAt).toISOString() : "",
-            o.amount, o.product, o.status, o.delivery_status || "PENDING",
+            o.amount, o.product, o.payment_provider || "bank_transfer", o.status, o.delivery_status || "PENDING",
             o.created ? new Date(o.created).toISOString() : "",
             o.confirmed ? new Date(o.confirmed).toISOString() : "",
+            o.purchase_event_id || "", o.capi_status || "NOT_TRIGGERED",
+            o.capi_sent_at ? new Date(o.capi_sent_at).toISOString() : "",
             o.src, o.fsrc, o.camp, o.content, o.medium, o.term, o.fbclid || "",
             secs, fmtSecs(secs),
             o.wa ? "CLICKED" : "NO", o.dev || "", o.notes || ""
@@ -1153,6 +1040,18 @@ const handler = async (req, res) => {
         return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
       }
 
+      // Safely retry Meta CAPI Purchase event without duplicating order or event_id
+      const pmRetryCapi = u.match(/^\/api\/admin\/orders\/([\w-]+)\/retry-capi$/);
+      if (m === "POST" && pmRetryCapi) {
+        const o = db.orders.find(x => x.id === pmRetryCapi[1]);
+        if (!o) return send(res, 404, { ok: false, error: "Order not found" });
+        if (!PAID.includes(o.status)) {
+          return send(res, 400, { ok: false, error: "Order must be verified as PAID before sending a Purchase event." });
+        }
+        const result = await capi(o, { force: false });
+        return send(res, result.ok ? 200 : 502, { ok: result.ok, capi: result, order: o });
+      }
+
       // Update Order Status, Delivery Status, Notes
       const pmOrder = u.match(/^\/api\/admin\/orders\/([\w-]+)$/);
       if (m === "PATCH" && pmOrder) {
@@ -1160,20 +1059,28 @@ const handler = async (req, res) => {
         const o = db.orders.find(x => x.id === pmOrder[1]);
         if (!o) return send(res, 404, { error: "Order not found" });
 
+        let capiResult = null;
         if (b.status && STATUS.includes(b.status)) {
-          o.status = b.status;
-          if (PAID.includes(o.status)) {
+          if (PAID.includes(b.status)) {
+            o.status = b.status;
             if (!o.confirmed) o.confirmed = Date.now();
+            o.payment_provider = o.payment_provider || "bank_transfer";
+            o.purchase_event_id = o.purchase_event_id || ("SCC-PURCHASE-" + o.id);
             if (!o.purchase_fired) {
               o.purchase_fired = true;
+              o.capi_status = "PENDING";
               db.events.push({ t: Date.now(), n: "purchase", id: o.id, src: o.src, dev: o.dev });
-              capi(o); // Fire Meta Conversions API
+              flush();
+              capiResult = await capi(o); // Fire Meta Conversions API with deduplicated event_id
             }
             const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
             if (l) { l.status = "CONVERTED"; l.updated = Date.now(); }
-          } else if (b.status === "CANCELLED" || b.status === "REFUNDED") {
-            const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
-            if (l && l.status !== "CONVERTED") { l.status = "LOST"; l.updated = Date.now(); }
+          } else {
+            o.status = b.status;
+            if (b.status === "CANCELLED" || b.status === "REFUNDED") {
+              const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
+              if (l && l.status !== "CONVERTED") { l.status = "LOST"; l.updated = Date.now(); }
+            }
           }
         }
 
@@ -1187,7 +1094,7 @@ const handler = async (req, res) => {
         if (b.notes !== undefined) o.notes = clip(b.notes, 500);
 
         flush();
-        return send(res, 200, { ok: 1, order: o });
+        return send(res, 200, { ok: 1, order: o, capi: capiResult });
       }
 
       // Update Lead Status, Notes

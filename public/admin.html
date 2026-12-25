@@ -83,6 +83,13 @@ tr:hover td{background:#fafaf8}
 .st-PAYMENT_PENDING{background:#fef3c7;color:#92400e}
 .st-CONVERTED{background:#d4edda;color:#155724}
 .st-LOST{background:#f8d7da;color:#721c24}
+.st-capi-SENT{background:#d4edda;color:#155724}
+.st-capi-PENDING{background:#cce5ff;color:#004085}
+.st-capi-PENDING_TOKEN{background:#fff3cd;color:#856404}
+.st-capi-FAILED{background:#f8d7da;color:#721c24}
+.st-capi-NOT_TRIGGERED{background:#eee;color:#555}
+button.btn-retry-capi{background:#fff3cd;color:#856404;border:1px solid #ffe69c}
+button.btn-retry-capi:hover{background:#ffe69c}
 .empty{padding:30px;color:var(--g);text-align:center;font-size:14px}
 .g2{display:grid;gap:14px}@media(min-width:900px){.g2{grid-template-columns:repeat(2,1fr)}}
 .g3{display:grid;gap:14px}@media(min-width:960px){.g3{grid-template-columns:repeat(3,1fr)}}
@@ -216,6 +223,7 @@ body.in #lg{display:none}
             <th>Amount</th>
             <th>Payment Status</th>
             <th>Delivery Status</th>
+            <th>CAPI Purchase</th>
             <th>Time on Page</th>
             <th>Quick Actions</th>
             <th>WhatsApp</th>
@@ -311,7 +319,7 @@ body.in #lg{display:none}
           <div style="grid-column:1/-1"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">WhatsApp Number (e.g. 2348051780169)</label><input id="cfgWa" required style="width:100%"></div>
           <div style="grid-column:1/-1">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;flex-wrap:wrap;gap:4px">
-              <label style="font-size:12px;font-weight:700">Launch Price Deadline (Live Countdown on Landing &amp; Payment)</label>
+              <label style="font-size:12px;font-weight:700">Optional Fixed Offer Deadline (Admin Reference)</label>
               <div style="display:flex;gap:4px">
                 <button type="button" id="btnDl24h" class="l" style="font-size:11px;padding:2px 6px">+24h</button>
                 <button type="button" id="btnDl48h" class="l" style="font-size:11px;padding:2px 6px">+48h</button>
@@ -320,7 +328,7 @@ body.in #lg{display:none}
               </div>
             </div>
             <input id="cfgDeadline" type="datetime-local" style="width:100%">
-            <small style="color:var(--g);display:block;margin-top:2px">Controls the live countdown on landing page &amp; payment instructions. When expired, price returns to normal price.</small>
+            <small style="color:var(--g);display:block;margin-top:2px">Optional fixed date saved in offer settings. No resetting or artificial countdown timer is shown on the public landing page.</small>
           </div>
           <div style="grid-column:1/-1"><label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Copies Allocation (optional)</label><input id="cfgAllocation" type="number" style="width:100%"></div>
           <div style="grid-column:1/-1;margin-top:6px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
@@ -617,7 +625,7 @@ function renderOrdersTable(){
   $("ordersTotalText").textContent = filtered.length;
 
   if (!filtered.length) {
-    $("tbodyOrders").innerHTML = '<tr><td colspan="13" class="empty">No matching customer orders found.</td></tr>';
+    $("tbodyOrders").innerHTML = '<tr><td colspan="14" class="empty">No matching customer orders found.</td></tr>';
     return;
   }
 
@@ -636,9 +644,17 @@ function renderOrdersTable(){
     var waMsg = "Hello " + encodeURIComponent(o.name) + ",\n\nThank you for purchasing STOP CHASING CLIENTS (Order: " + o.id + ").\nYour payment has been received and confirmed!";
     var waLink = "https://wa.me/" + waPhone + "?text=" + waMsg;
 
+    var isPaidOrd = PAID.indexOf(o.status) > -1;
+    var capiStatus = o.capi_status || "NOT_TRIGGERED";
+    var capiTitle = o.capi_error ? o.capi_error : (o.purchase_event_id ? ("Event ID: " + o.purchase_event_id) : "Fires only after bank transfer is marked PAID");
+    var capiCell = '<div><span class="tag-st st-capi-' + esc(capiStatus) + '" title="' + esc(capiTitle) + '">' + esc(capiStatus) + '</span></div>' +
+      (o.purchase_event_id ? '<small style="color:var(--g);font-family:monospace;font-size:10px" title="' + esc(o.purchase_event_id) + '">' + esc(o.purchase_event_id) + '</small>' : '');
+
     var quickActions = '<div style="display:flex;gap:4px">' +
-      (o.status !== "PAYMENT_CONFIRMED" && o.status !== "ACCESS_SENT" && o.status !== "COMPLETED" ?
-        '<button type="button" class="btn-act btn-confirm" data-act="confirm" data-id="' + esc(o.id) + '" title="Verify & confirm payment">✓ Confirm</button>' : '') +
+      (!isPaidOrd ?
+        '<button type="button" class="btn-act btn-confirm" data-act="confirm" data-id="' + esc(o.id) + '" title="Verify bank transfer & confirm payment">✓ Confirm</button>' : '') +
+      (isPaidOrd && capiStatus !== "SENT" ?
+        '<button type="button" class="btn-act btn-retry-capi" data-act="retry-capi" data-id="' + esc(o.id) + '" title="Retry Meta CAPI Purchase using the same event ID">↻ Retry CAPI</button>' : '') +
       ((o.delivery_status || "PENDING") !== "DELIVERED" ?
         '<button type="button" class="btn-act btn-deliv" data-act="deliv" data-id="' + esc(o.id) + '" title="Mark delivery sent">📦 Sent</button>' : '') +
       '<a href="' + waLink + '" target="_blank" rel="noopener" class="btn-act btn-wa" title="Open chat with customer">💬 Chat</a>' +
@@ -655,6 +671,7 @@ function renderOrdersTable(){
       '<td><b>' + fmt(o.amount) + '</b></td>' +
       '<td>' + paySelect + '</td>' +
       '<td>' + delivSelect + '</td>' +
+      '<td>' + capiCell + '</td>' +
       '<td><span class="chip">' + fmtSecs(o.time_on_page) + '</span></td>' +
       '<td>' + quickActions + '</td>' +
       '<td><span class="badge-wa ' + (o.wa ? 'yes' : 'no') + '">' + (o.wa ? 'CLICKED' : 'NO') + '</span></td>' +
@@ -1085,6 +1102,14 @@ function populateSettings(cfg){
   }
 }
 
+function describeCapiFlash(prefix, capiRes){
+  if (!capiRes) return { msg: prefix, isErr: false };
+  if (capiRes.status === "SENT") return { msg: prefix + " · Meta CAPI Purchase SENT (" + (capiRes.event_id || "") + ").", isErr: false };
+  if (capiRes.status === "PENDING_TOKEN") return { msg: prefix + " · CAPI PENDING_TOKEN: add META_ACCESS_TOKEN in Settings or Vercel env vars.", isErr: true };
+  if (capiRes.status === "FAILED") return { msg: prefix + " · CAPI FAILED: " + (capiRes.error || "Check token & Pixel ID."), isErr: true };
+  return { msg: prefix + " · CAPI status: " + capiRes.status, isErr: false };
+}
+
 // Order interactions & quick actions
 $("tbodyOrders").addEventListener("click", async function(e){
   var btn = e.target.closest("button[data-act]");
@@ -1094,14 +1119,23 @@ $("tbodyOrders").addEventListener("click", async function(e){
   if (!id) return;
 
   try {
+    btn.disabled = true;
+    if (act === "retry-capi") {
+      var rCapi = await api("/api/admin/orders/" + encodeURIComponent(id) + "/retry-capi", { method: "POST" });
+      var info = describeCapiFlash("Order " + id, (rCapi && rCapi.capi) || { status: "FAILED", error: rCapi && rCapi.error });
+      flash(info.msg, info.isErr);
+      pull();
+      return;
+    }
+
     var payload = {};
     if (act === "confirm") payload.status = "PAYMENT_CONFIRMED";
     if (act === "deliv") payload.delivery_status = "SENT";
 
-    btn.disabled = true;
     var res = await api("/api/admin/orders/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(payload) });
     if (res && res.ok) {
-      flash("Order " + id + " updated to " + (payload.status || payload.delivery_status), false);
+      var msgInfo = describeCapiFlash("Order " + id + " updated to " + (payload.status || payload.delivery_status), res.capi);
+      flash(msgInfo.msg, msgInfo.isErr);
       pull();
     }
   } catch(x){
@@ -1123,7 +1157,8 @@ $("tbodyOrders").addEventListener("change", async function(e){
 
     var res = await api("/api/admin/orders/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(payload) });
     if (res && res.ok) {
-      flash("Order " + id + " updated successfully", false);
+      var msgInfo = describeCapiFlash("Order " + id + " updated successfully", res.capi);
+      flash(msgInfo.msg, msgInfo.isErr);
       pull();
     }
   } catch(x){
@@ -1139,7 +1174,8 @@ $("tbodyLeads").addEventListener("change", async function(e){
     try {
       var ordRes = await api("/api/admin/orders/" + encodeURIComponent(orderId), { method: "PATCH", body: JSON.stringify({ status: sel.value }) });
       if (ordRes && ordRes.ok) {
-        flash("Payment status for order " + orderId + " updated to " + sel.value, false);
+        var msgInfo = describeCapiFlash("Payment status for order " + orderId + " updated to " + sel.value, ordRes.capi);
+        flash(msgInfo.msg, msgInfo.isErr);
         pull();
       }
     } catch(x){

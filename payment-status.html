@@ -8,7 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A101D'/%3E%3Crect x='4' y='4' width='56' height='56' rx='9' fill='none' stroke='%23FFC400' stroke-width='2.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%23FFC400'%3EMC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
 <!--PIXEL-->
 <style>
 :root{--ink:#0A101D;--navy:#111A2E;--w:#fff;--surface:#F6F6F2;--gold:#FFC400;--gold-hover:#F0B700;--body:#334155;--muted:#64748B;--border:#E2E5EA;--green:#16A34A;--red:#C81E1E;box-sizing:border-box}
@@ -164,8 +165,7 @@ var $ = function(id){ return document.getElementById(id); };
 var fmt = function(n){ return "₦" + Math.round(n || 0).toLocaleString("en-NG"); };
 
 var sp = new URLSearchParams(window.location.search);
-var paystackRef = (sp.get("reference") || sp.get("trxref") || "").trim();
-var queryRef = (sp.get("ref") || paystackRef || localStorage.getItem("scc_order_ref") || "").trim();
+var queryRef = (sp.get("ref") || localStorage.getItem("scc_order_ref") || "").trim();
 var WA_PHONE = "2348051780169";
 
 function makeWaLink(ref, isConfirmed){
@@ -238,18 +238,6 @@ async function checkStatus(overrideRef){
   showState("stateLoading");
 
   try {
-    // If returning from Paystack checkout callback, verify server-side first
-    if (!overrideRef && paystackRef) {
-      try {
-        var vRes = await fetch("/api/payments/paystack/verify?reference=" + encodeURIComponent(paystackRef) + "&t=" + Date.now());
-        var vData = await vRes.json().catch(function(){ return {}; });
-        if (vRes.ok && vData.ok && vData.paid && vData.order) {
-          renderConfirmed(vData.order);
-          return;
-        }
-      } catch(e){}
-    }
-
     var res = await fetch("/api/orders/status?ref=" + encodeURIComponent(ref) + "&t=" + Date.now());
     var data = await res.json();
 

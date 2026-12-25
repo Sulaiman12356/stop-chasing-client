@@ -8,7 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A101D'/%3E%3Crect x='4' y='4' width='56' height='56' rx='9' fill='none' stroke='%23FFC400' stroke-width='2.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%23FFC400'%3EMC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
 <!--PIXEL-->
 <style>
 :root{--ink:#0A101D;--navy:#111A2E;--w:#fff;--surface:#F6F6F2;--gold:#FFC400;--gold-hover:#F0B700;--body:#334155;--muted:#64748B;--border:#E2E5EA;--green:#16A34A;--red:#C81E1E;box-sizing:border-box}
@@ -43,12 +44,8 @@ h1{font:800 clamp(22px,5vw,28px)/1.2 "Plus Jakarta Sans",sans-serif;margin:0 0 1
 .btn{display:block;width:100%;background:var(--gold);color:var(--ink);font:800 15.5px/1.2 "Plus Jakarta Sans",sans-serif;padding:16px 22px;border:0;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none;transition:background .15s,transform .1s}
 .btn:hover{background:var(--gold-hover)}
 .btn:disabled{opacity:.65;cursor:not-allowed}
-.btn-paystack{background:var(--ink);color:var(--gold);border:2px solid var(--ink);margin-bottom:8px}
-.btn-paystack:hover{background:var(--navy)}
 .btn-wa{background:var(--green);color:#fff;margin-top:12px}
 .btn-wa:hover{background:#15803D}
-.pay-divider{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
-.pay-err{color:var(--red);font-size:13px;font-weight:600;text-align:center;min-height:16px;margin-top:4px}
 .status-link{display:block;text-align:center;margin-top:16px;font-size:14px;color:var(--ink);font-weight:600;text-decoration:underline}
 footer{text-align:center;padding:24px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--border);background:#fff}
 footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
@@ -89,15 +86,6 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
           <span>Total One-Time Payment</span>
           <span id="dispTotal" style="color:var(--ink);font-size:20px">₦2,000</span>
         </div>
-      </div>
-
-      <!-- Online Payment via Paystack (only visible when configured on server) -->
-      <div id="paystackSection" style="display:none;margin:20px 0 8px">
-        <button type="button" class="btn btn-paystack" id="btnPaystack">
-          PAY ONLINE WITH PAYSTACK – <span id="psAmt">₦2,000</span>
-        </button>
-        <div class="pay-err" id="paystackErr"></div>
-        <div class="pay-divider">or pay by bank transfer</div>
       </div>
 
       <!-- Official Bank Transfer Details -->
@@ -165,7 +153,6 @@ if ((!lead || !lead.email || !lead.phone) && !leadId) {
 
 var CFG = {
   price: 2000,
-  paystack_enabled: false,
   wa: "2348051780169",
   product: "STOP CHASING CLIENTS",
   bank: { name: "Opay", account: "8120525609", holder: "Onifade Sulaiman Ipesola" }
@@ -185,13 +172,8 @@ function updateDisplay(){
   $("dispCorePrice").textContent = fmt(activePrice);
   $("dispTotal").textContent = fmt(activePrice);
   $("stepAmt").textContent = fmt(activePrice);
-  $("psAmt").textContent = fmt(activePrice);
   $("stepRef").textContent = orderRef;
   $("dispNarration").textContent = orderRef;
-
-  if ($("paystackSection")) {
-    $("paystackSection").style.display = CFG.paystack_enabled ? "block" : "none";
-  }
 
   if (CFG.bank) {
     if (CFG.bank.name) $("dispBankName").textContent = CFG.bank.name;
@@ -274,32 +256,6 @@ async function recordOrder(){
   } catch(e){}
 }
 recordOrder();
-
-if ($("btnPaystack")) {
-  $("btnPaystack").addEventListener("click", async function(){
-    var btn = this;
-    var errEl = $("paystackErr");
-    errEl.textContent = "";
-    btn.disabled = true;
-    btn.textContent = "CONNECTING TO PAYSTACK...";
-    try {
-      var res = await fetch("/api/payments/paystack/initialize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order_id: orderRef })
-      });
-      var data = await res.json().catch(function(){ return {}; });
-      if (!res.ok || !data.ok || !data.authorization_url) {
-        throw new Error(data.error || "Online payment is temporarily unavailable. Please use Bank Transfer below.");
-      }
-      window.location.href = data.authorization_url;
-    } catch (err) {
-      errEl.textContent = err.message || "Could not start online payment. Please use Bank Transfer below.";
-      btn.disabled = false;
-      btn.innerHTML = 'PAY ONLINE WITH PAYSTACK – <span id="psAmt">' + fmt(CFG.price || 2000) + '</span>';
-    }
-  });
-}
 
 $("btnCopyAcc").onclick = function(){
   var btn = this;
