@@ -49,7 +49,7 @@ if (!Array.isArray(db.orders)) db.orders = [];
 if (!Array.isArray(db.leads)) db.leads = [];
 if (!Array.isArray(db.events)) db.events = [];
 
-const DEFAULT_PIXEL_ID = "1065001129595286";
+const DEFAULT_PIXEL_ID = "1065342863141025";
 const DEFAULT_CONFIG = {
   price: PRICE,
   regular: 12500,
@@ -500,25 +500,32 @@ const handler = async (req, res) => {
 
     // Funnel, activity & time on page tracking endpoint
     if (m === "POST" && u === "/api/track") {
-      if (limited("t" + I, 200, 6e4)) return send(res, 429, {});
+      if (limited("t" + I, 300, 6e4)) return send(res, 429, {});
       const b = await body(req);
       const validEvents = [
         "view", "view_content", "cta", "lead", "checkout", "wa",
         "time_on_page", "payment_instruction_viewed", "payment_submitted",
         "payment_confirmed", "download_access", "bonus_access",
         "lead_form_viewed", "lead_captured", "purchase_intent_selected",
-        "checkout_initiated", "whatsapp_confirmation_clicked"
+        "checkout_initiated", "whatsapp_confirmation_clicked",
+        "section_view", "scroll_depth", "form_start", "copy_account",
+        "faq_open", "policy_click", "open_checkout", "check_status",
+        "status_lookup", "checkout_page_view", "status_page_view"
       ];
       if (!validEvents.includes(b.n)) return send(res, 400, {});
 
       db.events.push({
         t: Date.now(),
         n: b.n,
+        section: clip(b.section, 60) || "",
+        label: clip(b.label, 120) || "",
+        depth: Math.min(100, Math.max(0, +b.depth || 0)),
         src: clip(b.src, 60) || "direct",
         medium: clip(b.medium, 60) || "",
         camp: clip(b.camp, 100) || "",
         content: clip(b.content, 100) || "",
         term: clip(b.term, 100) || "",
+        fbclid: clip(b.fbclid, 200) || "",
         dev: b.dev === "mobile" ? "mobile" : "desktop",
         duration: Math.min(86400, Math.max(0, +b.duration || 0))
       });
@@ -1036,6 +1043,31 @@ const handler = async (req, res) => {
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": "attachment; filename=leads.csv"
+        });
+        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
+      }
+
+      // Website Activity & Section Tracking CSV Export (Excel-ready UTF-8 BOM)
+      if (m === "GET" && u === "/api/admin/export-activity.csv") {
+        const headers = [
+          "Timestamp", "Event", "Section", "Label", "Scroll Depth (%)",
+          "Source", "Medium", "Campaign", "Content", "Term", "Meta Click ID (fbclid)",
+          "Device", "Time on Page (Seconds)"
+        ];
+        const q = v => {
+          v = v == null ? "" : String(v);
+          if (/^[=+\-@]/.test(v)) v = "'" + v;
+          return '"' + v.replace(/"/g, '""') + '"';
+        };
+        const rows = (db.events || []).slice().reverse().map(e => [
+          e.t ? new Date(e.t).toISOString() : "",
+          e.n || "", e.section || "", e.label || "", e.depth || "",
+          e.src || "direct", e.medium || "", e.camp || "", e.content || "", e.term || "", e.fbclid || "",
+          e.dev || "", e.duration || 0
+        ].map(q).join(","));
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": "attachment; filename=website-activity.csv"
         });
         return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
       }

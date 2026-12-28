@@ -1517,7 +1517,7 @@ footer {
 
 <main id="top">
   <!-- UPPERMOST FULL-SCREEN FLYER -->
-  <section class="flyer-band" aria-label="Bundle offer flyer">
+  <section class="flyer-band" id="flyer" aria-label="Bundle offer flyer">
     <a href="#buy" class="flyer-link" data-cta="flyer">
       <img
         src="/assets/optimized/hero-flyer-1000.webp"
@@ -1946,7 +1946,7 @@ footer {
   </section>
 
   <!-- SECTION 10: FINAL EMOTIONAL CLOSING -->
-  <section class="dark final-cta">
+  <section class="dark final-cta" id="final-cta">
     <div class="wrap final-cta-inner">
       <div>
         <h2>YOUR NEXT CUSTOMER MAY NOT NEED MORE CONVINCING. YOUR BUSINESS MAY NEED BETTER POSITIONING.</h2>
@@ -2102,6 +2102,9 @@ function track(n, cp){
   dataLayer.push({ event: n, params: cp });
   var pl = JSON.stringify({
     n: n,
+    section: (cp && cp.section) || "",
+    label: (cp && cp.label) || "",
+    depth: (cp && cp.depth) || 0,
     src: LT.utm_source || "direct",
     medium: LT.utm_medium || "",
     camp: LT.utm_campaign || "",
@@ -2136,9 +2139,18 @@ function track(n, cp){
     delete p.event_id;
     var opts = eid ? { eventID: eid } : undefined;
     if (n === "view_content") fbq("track", "ViewContent", p, opts);
-    if (n === "lead") fbq("track", "Lead", p, opts);
-    if (n === "checkout") fbq("track", "InitiateCheckout", p, opts);
-    if (n === "wa") fbq("track", "Contact", p, opts);
+    else if (n === "lead") fbq("track", "Lead", p, opts);
+    else if (n === "checkout") fbq("track", "InitiateCheckout", p, opts);
+    else if (n === "wa") fbq("track", "Contact", p, opts);
+    else if (n === "section_view") fbq("trackCustom", "SectionView", p, opts);
+    else if (n === "scroll_depth") fbq("trackCustom", "ScrollDepth", p, opts);
+    else if (n === "cta") fbq("trackCustom", "CTAClick", p, opts);
+    else if (n === "form_start") fbq("trackCustom", "FormStart", p, opts);
+    else if (n === "copy_account") fbq("trackCustom", "CopyAccountNumber", p, opts);
+    else if (n === "faq_open") fbq("trackCustom", "FAQExpand", p, opts);
+    else if (n === "policy_click") fbq("trackCustom", "PolicyClick", p, opts);
+    else if (n === "open_checkout") fbq("trackCustom", "OpenFullCheckout", p, opts);
+    else if (n === "check_status") fbq("trackCustom", "CheckOrderStatus", p, opts);
   }
 }
 
@@ -2222,6 +2234,7 @@ if ($("btnCopyAcct")) {
   $("btnCopyAcct").addEventListener("click", function(){
     var btn = this;
     var acct = $("ac") ? $("ac").textContent.trim() : "8120525609";
+    track("copy_account", { section: "buy", label: "copy_opay_account", event_id: "SCC-COPY-" + sessionStartTime + "-" + Date.now() });
     var done = function(){
       btn.textContent = "Copied!";
       setTimeout(function(){ btn.textContent = "Copy"; }, 2200);
@@ -2382,15 +2395,117 @@ if ($("buyerForm")) {
   });
 }
 
-/* FOCUS FIRST NAME WHEN CLICKING ANY CTA */
+/* FOCUS FULL NAME WHEN CLICKING ANY CTA */
 all("[data-cta]").forEach(function(a){
   a.addEventListener("click", function(){
-    track("cta");
+    var loc = a.getAttribute("data-cta") || "unknown";
+    var lbl = (a.textContent || "").trim().replace(/\s+/g, " ").slice(0, 60) || loc;
+    track("cta", { section: loc, label: lbl, event_id: "SCC-CTA-" + loc + "-" + Date.now() });
     setTimeout(function(){
       if ($("buyerFormWrap") && $("buyerFormWrap").style.display !== "none" && $("firstName")) {
         $("firstName").focus({ preventScroll: true });
       }
     }, 450);
+  });
+});
+
+/* FULL-PAGE SECTION VIEW TRACKING (ONCE PER SECTION PER SESSION) */
+var TRACKED_SECTIONS = ["flyer", "hero", "story", "problem", "bundle", "preview", "compare", "author", "buy", "faq-section", "final-cta"];
+function markSectionViewed(id){
+  var key = "scc_sec_" + id;
+  try {
+    if (sessionStorage.getItem(key) === "1") return;
+    sessionStorage.setItem(key, "1");
+  } catch(e){}
+  track("section_view", { section: id, label: id, event_id: "SCC-SEC-" + id + "-" + sessionStartTime });
+}
+try {
+  if ("IntersectionObserver" in window) {
+    var secObs = new IntersectionObserver(function(entries){
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          var sid = entries[i].target.id;
+          if (sid) markSectionViewed(sid);
+          secObs.unobserve(entries[i].target);
+        }
+      }
+    }, { threshold: 0.25 });
+    TRACKED_SECTIONS.forEach(function(id){
+      var el = $(id);
+      if (el) secObs.observe(el);
+    });
+  }
+} catch(e){}
+
+/* SCROLL DEPTH MILESTONES (25%, 50%, 75%, 100%) */
+var scrollMarks = [25, 50, 75, 100];
+var scrollTimer = null;
+function checkScrollDepth(){
+  var doc = document.documentElement;
+  var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+  var pct = Math.min(100, Math.round((window.scrollY / maxScroll) * 100));
+  for (var i = 0; i < scrollMarks.length; i++) {
+    var m = scrollMarks[i];
+    if (pct >= m) {
+      var key = "scc_sd_" + m;
+      var sent = false;
+      try { sent = sessionStorage.getItem(key) === "1"; if (!sent) sessionStorage.setItem(key, "1"); } catch(e){}
+      if (!sent) track("scroll_depth", { section: "scroll", label: m + "%", depth: m, event_id: "SCC-SD-" + m + "-" + sessionStartTime });
+    }
+  }
+}
+window.addEventListener("scroll", function(){
+  if (scrollTimer) return;
+  scrollTimer = setTimeout(function(){ scrollTimer = null; checkScrollDepth(); }, 250);
+}, { passive: true });
+
+/* FORM START TRACKING (ONCE PER SESSION, NO PII) */
+var formStartFired = false;
+if ($("buyerForm")) {
+  ["focusin", "input"].forEach(function(evt){
+    $("buyerForm").addEventListener(evt, function(){
+      if (formStartFired) return;
+      try {
+        if (sessionStorage.getItem("scc_form_start") === "1") { formStartFired = true; return; }
+        sessionStorage.setItem("scc_form_start", "1");
+      } catch(e){}
+      formStartFired = true;
+      track("form_start", { section: "buy", label: "buyer_form", event_id: "SCC-FS-" + sessionStartTime });
+    }, { passive: true });
+  });
+}
+
+/* FAQ EXPAND TRACKING (ONCE PER QUESTION PER SESSION) */
+if ($("faq")) {
+  $("faq").addEventListener("toggle", function(e){
+    var d = e.target;
+    if (!d || d.tagName !== "DETAILS" || !d.open) return;
+    var sum = d.querySelector("summary");
+    var q = sum ? sum.textContent.trim().slice(0, 80) : "faq";
+    var slug = q.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40);
+    try {
+      if (sessionStorage.getItem("scc_faq_" + slug) === "1") return;
+      sessionStorage.setItem("scc_faq_" + slug, "1");
+    } catch(err){}
+    track("faq_open", { section: "faq-section", label: q, event_id: "SCC-FAQ-" + slug + "-" + sessionStartTime });
+  }, true);
+}
+
+/* CHECKOUT, STATUS & POLICY LINK TRACKING */
+if ($("fullCheckoutLink")) {
+  $("fullCheckoutLink").addEventListener("click", function(){
+    track("open_checkout", { section: "buy", label: "full_checkout_page" });
+  });
+}
+if ($("inlineStatusLink")) {
+  $("inlineStatusLink").addEventListener("click", function(){
+    track("check_status", { section: "buy", label: "inline_status_link" });
+  });
+}
+document.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/refund"]').forEach(function(a){
+  a.addEventListener("click", function(){
+    var href = a.getAttribute("href") || "";
+    track("policy_click", { section: "footer_or_trust", label: href.replace(/^\//, "") });
   });
 });
 </script>

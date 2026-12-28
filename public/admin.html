@@ -133,6 +133,7 @@ body.in #lg{display:none}
     <a href="#sec-orders">Orders (<span id="cntOrders">0</span>)</a>
     <a href="#sec-leads">Leads (<span id="cntLeads">0</span>)</a>
     <a href="#sec-funnel">Conversion Funnel</a>
+    <a href="#sec-activity">Activity (<span id="cntEvents">0</span>)</a>
     <a href="#sec-attribution">Attribution &amp; Ads</a>
     <a href="#sec-settings">Settings &amp; Meta</a>
   </nav>
@@ -294,6 +295,35 @@ body.in #lg{display:none}
         </thead>
         <tbody id="tbodyLeads"></tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- SECTION: WEBSITE ACTIVITY & SECTION ENGAGEMENT (META ADS) -->
+  <section id="sec-activity" style="margin-top:28px">
+    <h2>
+      <span>Section &amp; Website Activity (<span id="actTotalText">0</span> events)</span>
+      <button id="btnExportActivityCsv" class="l" style="font-size:12px">Export Activity CSV (Excel)</button>
+    </h2>
+    <div class="k" id="actKpiGrid" style="margin-bottom:14px"></div>
+    <div class="g2" id="actBreakdownGrids" style="margin-bottom:14px"></div>
+    <div class="box" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:1px solid #eee;font-weight:800;font-size:13.5px">Recent Tracked Website Activity (Latest 40 Events)</div>
+      <div class="tw" style="border:0;border-radius:0">
+        <table style="min-width:860px">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Section</th>
+              <th>Label / Detail</th>
+              <th>Depth</th>
+              <th>Source / Campaign</th>
+              <th>Device</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyActivity"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -601,8 +631,105 @@ function render(){
 
   renderOrdersTable();
   renderLeadsTable();
+  renderActivity();
   renderAttribution();
   populateSettings(cfg);
+}
+
+function renderActivity(){
+  var events = DB.events || [];
+  if ($("cntEvents")) $("cntEvents").textContent = events.length;
+  if ($("actTotalText")) $("actTotalText").textContent = events.length;
+
+  var countBy = function(fn){
+    var m = {};
+    events.forEach(function(e){
+      var k = fn(e);
+      if (k) m[k] = (m[k] || 0) + 1;
+    });
+    return m;
+  };
+
+  var secViews = countBy(function(e){ return e.n === "section_view" ? (e.section || e.label || "unknown") : ""; });
+  var scrollHits = countBy(function(e){ return e.n === "scroll_depth" ? ((e.depth || e.label) ? (String(e.depth || e.label).replace(/%$/,"") + "%") : "") : ""; });
+  var ctaHits = countBy(function(e){ return e.n === "cta" ? (e.section || "unknown") : ""; });
+
+  var totalSecViews = events.filter(function(e){ return e.n === "section_view"; }).length;
+  var totalCtas = events.filter(function(e){ return e.n === "cta"; }).length;
+  var totalFormStarts = events.filter(function(e){ return e.n === "form_start"; }).length;
+  var totalCopies = events.filter(function(e){ return e.n === "copy_account"; }).length;
+  var totalFaqs = events.filter(function(e){ return e.n === "faq_open"; }).length;
+  var totalScroll75 = events.filter(function(e){ return e.n === "scroll_depth" && (+e.depth >= 75 || e.label === "75%" || e.label === "100%"); }).length;
+
+  var actKpis = [
+    ["Section Views", totalSecViews, "blu"],
+    ["CTA Clicks", totalCtas, "pri"],
+    ["Form Starts", totalFormStarts, "grn"],
+    ["Account Copies", totalCopies, "grn"],
+    ["FAQ Opens", totalFaqs, ""],
+    ["Scroll 75%+", totalScroll75, "blu"]
+  ];
+  if ($("actKpiGrid")) {
+    $("actKpiGrid").innerHTML = actKpis.map(function(k){
+      return '<div class="card ' + (k[2]||'') + '"><small>' + esc(k[0]) + '</small><b>' + k[1] + '</b></div>';
+    }).join("");
+  }
+
+  function makeCountCard(title, obj, orderedKeys){
+    var keys = orderedKeys ? orderedKeys.filter(function(k){ return obj[k] !== undefined; }).concat(Object.keys(obj).filter(function(k){ return orderedKeys.indexOf(k) === -1; })) : Object.keys(obj).sort(function(a,b){ return obj[b] - obj[a]; });
+    var rows = keys.map(function(k){
+      return '<tr><td><b>' + esc(k) + '</b></td><td style="text-align:right"><b>' + (obj[k] || 0) + '</b></td></tr>';
+    }).join("");
+    return '<div class="box"><b style="font-size:14px;display:block;margin-bottom:8px">' + esc(title) + '</b>' +
+      (keys.length ? '<table style="min-width:0;font-size:12px"><thead><tr><th>Item</th><th style="text-align:right">Count</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty" style="padding:16px">No activity recorded yet</div>') +
+    '</div>';
+  }
+
+  var interactions = {
+    "ViewContent": events.filter(function(e){ return e.n === "view_content"; }).length,
+    "Lead Submitted": events.filter(function(e){ return e.n === "lead"; }).length,
+    "Checkout Page View": events.filter(function(e){ return e.n === "checkout_page_view"; }).length,
+    "Initiate Checkout": events.filter(function(e){ return e.n === "checkout"; }).length,
+    "Form Started": totalFormStarts,
+    "Copied Bank Account": totalCopies,
+    "WhatsApp Clicked": events.filter(function(e){ return e.n === "wa"; }).length,
+    "FAQ Opened": totalFaqs,
+    "Open Full Checkout": events.filter(function(e){ return e.n === "open_checkout"; }).length,
+    "Status Page Viewed": events.filter(function(e){ return e.n === "status_page_view"; }).length,
+    "Order Lookup": events.filter(function(e){ return e.n === "status_lookup"; }).length,
+    "Main Ebook Download": events.filter(function(e){ return e.n === "download_access"; }).length,
+    "Bonus Ebook Download": events.filter(function(e){ return e.n === "bonus_access"; }).length,
+    "Policy Link Clicked": events.filter(function(e){ return e.n === "policy_click"; }).length,
+    "Purchase Verified": events.filter(function(e){ return e.n === "purchase"; }).length
+  };
+
+  if ($("actBreakdownGrids")) {
+    $("actBreakdownGrids").innerHTML =
+      makeCountCard("Section Views (All Landing Sections)", secViews, ["flyer","hero","story","problem","bundle","preview","compare","author","buy","faq-section","final-cta"]) +
+      makeCountCard("Scroll Depth Milestones", scrollHits, ["25%","50%","75%","100%"]) +
+      makeCountCard("CTA Click Locations", ctaHits, ["header","flyer","hero","final","sticky"]) +
+      makeCountCard("Key User Interactions", interactions);
+  }
+
+  if ($("tbodyActivity")) {
+    var recent = events.slice().reverse().slice(0, 40);
+    if (!recent.length) {
+      $("tbodyActivity").innerHTML = '<tr><td colspan="7" class="empty">No activity recorded yet.</td></tr>';
+    } else {
+      $("tbodyActivity").innerHTML = recent.map(function(e){
+        var srcTxt = esc(e.src || "direct") + (e.camp ? '<br><small style="color:var(--g)">' + esc(e.camp) + '</small>' : '');
+        return '<tr>' +
+          '<td>' + esc(dtFull(e.t)) + '</td>' +
+          '<td><span class="chip">' + esc(e.n) + '</span></td>' +
+          '<td>' + esc(e.section || "-") + '</td>' +
+          '<td>' + esc(e.label || "-") + '</td>' +
+          '<td>' + (e.depth ? esc(e.depth + "%") : "-") + '</td>' +
+          '<td>' + srcTxt + '</td>' +
+          '<td>' + esc(e.dev || "desktop") + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+  }
 }
 
 function renderOrdersTable(){
@@ -1364,6 +1491,24 @@ $("btnExportLeadsCsv").onclick = async function(){
   } catch(x){}
   location.href = "/api/admin/export-leads.csv";
 };
+
+if ($("btnExportActivityCsv")) {
+  $("btnExportActivityCsv").onclick = async function(){
+    var tok = sessionStorage.getItem("scc_admin_token");
+    try {
+      var r = await fetch("/api/admin/export-activity.csv", { headers: tok ? { "Authorization": "Bearer " + tok } : {} });
+      if (r.ok) {
+        var b = await r.blob();
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "website-activity.csv";
+        a.click();
+        return;
+      }
+    } catch(x){}
+    location.href = "/api/admin/export-activity.csv";
+  };
+}
 
 $("btnExportOrdersJson").onclick = function(){
   var a = document.createElement("a");

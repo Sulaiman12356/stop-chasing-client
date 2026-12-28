@@ -264,22 +264,59 @@ async function checkStatus(overrideRef){
   }
 }
 
+function trackStatusAct(n, label, customName){
+  try {
+    var lt = {};
+    try { lt = JSON.parse(localStorage.getItem("scc_last") || "{}"); } catch(e){}
+    var pl = JSON.stringify({
+      n: n, section: "payment_status", label: label || n,
+      src: lt.utm_source || "direct", medium: lt.utm_medium || "", camp: lt.utm_campaign || "",
+      content: lt.utm_content || "", term: lt.utm_term || "", fbclid: lt.fbclid || "",
+      dev: /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop", duration: 1
+    });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([pl], { type: "application/json" }));
+    else fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: pl, keepalive: true }).catch(function(){});
+    if (window.fbq && customName) {
+      fbq("trackCustom", customName, { content_ids: ["stop-chasing-clients-bundle"], section: "payment_status", label: label || n });
+    }
+  } catch(e){}
+}
+trackStatusAct("status_page_view", "payment_status_page", "");
+
 checkStatus();
 
 $("searchForm").onsubmit = function(e){
   e.preventDefault();
   var val = $("inputRef").value.trim().toUpperCase();
   if (val) {
+    trackStatusAct("status_lookup", "manual_lookup", "CheckOrderStatus");
     history.replaceState(null, "", "/payment-status?ref=" + encodeURIComponent(val));
     checkStatus(val);
   }
 };
+
+if ($("dlMainBtn")) {
+  $("dlMainBtn").addEventListener("click", function(){
+    trackStatusAct("download_access", "main_ebook_pdf", "EbookDownload");
+  });
+}
+if ($("dlBonusBtn")) {
+  $("dlBonusBtn").addEventListener("click", function(){
+    trackStatusAct("bonus_access", "bonus_ebook_pdf", "BonusEbookDownload");
+  });
+}
+document.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/refund"]').forEach(function(a){
+  a.addEventListener("click", function(){
+    trackStatusAct("policy_click", (a.getAttribute("href") || "").replace(/^\//, ""), "PolicyClick");
+  });
+});
 
 ["btnWaConfirmed", "btnWaPending"].forEach(function(id){
   var el = $(id);
   if (el) {
     el.addEventListener("click", function(){
       try {
+        trackStatusAct("wa", id, "");
         if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked" });
         if (window.fbq) {
           var refTag = (queryRef || "status");

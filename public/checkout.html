@@ -257,9 +257,29 @@ async function recordOrder(){
 }
 recordOrder();
 
+function trackCheckoutAct(n, label, customName){
+  try {
+    var lt = {};
+    try { lt = JSON.parse(localStorage.getItem("scc_last") || "{}"); } catch(e){}
+    var pl = JSON.stringify({
+      n: n, section: "checkout", label: label || n,
+      src: lt.utm_source || "direct", medium: lt.utm_medium || "", camp: lt.utm_campaign || "",
+      content: lt.utm_content || "", term: lt.utm_term || "", fbclid: lt.fbclid || "",
+      dev: /Mobi|Android/i.test(navigator.userAgent) ? "mobile" : "desktop", duration: 1
+    });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([pl], { type: "application/json" }));
+    else fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: pl, keepalive: true }).catch(function(){});
+    if (window.fbq && customName) {
+      fbq("trackCustom", customName, { content_ids: ["stop-chasing-clients-bundle"], section: "checkout", label: label || n, value: CFG.price || 2000, currency: "NGN" });
+    }
+  } catch(e){}
+}
+trackCheckoutAct("checkout_page_view", "checkout_page", "");
+
 $("btnCopyAcc").onclick = function(){
   var btn = this;
   var num = $("dispAccNum").textContent.trim();
+  trackCheckoutAct("copy_account", "copy_opay_account_checkout", "CopyAccountNumber");
   var done = function(){
     btn.textContent = "COPIED";
     setTimeout(function(){ btn.textContent = "COPY"; }, 2200);
@@ -268,6 +288,18 @@ $("btnCopyAcc").onclick = function(){
     navigator.clipboard.writeText(num).then(done).catch(done);
   } else { done(); }
 };
+
+if ($("linkCheckStatus")) {
+  $("linkCheckStatus").addEventListener("click", function(){
+    trackCheckoutAct("check_status", "checkout_status_link", "CheckOrderStatus");
+  });
+}
+
+document.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/refund"]').forEach(function(a){
+  a.addEventListener("click", function(){
+    trackCheckoutAct("policy_click", (a.getAttribute("href") || "").replace(/^\//, ""), "PolicyClick");
+  });
+});
 
 $("btnWa").addEventListener("click", function(){
   try {
