@@ -222,6 +222,14 @@ function renderConfirmed(o){
           order_id: o.id
         }, { eventID: "SCC-PURCHASE-" + o.id });
       }
+      if (window.oaiq) {
+        oaiq("measure", "purchase", {
+          type: "customer_action",
+          content_id: "stop-chasing-clients-bundle",
+          value: o.amount || 2000,
+          currency: "NGN"
+        });
+      }
     }
   } catch(e){}
 
@@ -279,6 +287,13 @@ function trackStatusAct(n, label, customName){
     if (window.fbq && customName) {
       fbq("trackCustom", customName, { content_ids: ["stop-chasing-clients-bundle"], section: "payment_status", label: label || n });
     }
+    if (window.oaiq) {
+      oaiq("measure", n, {
+        type: "customer_action",
+        section: "payment_status",
+        label: String(label || n).slice(0, 80)
+      });
+    }
   } catch(e){}
 }
 trackStatusAct("status_page_view", "payment_status_page", "");
@@ -318,15 +333,21 @@ document.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/refund
       try {
         trackStatusAct("wa", id, "");
         if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked" });
-        if (window.fbq) {
-          var refTag = (queryRef || "status");
-          var cKey = "scc_contact_px_" + refTag;
-          if (!sessionStorage.getItem(cKey)) {
-            sessionStorage.setItem(cKey, "1");
+        var refTag = (queryRef || "status");
+        var cKey = "scc_contact_px_" + refTag;
+        if (!sessionStorage.getItem(cKey)) {
+          sessionStorage.setItem(cKey, "1");
+          if (window.fbq) {
             fbq("track", "Contact", {
               content_ids: ["stop-chasing-clients-bundle"],
               content_type: "product"
             }, { eventID: "SCC-CONTACT-" + refTag });
+          }
+          if (window.oaiq) {
+            oaiq("measure", "contact", {
+              type: "customer_action",
+              section: "payment_status"
+            });
           }
         }
       } catch(e){}

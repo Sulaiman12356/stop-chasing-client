@@ -2152,6 +2152,26 @@ function track(n, cp){
     else if (n === "open_checkout") fbq("trackCustom", "OpenFullCheckout", p, opts);
     else if (n === "check_status") fbq("trackCustom", "CheckOrderStatus", p, opts);
   }
+
+  if (window.oaiq) {
+    try {
+      if (n === "lead") {
+        window.oaiq("measure", "lead_created", { type: "customer_action" });
+      } else {
+        var oaiData = {
+          type: "customer_action",
+          event_name: n,
+          content_id: "stop-chasing-clients-bundle",
+          value: CFG.price || 2000,
+          currency: "NGN"
+        };
+        if (cp && cp.section) oaiData.section = String(cp.section).slice(0, 60);
+        if (cp && cp.label) oaiData.label = String(cp.label).slice(0, 80);
+        if (cp && cp.depth) oaiData.depth = +cp.depth || 0;
+        window.oaiq("measure", n === "view" ? "page_view" : n, oaiData);
+      }
+    } catch(e){}
+  }
 }
 
 track("view");

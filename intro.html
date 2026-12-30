@@ -256,6 +256,7 @@ try {
   window.dataLayer = window.dataLayer || [];
   dataLayer.push({ event: "LeadFormViewed" });
   if (window.fbq) fbq("trackCustom", "LeadFormViewed");
+  if (window.oaiq) oaiq("measure", "lead_form_viewed", { type: "customer_action", section: "intro" });
 } catch (e) {}
 
 // Privacy Modal handlers
@@ -358,10 +359,16 @@ form.addEventListener("submit", async function(ev){
       if (window.dataLayer) {
         dataLayer.push({ event: "LeadCaptured", lead_id: data.lead_id });
       }
-      if (window.fbq) {
-        var lKey = "scc_lead_px_" + data.lead_id;
+      var lKey = "scc_lead_px_" + data.lead_id;
+      var firstLeadFire = false;
+      try {
         if (!localStorage.getItem(lKey)) {
           localStorage.setItem(lKey, "1");
+          firstLeadFire = true;
+        }
+      } catch(e){ firstLeadFire = true; }
+      if (firstLeadFire) {
+        if (window.fbq) {
           fbq("track", "Lead", {
             content_ids: ["stop-chasing-clients-bundle"],
             content_name: "STOP CHASING CLIENTS + FREE Stop Begging for Sales!",
@@ -371,6 +378,11 @@ form.addEventListener("submit", async function(ev){
             currency: "NGN"
           }, { eventID: "SCC-LEAD-" + data.lead_id });
         }
+        if (window.oaiq) {
+          oaiq("measure", "lead_created", { type: "customer_action" });
+        }
+      }
+      if (window.fbq) {
         fbq("trackCustom", "LeadCaptured", { content_name: "STOP CHASING CLIENTS Enquiry" });
       }
     } catch (e) {}

@@ -191,6 +191,9 @@ $("btnContinue").addEventListener("click", async function(){
       if (window.fbq) {
         fbq("trackCustom", "PurchaseIntentSelected", { intent: selectedOption });
       }
+      if (window.oaiq) {
+        oaiq("measure", "purchase_intent_selected", { type: "customer_action", intent: selectedOption });
+      }
     } catch (e) {}
 
     // Irrespective of option chosen, lead to the landing page directly first to read the content!

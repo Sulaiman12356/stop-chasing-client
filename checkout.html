@@ -252,6 +252,14 @@ async function recordOrder(){
           order_id: orderRef
         }, { eventID: "SCC-IC-" + orderRef });
       }
+      if (window.oaiq) {
+        oaiq("measure", "initiate_checkout", {
+          type: "customer_action",
+          content_id: "stop-chasing-clients-bundle",
+          value: CFG.price || 2000,
+          currency: "NGN"
+        });
+      }
     }
   } catch(e){}
 }
@@ -271,6 +279,15 @@ function trackCheckoutAct(n, label, customName){
     else fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: pl, keepalive: true }).catch(function(){});
     if (window.fbq && customName) {
       fbq("trackCustom", customName, { content_ids: ["stop-chasing-clients-bundle"], section: "checkout", label: label || n, value: CFG.price || 2000, currency: "NGN" });
+    }
+    if (window.oaiq) {
+      oaiq("measure", n, {
+        type: "customer_action",
+        section: "checkout",
+        label: String(label || n).slice(0, 80),
+        value: CFG.price || 2000,
+        currency: "NGN"
+      });
     }
   } catch(e){}
 }
@@ -309,10 +326,10 @@ $("btnWa").addEventListener("click", function(){
       body: JSON.stringify({ id: orderRef })
     }).catch(function(){});
     if (window.dataLayer) dataLayer.push({ event: "WhatsAppConfirmationClicked", order_id: orderRef });
-    if (window.fbq) {
-      var cKey = "scc_contact_px_" + (orderRef || "checkout");
-      if (!sessionStorage.getItem(cKey)) {
-        sessionStorage.setItem(cKey, "1");
+    var cKey = "scc_contact_px_" + (orderRef || "checkout");
+    if (!sessionStorage.getItem(cKey)) {
+      sessionStorage.setItem(cKey, "1");
+      if (window.fbq) {
         fbq("track", "Contact", {
           content_ids: ["stop-chasing-clients-bundle"],
           content_name: CFG.product + " + FREE Stop Begging for Sales!",
@@ -322,6 +339,14 @@ $("btnWa").addEventListener("click", function(){
           currency: "NGN",
           order_id: orderRef || undefined
         }, { eventID: "SCC-CONTACT-" + (orderRef || "checkout") });
+      }
+      if (window.oaiq) {
+        oaiq("measure", "contact", {
+          type: "customer_action",
+          section: "checkout",
+          value: CFG.price || 2000,
+          currency: "NGN"
+        });
       }
     }
   } catch(e){}

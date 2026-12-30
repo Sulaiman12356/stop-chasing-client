@@ -50,6 +50,7 @@ if (!Array.isArray(db.leads)) db.leads = [];
 if (!Array.isArray(db.events)) db.events = [];
 
 const DEFAULT_PIXEL_ID = "1065342863141025";
+const DEFAULT_OPENAI_ADS_PIXEL_ID = "KxP2BffsvPCet3NFxyYVoj";
 const DEFAULT_CONFIG = {
   price: PRICE,
   regular: 12500,
@@ -68,7 +69,10 @@ const DEFAULT_CONFIG = {
   meta_access_token: E.META_ACCESS_TOKEN || "",
   meta_api_version: E.META_API_VERSION || "v21.0",
   meta_pixel_code: E.META_PIXEL_CODE || "",
-  meta_test_event_code: E.META_TEST_EVENT_CODE || ""
+  meta_test_event_code: E.META_TEST_EVENT_CODE || "",
+  openai_ads_pixel_id: E.OPENAI_ADS_PIXEL_ID || DEFAULT_OPENAI_ADS_PIXEL_ID,
+  openai_ads_api_key: E.OPENAI_ADS_API_KEY || "",
+  openai_ads_debug: String(E.OPENAI_ADS_DEBUG || "").toLowerCase() === "true"
 };
 
 if (!db.config || typeof db.config !== "object") {
@@ -259,22 +263,119 @@ const metaConfig = () => {
   };
 };
 
+const openaiAdsConfig = () => {
+  const cfg = db.config || {};
+  const rawPid = String(E.OPENAI_ADS_PIXEL_ID || cfg.openai_ads_pixel_id || DEFAULT_OPENAI_ADS_PIXEL_ID).trim();
+  const cleanPid = rawPid.replace(/[^A-Za-z0-9_-]/g, "");
+  const key = String(E.OPENAI_ADS_API_KEY || cfg.openai_ads_api_key || "").trim();
+  const debug = E.OPENAI_ADS_DEBUG !== undefined
+    ? String(E.OPENAI_ADS_DEBUG).toLowerCase() === "true"
+    : !!cfg.openai_ads_debug;
+  return { id: cleanPid, key, debug };
+};
+
+const openaiPixel = () => {
+  const oc = openaiAdsConfig();
+  if (!oc.id) return "";
+  const dbg = oc.debug ? "true" : "false";
+  return `<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");window.__sccOaiInited=window.__sccOaiInited||{};if(!window.__sccOaiInited["${oc.id}"]){window.__sccOaiInited["${oc.id}"]=true;oaiq("init",{pixelId:"${oc.id}",debug:${dbg}});}</script>`;
+};
+
 const pixel = () => {
   const mc = metaConfig();
+  let metaHtml = "";
   // Support custom raw Meta Pixel Code pasted in admin
   if (mc.pixel_code) {
     if (mc.pixel_code.includes("<script")) {
-      return mc.pixel_code;
-    }
-    if (mc.pixel_code.includes("fbq") || mc.pixel_code.includes("fbevents")) {
-      return `<script>${mc.pixel_code}</script>`;
+      metaHtml = mc.pixel_code;
+    } else if (mc.pixel_code.includes("fbq") || mc.pixel_code.includes("fbevents")) {
+      metaHtml = `<script>${mc.pixel_code}</script>`;
     }
   }
-  if (!mc.id) return "";
-  const cleanId = String(mc.id).replace(/\D/g, "");
-  if (!cleanId) return "";
-  return `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");window.__sccPxInited=window.__sccPxInited||{};if(!window.__sccPxInited["${cleanId}"]){window.__sccPxInited["${cleanId}"]=true;fbq("init","${cleanId}");}if(!window.__sccPvSent){window.__sccPvSent=true;fbq("track","PageView");}</script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${cleanId}&amp;ev=PageView&amp;noscript=1" alt=""/></noscript>`;
+  if (!metaHtml && mc.id) {
+    const cleanId = String(mc.id).replace(/\D/g, "");
+    if (cleanId) {
+      metaHtml = `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");window.__sccPxInited=window.__sccPxInited||{};if(!window.__sccPxInited["${cleanId}"]){window.__sccPxInited["${cleanId}"]=true;fbq("init","${cleanId}");}if(!window.__sccPvSent){window.__sccPvSent=true;fbq("track","PageView");}</script><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${cleanId}&amp;ev=PageView&amp;noscript=1" alt=""/></noscript>`;
+    }
+  }
+  return metaHtml + openaiPixel();
 };
+
+const sanitizeAdminConfig = (rawCfg) => {
+  const safeCfg = Object.assign({}, rawCfg || {});
+  const hasMetaToken = !!(String(E.META_ACCESS_TOKEN || "").trim() || (safeCfg.meta_access_token && String(safeCfg.meta_access_token).trim()));
+  delete safeCfg.meta_access_token;
+  safeCfg.meta_access_token_set = hasMetaToken;
+
+  const hasOaiEnv = !!String(E.OPENAI_ADS_API_KEY || "").trim();
+  const hasOaiStored = !!(safeCfg.openai_ads_api_key && String(safeCfg.openai_ads_api_key).trim());
+  delete safeCfg.openai_ads_api_key;
+  safeCfg.openai_ads_api_key_set = hasOaiEnv || hasOaiStored;
+  safeCfg.openai_ads_api_key_env = hasOaiEnv;
+  if (!safeCfg.openai_ads_pixel_id) safeCfg.openai_ads_pixel_id = E.OPENAI_ADS_PIXEL_ID || DEFAULT_OPENAI_ADS_PIXEL_ID;
+  safeCfg.openai_ads_debug = E.OPENAI_ADS_DEBUG !== undefined
+    ? String(E.OPENAI_ADS_DEBUG).toLowerCase() === "true"
+    : !!safeCfg.openai_ads_debug;
+  return safeCfg;
+};
+
+async function sendOpenAiEvent(eventType, options = {}) {
+  const oc = openaiAdsConfig();
+  const eventId = clip(options.id || ("SCC-OAI-" + crypto.randomBytes(6).toString("hex").toUpperCase()), 100);
+  if (!oc.id || !oc.key) {
+    return {
+      ok: false,
+      status: "PENDING_API_KEY",
+      event_id: eventId,
+      error: "OPENAI_ADS_API_KEY not configured on server. Add it in Vercel environment variables or Admin Settings."
+    };
+  }
+  try {
+    const baseSite = String(E.SITE_URL || "https://stop-chasing-client-guide.vercel.app").replace(/\/+$/, "");
+    let sourceUrl = baseSite + "/";
+    if (options.landing && /^\/[A-Za-z0-9/_-]*$/.test(String(options.landing))) {
+      sourceUrl = baseSite + String(options.landing);
+    }
+    const payload = {
+      validate_only: false,
+      events: [{
+        id: eventId,
+        type: clip(eventType, 60),
+        timestamp_ms: options.timestamp_ms || Date.now(),
+        source_url: sourceUrl,
+        action_source: "web",
+        data: options.data && typeof options.data === "object" ? options.data : { type: "customer_action" }
+      }]
+    };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    let res;
+    try {
+      res = await fetch(`https://bzr.openai.com/v1/events?pid=${encodeURIComponent(oc.id)}`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${oc.key}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    const resData = await res.json().catch(() => ({}));
+    if (res.ok) {
+      console.log("[OpenAI Ads CAPI] Event sent:", eventType, "id:", eventId);
+      return { ok: true, status: "SENT", event_id: eventId, sent_at: Date.now() };
+    }
+    const errMsg = (resData && (resData.error?.message || resData.message)) || `OpenAI Ads API HTTP ${res.status}`;
+    console.error("[OpenAI Ads CAPI] Failed:", eventType, errMsg);
+    return { ok: false, status: "FAILED", event_id: eventId, error: clip(errMsg, 300) };
+  } catch (err) {
+    console.error("[OpenAI Ads CAPI] Request error:", err.message);
+    return { ok: false, status: "FAILED", event_id: eventId, error: clip(err.message || "Network error", 300) };
+  }
+}
 
 async function capi(o, options = {}) {
   const mc = metaConfig();
@@ -489,6 +590,7 @@ const handler = async (req, res) => {
       const cfg = Object.assign({}, db.config || DEFAULT_CONFIG);
       delete cfg.meta_access_token;
       delete cfg.meta_test_event_code;
+      delete cfg.openai_ads_api_key;
       cfg.payment_method = "bank_transfer_whatsapp";
       cfg.support_email = clip(E.SUPPORT_EMAIL || "", 120);
       return send(res, 200, cfg, {
@@ -625,8 +727,24 @@ const handler = async (req, res) => {
       });
       if (db.events.length > 5e4) db.events.shift();
 
+      if (lead.oai_capi_status !== "SENT") {
+        const oaiEventId = lead.oai_capi_event_id || ("SCC-OAI-LEAD-" + lead.id);
+        lead.oai_capi_event_id = oaiEventId;
+        const oaiRes = await sendOpenAiEvent("lead_created", {
+          id: oaiEventId,
+          timestamp_ms: now,
+          landing: lead.landing || "/",
+          data: { type: "customer_action" }
+        });
+        lead.oai_capi_status = oaiRes.status;
+        if (oaiRes.sent_at) lead.oai_capi_sent_at = oaiRes.sent_at;
+        lead.oai_capi_error = oaiRes.error || "";
+      }
+
       flush();
-      return send(res, 200, { ok: true, lead_id: lead.id, lead });
+      const publicLead = Object.assign({}, lead);
+      delete publicLead.oai_capi_error;
+      return send(res, 200, { ok: true, lead_id: lead.id, lead: publicLead });
     }
 
     // Purchase-Intention Selection Endpoint
@@ -909,15 +1027,11 @@ const handler = async (req, res) => {
 
       // All analytics, orders, leads, events, config
       if (m === "GET" && u === "/api/admin/data") {
-        const safeCfg = Object.assign({}, db.config || {});
-        const hasToken = !!(safeCfg.meta_access_token && String(safeCfg.meta_access_token).trim());
-        delete safeCfg.meta_access_token;
-        safeCfg.meta_access_token_set = hasToken;
         return send(res, 200, {
           orders: db.orders,
           leads: db.leads,
           events: db.events,
-          config: safeCfg
+          config: sanitizeAdminConfig(db.config)
         });
       }
 
@@ -944,13 +1058,14 @@ const handler = async (req, res) => {
         }
         if (b.meta_api_version !== undefined) db.config.meta_api_version = clip(b.meta_api_version, 20);
         if (b.meta_pixel_code !== undefined) db.config.meta_pixel_code = String(b.meta_pixel_code).trim().slice(0, 20000);
+        if (b.openai_ads_pixel_id !== undefined) db.config.openai_ads_pixel_id = clip(b.openai_ads_pixel_id, 60).replace(/[^A-Za-z0-9_-]/g, "");
+        if (b.openai_ads_debug !== undefined) db.config.openai_ads_debug = !!b.openai_ads_debug;
+        if (b.openai_ads_api_key !== undefined && String(b.openai_ads_api_key).trim()) {
+          db.config.openai_ads_api_key = clip(b.openai_ads_api_key, 300);
+        }
         if (b.delivery) db.config.delivery = clip(b.delivery, 255);
         flush();
-        const safeCfg = Object.assign({}, db.config);
-        const hasToken = !!(safeCfg.meta_access_token && String(safeCfg.meta_access_token).trim());
-        delete safeCfg.meta_access_token;
-        safeCfg.meta_access_token_set = hasToken;
-        return send(res, 200, { ok: 1, config: safeCfg });
+        return send(res, 200, { ok: 1, config: sanitizeAdminConfig(db.config) });
       }
 
       // Orders CSV Export (Excel-ready UTF-8 BOM)
