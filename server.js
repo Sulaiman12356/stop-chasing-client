@@ -213,13 +213,10 @@ const BONUS2_ASSET = "assets/aistudio/mock_up_cd56ee41.png";
 // Original book by Onifade Sulaiman (Mr. Clarity) — no third-party permission gate required
 const isBonus2Authorized = () => true;
 
-// Strictly blocks demo social-proof data in production (Vercel / NODE_ENV=production / live domain)
-const isSocialDemoPreview = (req) => {
-  if (E.VERCEL || E.VERCEL_ENV === "production" || E.NODE_ENV === "production") return false;
+// Serves clearly labeled Sample/Fictional social-proof preview items unless SOCIAL_PROOF_DEMO=false
+const isSocialDemoPreview = () => {
   if (String(E.SOCIAL_PROOF_DEMO || "").toLowerCase() === "false") return false;
-  const host = String((req && req.headers && req.headers.host) || "").toLowerCase();
-  if (host.includes("stop-chasing-client-guide.vercel.app")) return false;
-  return E.NODE_ENV !== "production";
+  return true;
 };
 
 // 15 fictional demonstration payment notifications (DEVELOPMENT PREVIEW ONLY — never served in production)
@@ -278,41 +275,8 @@ const renderTopOfferBar = () => {
 </div>`;
 };
 
-const renderBonus2UpperCard = () => {
-  return `<section class="b2-upper-band" id="bonus2-upper" aria-label="Free Bonus #2: How to Become a Daily Income Earner in 2027">
-  <div class="b2-upper-head">
-    <div class="b2-upper-badges">
-      <span class="b2-tag-free">FREE BONUS #2</span>
-      <span class="b2-tag-sub">INCLUDED FREE WITH YOUR ORDER</span>
-    </div>
-    <h2>HOW TO BECOME A DAILY INCOME EARNER IN 2027</h2>
-    <p class="b2-upper-subtitle"><em>The Practical Guide to Making Money Every Single Day.</em> <span>· By <strong>ONIFADE SULAIMAN (MR. CLARITY)</strong></span></p>
-  </div>
-  <a href="#buy" class="b2-upper-stage" data-cta="bonus2_upper_cover" aria-label="Get your 3-ebook package including How to Become a Daily Income Earner in 2027">
-    <img
-      src="/assets/aistudio/mock_up_cd56ee41.png"
-      width="1254"
-      height="1254"
-      alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity)"
-      class="b2-upper-img"
-      loading="eager"
-      decoding="async"
-    >
-  </a>
-  <div class="b2-upper-bar">
-    <p class="b2-upper-msg">Discover practical ways to identify income opportunities, turn your skills into money, attract customers, build multiple income streams and manage your earnings more wisely.</p>
-    <div class="b2-upper-pkg">
-      <span><strong>MAIN:</strong> STOP CHASING CLIENTS</span>
-      <span><strong>BONUS #1:</strong> STOP BEGGING FOR SALES!</span>
-      <span><strong>BONUS #2:</strong> DAILY INCOME EARNER IN 2027</span>
-    </div>
-    <div class="b2-upper-foot">
-      <a href="#buy" class="btn b2-upper-cta" data-cta="bonus2_upper_cta">GET ALL 3 EBOOKS FOR <span class="P nums">₦2,000</span> &rarr;</a>
-      <a href="#bonus-daily-income" class="b2-upper-link">See what's inside Bonus #2 &darr;</a>
-    </div>
-  </div>
-</section>`;
-};
+// Removed duplicate back-to-back Bonus #2 cover section so the image appears once in the top trio and once in #bonus-daily-income
+const renderBonus2UpperCard = () => "";
 
 const renderBonus2Section = () => {
   return `

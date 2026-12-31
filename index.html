@@ -2386,23 +2386,6 @@ footer {
       <p>Get <strong>STOP CHASING CLIENTS</strong> plus <strong>STOP BEGGING FOR SALES!</strong> and <strong>HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong> for just <strong class="P nums">₦2,000</strong> once.</p>
     </div>
     <div class="flyer-trio">
-      <a href="#bonus-begging" class="flyer-book" data-cta="flyer_bonus1">
-        <div class="flyer-book-frame">
-          <span class="flyer-book-tag">FREE BONUS #1</span>
-          <img
-            src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png"
-            width="1254"
-            height="1254"
-            alt="FREE BONUS #1: STOP BEGGING FOR SALES! 3D book cover by Onifade Sulaiman"
-            decoding="async"
-            loading="eager"
-          >
-        </div>
-        <div class="flyer-book-label">
-          STOP BEGGING FOR SALES!
-          <small>Free Bonus #1</small>
-        </div>
-      </a>
       <a href="#buy" class="flyer-book is-main" data-cta="flyer_main">
         <div class="flyer-book-frame">
           <span class="flyer-book-tag main-tag">MAIN EBOOK</span>
@@ -2421,7 +2404,24 @@ footer {
           <small>Main Ebook · By Mr. Clarity</small>
         </div>
       </a>
-      <a href="#bonus2-upper" class="flyer-book" data-cta="flyer_bonus2">
+      <a href="#bonus-begging" class="flyer-book" data-cta="flyer_bonus1">
+        <div class="flyer-book-frame">
+          <span class="flyer-book-tag">FREE BONUS #1</span>
+          <img
+            src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png"
+            width="1254"
+            height="1254"
+            alt="FREE BONUS #1: STOP BEGGING FOR SALES! 3D book cover by Onifade Sulaiman"
+            decoding="async"
+            loading="eager"
+          >
+        </div>
+        <div class="flyer-book-label">
+          STOP BEGGING FOR SALES!
+          <small>Free Bonus #1</small>
+        </div>
+      </a>
+      <a href="#bonus-daily-income" class="flyer-book" data-cta="flyer_bonus2">
         <div class="flyer-book-frame">
           <span class="flyer-book-tag">FREE BONUS #2</span>
           <img
@@ -2442,7 +2442,7 @@ footer {
     <div class="flyer-caption">
       <span>All 3 digital ebooks · Just <strong class="P nums">₦2,000</strong> one-time</span>
       <a href="#buy" class="flyer-cta-btn" data-cta="flyer_cta">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
-      <a href="#bonus2-upper" class="flyer-sub-link">See Bonus #2 Full View &darr;</a>
+      <a href="#bonus-daily-income" class="flyer-sub-link">See Bonus #2 Details &darr;</a>
     </div>
   </section>
   <!--BONUS2_UPPER-->
@@ -3210,6 +3210,7 @@ applyBonus2OfferCopy();
 
   var payAll = [], payQ = [], lastPayId = "";
   var revAll = [], revQ = [], lastRevId = "";
+  var livePayLoaded = false, liveRevLoaded = false;
   var nextTurn = "pay";
 
   function nextPayItem(loop){
@@ -3234,23 +3235,23 @@ applyBonus2OfferCopy();
   }
 
   var loopTimer = null;
-  function scheduleLoop(delayMs, loopDemo){
+  function scheduleLoop(delayMs){
     if (loopTimer) clearTimeout(loopTimer);
     loopTimer = setTimeout(function(){
       loopTimer = null;
-      runSingleRightCornerLoop(loopDemo);
+      runSingleRightCornerLoop();
     }, delayMs);
   }
   var autoHideTimer = null;
-  function runSingleRightCornerLoop(loopDemo){
+  function runSingleRightCornerLoop(){
     if (buyBlocked || document.hidden) {
-      scheduleLoop(2000, loopDemo);
+      scheduleLoop(2000);
       return;
     }
-    var canPay = !payDismissed && (loopDemo ? payAll.length > 0 : (payQ.length > 0 || payAll.length > 0));
+    var canPay = !payDismissed && (payQ.length > 0 || payAll.length > 0);
     var canRev = !revDismissed && revAll.length > 0;
     if (!canPay && !canRev) {
-      scheduleLoop(3000, loopDemo);
+      scheduleLoop(3000);
       return;
     }
     var showPay = (nextTurn === "pay" && canPay) || !canRev;
@@ -3262,48 +3263,51 @@ applyBonus2OfferCopy();
 
     if (showPay) {
       var p = nextPayItem(true);
-      if (p) renderPurchase(p, loopDemo);
+      if (p) renderPurchase(p, !!p.demo);
     } else {
       var rv = nextRevItem(true);
-      if (rv) renderReview(rv, loopDemo);
+      if (rv) renderReview(rv, !!rv.demo);
     }
     showCard(target);
     autoHideTimer = setTimeout(function(){
       hideCard(target);
       autoHideTimer = null;
     }, SHOW_DURATION_MS);
-    scheduleLoop(SHOW_DURATION_MS + GAP_INTERVAL_MS, loopDemo);
+    scheduleLoop(SHOW_DURATION_MS + GAP_INTERVAL_MS);
   }
 
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && !buyBlocked) {
-      if (!isDemo) {
-        fetchLivePurchases();
-        fetchLiveReviews();
-      }
-      if (!loopTimer) scheduleLoop(1200, isDemo);
+      fetchLivePurchases();
+      fetchLiveReviews();
+      if (!loopTimer) scheduleLoop(1200);
     }
   });
 
-  if (isDemo) {
-    fetch("/api/demo-social-proof?t=" + Date.now()).then(function(r){
+  function loadSampleFallback(){
+    if (!isDemo) return;
+    fetch("/api/demo-social-proof?t=" + Date.now(), { cache: "no-store" }).then(function(r){
       return r.ok ? r.json() : null;
     }).then(function(d){
       if (!d || !d.enabled || !d.demo) return;
-      payAll = Array.isArray(d.purchases) ? d.purchases.slice(0, 15) : [];
-      revAll = Array.isArray(d.reviews) ? d.reviews.slice(0, 20) : [];
-      payQ = shuffleNoImmediateRepeat(payAll, "");
-      revQ = shuffleNoImmediateRepeat(revAll, "");
-      scheduleLoop(1200, true);
+      if (!livePayLoaded && Array.isArray(d.purchases) && d.purchases.length) {
+        payAll = d.purchases.slice(0, 15).map(function(x){ x.demo = true; return x; });
+        payQ = shuffleNoImmediateRepeat(payAll, "");
+      }
+      if (!liveRevLoaded && Array.isArray(d.reviews) && d.reviews.length) {
+        revAll = d.reviews.slice(0, 20).map(function(x){ x.demo = true; return x; });
+        revQ = shuffleNoImmediateRepeat(revAll, "");
+      }
     }).catch(function(){});
-    return;
   }
 
-  /* PRODUCTION LIVE MODE — ZERO DEMO DATA (ONLY VERIFIED PAID ORDERS & APPROVED REVIEWS) */
+  /* LIVE-FIRST: Real verified orders/reviews take priority with Verified badges;
+     if empty, clearly labeled Sample/Fictional previews keep the right-corner cards active. */
   function fetchLivePurchases(){
     if (payDismissed) return;
     fetch("/api/recent-purchases?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (payDismissed || !d || !Array.isArray(d.purchases) || !d.purchases.length) return;
+      livePayLoaded = true;
       payAll = d.purchases.slice(0, 25);
       var seen = getSeen();
       var queuedIds = payQ.map(function(x){ return x.id_hash; });
@@ -3311,8 +3315,8 @@ applyBonus2OfferCopy();
         return p && p.id_hash && seen.indexOf(p.id_hash) === -1 && queuedIds.indexOf(p.id_hash) === -1;
       });
       if (fresh.length) {
-        payQ = shuffleNoImmediateRepeat(fresh, lastPayId).concat(payQ);
-      } else if (!payQ.length) {
+        payQ = shuffleNoImmediateRepeat(fresh, lastPayId).concat(payQ.filter(function(x){ return !x.demo; }));
+      } else if (!payQ.length || payQ.some(function(x){ return x.demo; })) {
         payQ = shuffleNoImmediateRepeat(payAll, lastPayId);
       }
     }).catch(function(){});
@@ -3320,17 +3324,19 @@ applyBonus2OfferCopy();
   function fetchLiveReviews(){
     if (revDismissed) return;
     fetch("/api/reviews?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-      if (revDismissed || !d || !Array.isArray(d.reviews)) return;
+      if (revDismissed || !d || !Array.isArray(d.reviews) || !d.reviews.length) return;
+      liveRevLoaded = true;
       revAll = d.reviews.slice(0, 20);
-      if (!revQ.length && revAll.length) revQ = shuffleNoImmediateRepeat(revAll, lastRevId);
+      revQ = shuffleNoImmediateRepeat(revAll, lastRevId);
     }).catch(function(){});
   }
 
   fetchLivePurchases();
   fetchLiveReviews();
+  loadSampleFallback();
   setInterval(function(){ if (!document.hidden) fetchLivePurchases(); }, 45000);
   setInterval(function(){ if (!document.hidden) fetchLiveReviews(); }, 60000);
-  scheduleLoop(2500, false);
+  scheduleLoop(1500);
 })();
 
 /* REAL CHAPTER ROADMAP FOR STOP CHASING CLIENTS */
