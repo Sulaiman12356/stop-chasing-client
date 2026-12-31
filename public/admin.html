@@ -471,35 +471,25 @@ body.in #lg{display:none}
       </div>
 
       <div class="box" style="grid-column:1/-1;border-left:4px solid #FFC400">
-        <h3 style="margin-top:0">Additional Bonus Ebook (Copyright Authorization Required)</h3>
-        <p style="font-size:13px;color:var(--g)"><b>HOW TO BECOME A DAILY INCOME EARNER</b> by <b>John Agbo</b>. Kept <b>unpublished</b> and blocked from public download until explicit written permission covering free promotional bonus distribution is confirmed.</p>
+        <h3 style="margin-top:0">Free Bonus #2 Delivery — HOW TO BECOME A DAILY INCOME EARNER IN 2027</h3>
+        <p style="font-size:13px;color:var(--g)">Original bonus ebook by <b>Onifade Sulaiman (Mr. Clarity)</b>. <i>The Practical Guide to Making Money Every Single Day.</i> Included free with every <b>₦2,000</b> order.</p>
         <div id="bonus2StatusBadge" style="margin-bottom:12px;padding:8px 12px;border-radius:4px;font-size:12px;font-weight:700"></div>
         <div style="display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;max-width:860px">
           <div style="border-radius:8px;overflow:hidden;border:1px solid var(--bd,#e2e8f0);background:#0A101D">
-            <img id="bonus2AdminThumb" data-src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" alt="HOW TO BECOME A DAILY INCOME EARNER by John Agbo" style="width:100%;height:auto;display:block">
+            <img id="bonus2AdminThumb" data-src="/assets/aistudio/mock_up_cd56ee41.png" alt="HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity)" style="width:100%;height:auto;display:block">
           </div>
           <form id="bonus2Form" style="display:grid;gap:12px">
-            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;cursor:pointer">
-              <input id="cfgBonus2Perm" type="checkbox" style="width:auto;margin-top:3px">
-              <span><b>I confirm written author permission:</b> I have obtained explicit written permission from <b>John Agbo</b> (the copyright owner) covering free distribution of <i>HOW TO BECOME A DAILY INCOME EARNER</i> as a promotional bonus with the ₦2,000 offer.</span>
-            </label>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-              <div>
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Permission Reference / Date (Internal Record)</label>
-                <input id="cfgBonus2Ref" placeholder="e.g. Written email/letter dated 2026-..." style="width:100%">
-              </div>
-              <div>
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Authorized Bonus 2 PDF URL (https://...)</label>
-                <input id="cfgBonus2Url" type="url" placeholder="Delivered only when paid AND authorized" style="width:100%">
-                <small id="bonus2UrlNote" style="color:var(--g);display:block;margin-top:2px"></small>
-              </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Bonus #2 PDF Download URL (https://...)</label>
+              <input id="cfgBonus2Url" type="url" placeholder="https://... direct link to HOW TO BECOME A DAILY INCOME EARNER IN 2027 PDF" style="width:100%">
+              <small id="bonus2UrlNote" style="color:var(--g);display:block;margin-top:4px"></small>
             </div>
-            <div style="font-size:12px;color:var(--g);line-height:1.4">
-              Keep the original PDF, author name (<b>John Agbo</b>), and copyright notices unmodified. The public landing page price stays locked at <b>₦2,000</b> with no extra charge.
+            <div style="font-size:12px;color:var(--g);line-height:1.45">
+              Released automatically on the verified payment confirmation page once an order is marked <b>PAID</b>. The public landing page price stays locked at <b>₦2,000</b> with both free bonuses included.
             </div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:2px">
-              <button type="submit" style="padding:10px 18px">Save Additional Bonus Settings</button>
-              <a href="/?preview_bonus2=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #cbd5e1;border-radius:4px;font-size:12.5px;font-weight:700;color:#0f172a;text-decoration:none;background:#f8fafc">Preview Draft Section &rarr;</a>
+              <button type="submit" style="padding:10px 18px">Save Bonus #2 PDF Link</button>
+              <a href="/#bonus-daily-income" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #cbd5e1;border-radius:4px;font-size:12.5px;font-weight:700;color:#0f172a;text-decoration:none;background:#f8fafc">View Bonus #2 Section &rarr;</a>
             </div>
           </form>
         </div>
@@ -1416,34 +1406,23 @@ function populateSettings(cfg){
   if (b2Thumb && !b2Thumb.getAttribute("src") && b2Thumb.dataset.src) {
     b2Thumb.src = b2Thumb.dataset.src + "?t=" + Date.now();
   }
-  if ($("cfgBonus2Perm") && document.activeElement !== $("cfgBonus2Perm")) {
-    $("cfgBonus2Perm").checked = !!cfg.bonus2_permission_confirmed;
-    $("cfgBonus2Perm").disabled = !!cfg.bonus2_permission_env;
-  }
-  if ($("cfgBonus2Ref") && document.activeElement !== $("cfgBonus2Ref")) {
-    $("cfgBonus2Ref").value = cfg.bonus2_permission_ref || "";
-  }
   if ($("cfgBonus2Url") && document.activeElement !== $("cfgBonus2Url")) {
     $("cfgBonus2Url").value = cfg.ebook_bonus2_url || "";
   }
   var b2Note = $("bonus2UrlNote");
   if (b2Note) {
     b2Note.textContent = cfg.bonus2_url_env
-      ? "EBOOK_BONUS2_URL is set via server environment variable."
-      : "Only released to verified paid orders after written permission is confirmed.";
+      ? "EBOOK_BONUS2_URL is set via server environment variable and takes priority."
+      : "Paste the PDF link for HOW TO BECOME A DAILY INCOME EARNER IN 2027 (delivered only after verified payment).";
   }
   var b2Badge = $("bonus2StatusBadge");
   if (b2Badge) {
-    if (cfg.bonus2_permission_confirmed) {
-      b2Badge.style.background = "#d4edda";
-      b2Badge.style.color = "#155724";
-      b2Badge.innerHTML = "🟢 <b>Published (Written Permission Confirmed):</b> Displayed on the landing page as Bonus #2 by John Agbo at no extra charge."
-        + (cfg.bonus2_permission_confirmed_at ? " (Confirmed " + esc(dtFull(cfg.bonus2_permission_confirmed_at)) + ")" : "");
-    } else {
-      b2Badge.style.background = "#fff3cd";
-      b2Badge.style.color = "#856404";
-      b2Badge.innerHTML = "🔒 <b>Unpublished (Authorization Required):</b> Hidden from public visitors and blocked from download until written permission from John Agbo is confirmed below.";
-    }
+    var hasPdf = !!(cfg.bonus2_url_env || cfg.ebook_bonus2_url);
+    b2Badge.style.background = hasPdf ? "#d4edda" : "#fff3cd";
+    b2Badge.style.color = hasPdf ? "#155724" : "#856404";
+    b2Badge.innerHTML = hasPdf
+      ? "🟢 <b>Active &amp; Ready for Delivery:</b> Published on the landing page as Free Bonus #2 by Onifade Sulaiman (Mr. Clarity), with PDF delivery link configured."
+      : "🟡 <b>Published (PDF Link Pending):</b> Displayed on the landing page as Free Bonus #2 by Onifade Sulaiman (Mr. Clarity). Add the PDF URL below or set <code>EBOOK_BONUS2_URL</code> in Vercel.";
   }
 }
 
@@ -1660,26 +1639,22 @@ $("oaiForm").addEventListener("submit", async function(e){
   }
 });
 
-// Additional Bonus Ebook (Copyright Authorization Gate) Save
+// Free Bonus #2 PDF Delivery Save
 $("bonus2Form").addEventListener("submit", async function(e){
   e.preventDefault();
   try {
     var payload = {
-      bonus2_permission_confirmed: $("cfgBonus2Perm").checked,
-      bonus2_permission_ref: $("cfgBonus2Ref").value.trim(),
       ebook_bonus2_url: $("cfgBonus2Url").value.trim()
     };
     var res = await api("/api/admin/config", { method: "PATCH", body: JSON.stringify(payload) });
     if (res && res.ok) {
-      flash(payload.bonus2_permission_confirmed
-        ? "Additional bonus published (written permission confirmed)."
-        : "Additional bonus settings saved (kept UNPUBLISHED).", false);
+      flash("Bonus #2 PDF delivery link saved.", false);
       pull();
     } else {
-      flash((res && res.error) || "Failed to save bonus authorization settings", true);
+      flash((res && res.error) || "Failed to save Bonus #2 PDF link", true);
     }
   } catch(x){
-    flash("Failed to save bonus authorization settings", true);
+    flash("Failed to save Bonus #2 PDF link", true);
   }
 });
 

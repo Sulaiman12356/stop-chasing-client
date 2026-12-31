@@ -69,10 +69,10 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
       <div id="stateConfirmed" style="display:none">
         <div class="status-pill confirmed">✓ PAYMENT CONFIRMED &amp; VERIFIED</div>
         <h1>YOUR ORDER IS CONFIRMED!</h1>
-        <p style="color:var(--body);font-size:15px;margin-bottom:16px">Thank you for purchasing <b>STOP CHASING CLIENTS</b>. Your payment has been verified and your order includes the free bonus ebook <b>STOP BEGGING FOR SALES!</b>.</p>
+        <p style="color:var(--body);font-size:15px;margin-bottom:16px">Thank you for purchasing <b>STOP CHASING CLIENTS</b>. Your payment has been verified and your order includes both free bonus ebooks: <b>STOP BEGGING FOR SALES!</b> and <b>HOW TO BECOME A DAILY INCOME EARNER IN 2027</b>.</p>
 
         <div class="ref-box">
-          <div>Bundle: <b>STOP CHASING CLIENTS + FREE Stop Begging for Sales!</b></div>
+          <div>Bundle: <b>STOP CHASING CLIENTS + FREE Bonus #1 (Stop Begging for Sales!) + FREE Bonus #2 (How to Become a Daily Income Earner in 2027)</b></div>
           <div style="margin-top:6px">Order Reference: <b id="confRef">-</b></div>
           <div style="margin-top:4px;color:var(--muted)">Customer: <span id="confCustomer">-</span></div>
         </div>
@@ -80,16 +80,16 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
         <div class="dl-box" id="downloadBox">
           <h3>Your Verified Ebook Downloads</h3>
           <a href="#" class="btn" id="dlMainBtn" target="_blank" rel="noopener" style="display:none">DOWNLOAD STOP CHASING CLIENTS (PDF)</a>
-          <a href="#" class="btn btn-dark" id="dlBonusBtn" target="_blank" rel="noopener" style="display:none">DOWNLOAD STOP BEGGING FOR SALES! (FREE BONUS PDF)</a>
-          <a href="#" class="btn btn-dark" id="dlBonus2Btn" target="_blank" rel="noopener" style="display:none">DOWNLOAD HOW TO BECOME A DAILY INCOME EARNER (FREE BONUS PDF)</a>
+          <a href="#" class="btn btn-dark" id="dlBonusBtn" target="_blank" rel="noopener" style="display:none">DOWNLOAD STOP BEGGING FOR SALES! (FREE BONUS #1 PDF)</a>
+          <a href="#" class="btn btn-dark" id="dlBonus2Btn" target="_blank" rel="noopener" style="display:none">DOWNLOAD HOW TO BECOME A DAILY INCOME EARNER IN 2027 (FREE BONUS #2 PDF)</a>
         </div>
 
         <div class="info-box">
           <h3 style="margin:0 0 6px;font:800 15px 'Plus Jakarta Sans',sans-serif;color:var(--ink)">Delivery Details:</h3>
           <ul style="margin:6px 0 0;padding-left:18px">
-            <li>Both ebooks (<b>STOP CHASING CLIENTS</b> and your free bonus <b>STOP BEGGING FOR SALES!</b>) are delivered to your email address: <b id="confEmail">-</b>.</li>
+            <li>All three ebooks (<b>STOP CHASING CLIENTS</b>, <b>STOP BEGGING FOR SALES!</b>, and <b>HOW TO BECOME A DAILY INCOME EARNER IN 2027</b>) are delivered to your email address: <b id="confEmail">-</b>.</li>
             <li>If you do not see the email in your primary inbox, please check Promotions or Spam.</li>
-            <li>If you need assistance accessing either file, message Mr. Clarity on WhatsApp below with your order reference.</li>
+            <li>If you need assistance accessing any file, message Mr. Clarity on WhatsApp below with your order reference.</li>
           </ul>
         </div>
 
@@ -110,7 +110,7 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
 
         <div class="ref-box">
           <div>Order Reference: <b id="pendRef">-</b></div>
-          <div style="margin-top:4px">Bundle: <b>STOP CHASING CLIENTS + FREE Stop Begging for Sales!</b></div>
+          <div style="margin-top:4px">Bundle: <b>STOP CHASING CLIENTS + 2 Free Bonuses</b></div>
           <div style="margin-top:4px">Amount Payable: <b id="pendAmount">₦2,000</b></div>
         </div>
 
@@ -171,8 +171,8 @@ var WA_PHONE = "2348051780169";
 
 function makeWaLink(ref, isConfirmed){
   var msg = isConfirmed
-    ? "Hello Mr. Clarity, my payment for STOP CHASING CLIENTS + FREE Stop Begging for Sales! is confirmed. Order reference: " + ref + ". Please assist me with ebook access if needed."
-    : "Hello Mr. Clarity, I have made payment for STOP CHASING CLIENTS + FREE Stop Begging for Sales! with order reference: " + ref + ". Here is my transfer confirmation.";
+    ? "Hello Mr. Clarity, my payment for STOP CHASING CLIENTS + 2 Free Bonuses (Stop Begging for Sales! & How to Become a Daily Income Earner in 2027) is confirmed. Order reference: " + ref + ". Please assist me with ebook access if needed."
+    : "Hello Mr. Clarity, I have made payment for STOP CHASING CLIENTS + 2 Free Bonuses (Stop Begging for Sales! & How to Become a Daily Income Earner in 2027) with order reference: " + ref + ". Here is my transfer confirmation.";
   return "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg);
 }
 
@@ -204,7 +204,7 @@ function renderConfirmed(o){
   } else {
     $("dlBonusBtn").style.display = "none";
   }
-  if (dl.bonus2_authorized && dl.bonus2_url && $("dlBonus2Btn")) {
+  if (dl.bonus2_url && $("dlBonus2Btn")) {
     $("dlBonus2Btn").href = dl.bonus2_url;
     $("dlBonus2Btn").style.display = "block";
     hasDl = true;

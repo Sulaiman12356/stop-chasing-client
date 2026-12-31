@@ -65,7 +65,7 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
     <div class="card">
       <div class="eyebrow">Order Checkout</div>
       <h1>COMPLETE YOUR ORDER</h1>
-      <p style="margin:0 0 12px;font-size:14.5px;color:var(--muted)">Your order reference has been reserved. Complete your payment below so we can verify your order and deliver both ebooks to your email.</p>
+      <p style="margin:0 0 12px;font-size:14.5px;color:var(--muted)">Your order reference has been reserved. Complete your payment below so we can verify your order and deliver all three ebooks to your email.</p>
 
       <div class="notice-box">
         <span class="tag">ORDER RESERVATION</span>
@@ -79,7 +79,11 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
           <span id="dispCorePrice">₦2,000</span>
         </div>
         <div class="summary-row">
-          <span>STOP BEGGING FOR SALES! (Free Bonus PDF Ebook)</span>
+          <span>STOP BEGGING FOR SALES! (Free Bonus #1 PDF)</span>
+          <span style="color:#9A6700;font-weight:800">FREE BONUS</span>
+        </div>
+        <div class="summary-row">
+          <span>HOW TO BECOME A DAILY INCOME EARNER IN 2027 (Free Bonus #2 PDF)</span>
           <span style="color:#9A6700;font-weight:800">FREE BONUS</span>
         </div>
         <div class="summary-row">
@@ -182,7 +186,7 @@ function updateDisplay(){
   }
 
   var waPhone = String(CFG.wa || "2348051780169").replace(/\D/g, "");
-  var msg = "Hello Mr. Clarity,\n\nI have made payment for the " + CFG.product + " + FREE Stop Begging for Sales! bundle.\n\nName: " + (lead.name || lead.first_name || "") + "\nEmail: " + (lead.email || "") + "\nPhone: " + (lead.phone || "") + "\nAmount: " + fmt(activePrice) + "\nOrder Ref: " + orderRef + "\n\nPlease verify my payment and send both ebooks.";
+  var msg = "Hello Mr. Clarity,\n\nI have made payment for the " + CFG.product + " + 2 Free Bonuses (Stop Begging for Sales! & How to Become a Daily Income Earner in 2027) bundle.\n\nName: " + (lead.name || lead.first_name || "") + "\nEmail: " + (lead.email || "") + "\nPhone: " + (lead.phone || "") + "\nAmount: " + fmt(activePrice) + "\nOrder Ref: " + orderRef + "\n\nPlease verify my payment and send all three ebooks.";
   $("btnWa").href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg);
   $("linkCheckStatus").href = "/payment-status?ref=" + encodeURIComponent(orderRef);
 }

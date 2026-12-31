@@ -208,14 +208,10 @@ const body = async r => {
   try { return JSON.parse(s || "{}"); } catch { return {}; }
 };
 
-const BONUS2_ASSET = "assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png";
+const BONUS2_ASSET = "assets/aistudio/mock_up_cd56ee41.png";
 
-const isBonus2Authorized = () => {
-  if (E.BONUS2_PERMISSION_CONFIRMED !== undefined && String(E.BONUS2_PERMISSION_CONFIRMED).trim() !== "") {
-    return String(E.BONUS2_PERMISSION_CONFIRMED).toLowerCase() === "true";
-  }
-  return !!(db.config && db.config.bonus2_permission_confirmed === true);
-};
+// Original book by Onifade Sulaiman (Mr. Clarity) — no third-party permission gate required
+const isBonus2Authorized = () => true;
 
 // Strictly blocks demo social-proof data in production (Vercel / NODE_ENV=production / live domain)
 const isSocialDemoPreview = (req) => {
@@ -269,116 +265,176 @@ const DEMO_REVIEWS = [
   { id: "demo-r-20", demo: true, name: "Damilola V.", theme: "Business Growth Ideas", text: "A very approachable read packed with ideas you can revisit whenever you want to sharpen your business strategy." }
 ];
 
-const renderTopOfferBar = (bonus2Pub, bonus2Preview) => {
-  const showThree = bonus2Pub || bonus2Preview;
-  const draftTag = (bonus2Preview && !bonus2Pub) ? ` <span class="bar-draft-tag">ADMIN DRAFT PREVIEW</span>` : "";
-  if (showThree) {
-    return `<div class="offer-top-bar" id="top-offer-bar" role="region" aria-label="Package offer announcement">
+const renderTopOfferBar = () => {
+  return `<div class="offer-top-bar" id="top-offer-bar" role="region" aria-label="Package offer announcement">
   <div class="wrap offer-top-inner">
     <div class="offer-top-copy">
-      <div class="offer-top-kicker">One-time purchase · No subscription · Instant digital delivery${draftTag}</div>
+      <div class="offer-top-kicker">One-time purchase · No subscription · Instant digital delivery</div>
       <div class="offer-top-headline">ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</div>
-      <p class="offer-top-sub">Pay just <strong class="P nums">₦2,000</strong> once and get access to <strong>STOP CHASING CLIENTS</strong> plus TWO additional bonus ebooks at no extra cost.</p>
+      <p class="offer-top-sub">Get <strong>STOP CHASING CLIENTS</strong> and receive two practical bonus ebooks at no additional cost — just <strong class="P nums">₦2,000</strong> once.</p>
     </div>
     <a href="#buy" class="offer-top-cta" data-cta="top_announcement">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
   </div>
 </div>`;
-  }
-  return `<div class="offer-top-bar" id="top-offer-bar" role="region" aria-label="Package offer announcement">
-  <div class="wrap offer-top-inner">
-    <div class="offer-top-copy">
-      <div class="offer-top-kicker">One-time purchase · No subscription · Digital PDF delivery</div>
-      <div class="offer-top-headline">ONE-TIME PAYMENT. 2 EBOOKS. 1 FREE BONUS!</div>
-      <p class="offer-top-sub">Pay just <strong class="P nums">₦2,000</strong> once and get access to <strong>STOP CHASING CLIENTS</strong> plus FREE BONUS <strong>STOP BEGGING FOR SALES!</strong> at no extra cost.</p>
-    </div>
-    <a href="#buy" class="offer-top-cta" data-cta="top_announcement">GET YOUR EBOOK PACKAGE NOW &rarr;</a>
-  </div>
-</div>`;
 };
 
-const renderBonus2UpperCard = (isPreviewOnly) => {
-  const draftPill = isPreviewOnly
-    ? `<div class="b2-upper-draft">ADMIN DRAFT PREVIEW · UNPUBLISHED (Written permission from John Agbo required)</div>`
-    : "";
-  return `<div class="b2-upper-band" id="bonus2-upper" data-bonus2-preview="${isPreviewOnly ? "1" : "0"}">
-  <div class="wrap">
-    ${draftPill}
-    <div class="b2-upper-card">
-      <div class="b2-upper-thumb">
-        <img src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" width="480" height="720" alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER by John Agbo" loading="eager" decoding="async">
-      </div>
-      <div class="b2-upper-copy">
-        <div class="b2-upper-badges">
-          <span class="b2-tag-free">FREE BONUS #2</span>
-          <span class="b2-tag-sub">Included at no extra charge</span>
-        </div>
-        <h3>HOW TO BECOME A DAILY INCOME EARNER</h3>
-        <p class="b2-upper-author">Author: <strong>JOHN AGBO</strong></p>
-        <p class="b2-upper-msg">An additional resource to explore business opportunities, value creation and income generation.</p>
-        <div class="b2-upper-pkg">
-          <span><strong>MAIN EBOOK:</strong> STOP CHASING CLIENTS</span>
-          <span><strong>FREE BONUS #1:</strong> STOP BEGGING FOR SALES!</span>
-          <span><strong>FREE BONUS #2:</strong> HOW TO BECOME A DAILY INCOME EARNER</span>
-        </div>
-        <div class="b2-upper-foot">
-          <strong>ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES. · <span class="P nums">₦2,000</span> — ONE-TIME PAYMENT</strong>
-          <a href="#bonus-daily-income" class="b2-upper-link">See what's inside Bonus #2 &darr;</a>
-        </div>
-      </div>
+const renderBonus2UpperCard = () => {
+  return `<section class="b2-upper-band" id="bonus2-upper" aria-label="Free Bonus #2: How to Become a Daily Income Earner in 2027">
+  <div class="b2-upper-head">
+    <div class="b2-upper-badges">
+      <span class="b2-tag-free">FREE BONUS #2</span>
+      <span class="b2-tag-sub">INCLUDED FREE WITH YOUR ORDER</span>
+    </div>
+    <h2>HOW TO BECOME A DAILY INCOME EARNER IN 2027</h2>
+    <p class="b2-upper-subtitle"><em>The Practical Guide to Making Money Every Single Day.</em> <span>· By <strong>ONIFADE SULAIMAN (MR. CLARITY)</strong></span></p>
+  </div>
+  <a href="#buy" class="b2-upper-stage" data-cta="bonus2_upper_cover" aria-label="Get your 3-ebook package including How to Become a Daily Income Earner in 2027">
+    <img
+      src="/assets/aistudio/mock_up_cd56ee41.png"
+      width="1254"
+      height="1254"
+      alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity)"
+      class="b2-upper-img"
+      loading="eager"
+      decoding="async"
+    >
+  </a>
+  <div class="b2-upper-bar">
+    <p class="b2-upper-msg">Discover practical ways to identify income opportunities, turn your skills into money, attract customers, build multiple income streams and manage your earnings more wisely.</p>
+    <div class="b2-upper-pkg">
+      <span><strong>MAIN:</strong> STOP CHASING CLIENTS</span>
+      <span><strong>BONUS #1:</strong> STOP BEGGING FOR SALES!</span>
+      <span><strong>BONUS #2:</strong> DAILY INCOME EARNER IN 2027</span>
+    </div>
+    <div class="b2-upper-foot">
+      <a href="#buy" class="btn b2-upper-cta" data-cta="bonus2_upper_cta">GET ALL 3 EBOOKS FOR <span class="P nums">₦2,000</span> &rarr;</a>
+      <a href="#bonus-daily-income" class="b2-upper-link">See what's inside Bonus #2 &darr;</a>
     </div>
   </div>
-</div>`;
+</section>`;
 };
 
-const renderBonus2Section = (isPreviewOnly) => {
-  const draftBanner = isPreviewOnly
-    ? `<div class="bonus2-draft-banner" role="status"><strong>ADMIN DRAFT PREVIEW · UNPUBLISHED</strong> &mdash; Written permission from John Agbo covering free promotional bonus distribution is required before this section is shown to visitors or the PDF is delivered.</div>`
-    : "";
+const renderBonus2Section = () => {
   return `
-  <!-- ADDITIONAL BONUS EBOOK (PUBLISHED ONLY AFTER WRITTEN AUTHOR PERMISSION) -->
-  <section class="bonus2-sec" id="bonus-daily-income" data-bonus2-preview="${isPreviewOnly ? "1" : "0"}">
+  <!-- FREE BONUS #2: ORIGINAL EBOOK BY ONIFADE SULAIMAN (MR. CLARITY) -->
+  <section class="bonus2-sec" id="bonus-daily-income">
     <div class="wrap">
-      ${draftBanner}
       <div class="sec-head">
-        <p class="kicker bonus2-kicker">FREE BONUS #2 · Included at no extra charge</p>
-        <h2>GET MORE VALUE WITH YOUR PURCHASE!</h2>
-        <p>Your purchase comes with an additional business and income-building resource.</p>
+        <p class="kicker bonus2-kicker">FREE BONUS #2 · Included at no additional cost</p>
+        <h2>HOW TO BECOME A DAILY INCOME EARNER IN 2027</h2>
+        <p class="b2-head-sub"><em>The Practical Guide to Making Money Every Single Day.</em></p>
       </div>
 
       <article class="bonus2-card">
         <div class="bonus2-cover">
-          <img src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" width="800" height="1200" alt="HOW TO BECOME A DAILY INCOME EARNER by John Agbo — Free Bonus #2 Ebook" loading="eager" decoding="async">
+          <img src="/assets/aistudio/mock_up_cd56ee41.png" width="1254" height="1254" alt="HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity) — Free Bonus #2 Ebook" loading="eager" decoding="async">
         </div>
         <div class="bonus2-body">
-          <div class="bonus2-eyebrow">FREE BONUS #2 · Educational Resource</div>
-          <h3>HOW TO BECOME A DAILY INCOME EARNER</h3>
-          <p class="bonus2-author">Author: <strong>JOHN AGBO</strong></p>
-          <p class="bonus2-intro">An additional resource to explore business opportunities, value creation and income generation alongside <strong>STOP CHASING CLIENTS</strong> and <strong>FREE BONUS #1: STOP BEGGING FOR SALES!</strong>:</p>
-          <ul class="clean-list yes bonus2-list">
-            <li>Understand the relationship between value, people and money.</li>
-            <li>Develop a productive mindset towards wealth creation.</li>
-            <li>Discover how to identify problems people are willing to pay to solve.</li>
-            <li>Learn the fundamentals of creating and selling digital products.</li>
-            <li>Understand how to build an online sales system.</li>
-            <li>Explore marketing, traffic generation and customer acquisition.</li>
-            <li>Improve your understanding of selling and communicating value.</li>
-          </ul>
+          <div class="bonus2-eyebrow">FREE BONUS #2 · Included With Your Order</div>
+          <h3>HOW TO BECOME A DAILY INCOME EARNER IN 2027</h3>
+          <p class="b2-subtitle"><em>The Practical Guide to Making Money Every Single Day.</em></p>
+          <p class="bonus2-author">Author: <strong>ONIFADE SULAIMAN (MR. CLARITY)</strong></p>
+          <p class="bonus2-intro">Discover practical ways to identify income opportunities, turn your skills into money, attract customers, build multiple income streams and manage your earnings more wisely. Included free alongside <strong>STOP CHASING CLIENTS</strong> and <strong>FREE BONUS #1: STOP BEGGING FOR SALES!</strong></p>
+
           <div class="bonus2-bundle-note">
-            <strong>ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES.</strong>
-            <span><span class="P nums">₦2,000</span> — ONE-TIME PAYMENT includes:</span>
+            <strong>ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</strong>
+            <span>Get all three digital ebooks for just <span class="P nums">₦2,000</span> — no additional charge:</span>
             <ol class="bonus2-ol">
               <li>MAIN EBOOK: STOP CHASING CLIENTS</li>
               <li>FREE BONUS #1: STOP BEGGING FOR SALES!</li>
-              <li>FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER by John Agbo</li>
+              <li>FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027</li>
             </ol>
           </div>
-          <p class="bonus2-disclaimer">Educational resource covering business and income-generation ideas. No guaranteed income, financial freedom, or specific earnings are promised. Original copyright and author attribution preserved.</p>
+
           <div class="bonus2-cta-row">
             <a href="#buy" class="btn" data-cta="bonus2_cta">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
-            <span class="bonus2-cta-sub">Invest once in knowledge that can help you improve your business and selling skills.</span>
+            <span class="bonus2-cta-sub">One-time payment of <strong class="P nums">₦2,000</strong>. Both bonuses are included free.</span>
           </div>
         </div>
       </article>
+
+      <div class="b2-learn-wrap">
+        <div class="b2-subhead">
+          <p class="kicker bonus2-kicker">Bonus #2 Curriculum</p>
+          <h3>WHAT YOU WILL LEARN FROM THIS BONUS</h3>
+        </div>
+        <div class="b2-learn-grid">
+          <div class="b2-learn-item">
+            <span class="b2-num">1</span>
+            <div>
+              <h4>Discover Profitable Opportunities</h4>
+              <p>Learn how to identify everyday problems and turn useful solutions into potential income opportunities.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">2</span>
+            <div>
+              <h4>Start With Little or No Capital</h4>
+              <p>Explore realistic ways to start small using available resources, skills and opportunities around you.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">3</span>
+            <div>
+              <h4>Turn Your Smartphone and Skills Into Money</h4>
+              <p>Discover how skills such as graphic design, video editing, copywriting, content creation and digital marketing can become income opportunities.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">4</span>
+            <div>
+              <h4>Find Customers and Make Consistent Sales</h4>
+              <p>Understand how to identify potential customers, present useful offers and develop better selling habits.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">5</span>
+            <div>
+              <h4>Build Multiple Income Streams</h4>
+              <p>Learn how to develop additional income opportunities and build repeatable systems around your existing skills and customers.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">6</span>
+            <div>
+              <h4>Manage Your Money Better</h4>
+              <p>Understand budgeting, cash flow, record keeping, business expenses and the difference between sales, cash surplus and actual profit.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">7</span>
+            <div>
+              <h4>Avoid Scams and Financial Mistakes</h4>
+              <p>Learn to recognise common financial traps, unrealistic money-making promises and risky decisions.</p>
+            </div>
+          </div>
+          <div class="b2-learn-item">
+            <span class="b2-num">8</span>
+            <div>
+              <h4>Follow a 30-Day Income Action Plan</h4>
+              <p>Get practical daily activities, worksheets and income trackers to help you identify opportunities, test ideas, prepare offers, find customers and review your progress.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="b2-action-box">
+        <div class="b2-action-copy">
+          <h3>MORE THAN JUST ANOTHER EBOOK. IT'S A PRACTICAL ACTION GUIDE.</h3>
+          <p>This book goes beyond motivation. It gives you practical explanations, examples, reflection exercises and a structured 30-day action plan to help you move from thinking about making money to testing realistic income opportunities.</p>
+          <p class="bonus2-disclaimer" style="margin:12px 0 0">Please note: This book is an educational resource designed to help you explore practical skills and income ideas. It does not guarantee income, profits or specific financial results.</p>
+        </div>
+        <div class="b2-res-card">
+          <h4>Included Resources Inside Bonus #2</h4>
+          <ul class="clean-list yes b2-res-list">
+            <li>10 practical learning chapters.</li>
+            <li>A 30-day daily income action plan.</li>
+            <li>Skills and opportunity discovery worksheet.</li>
+            <li>Income target and tracking tools.</li>
+            <li>Practical examples and exercises.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>`;
 };
@@ -388,12 +444,11 @@ const getDeliveryLinks = () => {
   const bonus = String(E.EBOOK_BONUS_URL || "").trim();
   const bonus2Raw = String(E.EBOOK_BONUS2_URL || (db.config && db.config.ebook_bonus2_url) || "").trim();
   const valid = u => /^https?:\/\//i.test(u);
-  const allowBonus2 = isBonus2Authorized() && valid(bonus2Raw);
   return {
     main_url: valid(main) ? main : "",
     bonus_url: valid(bonus) ? bonus : "",
-    bonus2_url: allowBonus2 ? bonus2Raw : "",
-    bonus2_authorized: isBonus2Authorized()
+    bonus2_url: valid(bonus2Raw) ? bonus2Raw : "",
+    bonus2_authorized: true
   };
 };
 
