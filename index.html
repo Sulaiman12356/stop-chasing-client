@@ -727,56 +727,61 @@ mark {
   margin: 0;
 }
 
-/* HERO SECTION: BOLD COVERS + EMOTIONAL HEADLINE */
+/* HERO SECTION: CENTERED COPY FIRST, THEN ALL 3 3D EBOOK COVERS (NO REPETITION) */
 .hero {
-  padding: 48px 0 64px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%);
-  border-bottom: 1px solid var(--line);
+  padding: 40px 0 54px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-bottom: 3px solid var(--gold);
 }
 @media (max-width: 768px) {
-  .hero { padding: 34px 0 46px; }
+  .hero { padding: 28px 0 40px; }
 }
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 36px;
+.hero-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+.hero-top-copy {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
   align-items: center;
 }
-@media (min-width: 960px) {
-  .hero-grid {
-    grid-template-columns: 1.02fr 1.18fr;
-    gap: 48px;
-  }
-}
-.hero h1 {
-  font-size: clamp(31px, 4.4vw, 50px);
+.hero h1,
+.hero .hero-heading {
+  font-size: clamp(28px, 4.4vw, 50px);
   line-height: 1.1;
   font-weight: 800;
-  margin-bottom: 16px;
+  margin: 0 0 16px;
 }
 .hero-sub {
-  font: 600 clamp(17px, 2.2vw, 20px)/1.4 var(--font-display);
+  font: 600 clamp(17px, 2.1vw, 20px)/1.4 var(--font-display);
   color: var(--ink);
-  margin: 0 0 14px;
-  max-width: 52ch;
+  margin: 0 auto 12px;
+  max-width: 58ch;
 }
 .hero-lead {
   font-size: 16px;
   color: var(--body);
-  margin: 0 0 20px;
-  max-width: 52ch;
+  margin: 0 auto 20px;
+  max-width: 58ch;
 }
 .hero-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 24px;
+  margin: 0 auto 22px;
   display: grid;
   gap: 10px;
-  max-width: 52ch;
+  max-width: 540px;
+  width: 100%;
+  text-align: left;
 }
 .hero-list li {
   position: relative;
-  padding-left: 26px;
+  padding-left: 28px;
   font-size: 15px;
   line-height: 1.48;
   color: var(--ink);
@@ -785,7 +790,7 @@ mark {
   content: "✓";
   position: absolute;
   left: 0;
-  top: 1px;
+  top: 2px;
   width: 19px;
   height: 19px;
   border-radius: 50%;
@@ -798,10 +803,24 @@ mark {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  max-width: 500px;
+  width: 100%;
+  max-width: 620px;
+}
+.hero-action .price-line {
+  justify-content: center;
+}
+.hero-covers-wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  text-align: center;
+}
+.hero-covers-wrap .flyer-trio {
+  padding: 4px 0 6px;
 }
 .price-line {
   display: flex;
@@ -2378,80 +2397,12 @@ footer {
 </header>
 
 <main id="top">
-  <!-- UPPERMOST BRIGHT 3D 3-BOOK SHOWCASE (ZERO BLACK SCREEN, CENTERED HEADING) -->
-  <section class="flyer-band" id="flyer" aria-label="3-Ebook 3D Bundle Showcase">
-    <div class="flyer-head">
-      <div class="flyer-eyebrow">One-Time Payment · 3 Complete 3D Guides</div>
-      <div class="flyer-title">ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</div>
-      <p>Get <strong>STOP CHASING CLIENTS</strong> plus <strong>STOP BEGGING FOR SALES!</strong> and <strong>HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong> for just <strong class="P nums">₦2,000</strong> once.</p>
-    </div>
-    <div class="flyer-trio">
-      <a href="#buy" class="flyer-book is-main" data-cta="flyer_main">
-        <div class="flyer-book-frame">
-          <span class="flyer-book-tag main-tag">MAIN EBOOK</span>
-          <img
-            src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png"
-            width="1254"
-            height="1254"
-            alt="MAIN EBOOK: STOP CHASING CLIENTS 3D book cover by Onifade Sulaiman (Mr. Clarity)"
-            decoding="async"
-            fetchpriority="high"
-            loading="eager"
-          >
-        </div>
-        <div class="flyer-book-label">
-          STOP CHASING CLIENTS
-          <small>Main Ebook · By Mr. Clarity</small>
-        </div>
-      </a>
-      <a href="#bonus-begging" class="flyer-book" data-cta="flyer_bonus1">
-        <div class="flyer-book-frame">
-          <span class="flyer-book-tag">FREE BONUS #1</span>
-          <img
-            src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png"
-            width="1254"
-            height="1254"
-            alt="FREE BONUS #1: STOP BEGGING FOR SALES! 3D book cover by Onifade Sulaiman"
-            decoding="async"
-            loading="eager"
-          >
-        </div>
-        <div class="flyer-book-label">
-          STOP BEGGING FOR SALES!
-          <small>Free Bonus #1</small>
-        </div>
-      </a>
-      <a href="#bonus-daily-income" class="flyer-book" data-cta="flyer_bonus2">
-        <div class="flyer-book-frame">
-          <span class="flyer-book-tag">FREE BONUS #2</span>
-          <img
-            src="/assets/aistudio/mock_up_cd56ee41.png"
-            width="1254"
-            height="1254"
-            alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027 3D book cover by Onifade Sulaiman"
-            decoding="async"
-            loading="eager"
-          >
-        </div>
-        <div class="flyer-book-label">
-          DAILY INCOME EARNER IN 2027
-          <small>Free Bonus #2</small>
-        </div>
-      </a>
-    </div>
-    <div class="flyer-caption">
-      <span>All 3 digital ebooks · Just <strong class="P nums">₦2,000</strong> one-time</span>
-      <a href="#buy" class="flyer-cta-btn" data-cta="flyer_cta">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
-      <a href="#bonus-daily-income" class="flyer-sub-link">See Bonus #2 Details &darr;</a>
-    </div>
-  </section>
   <!--BONUS2_UPPER-->
 
-  <!-- SECTION 1: HERO -->
+  <!-- SECTION 1: UNIFIED HERO (HEADING + COPY FIRST, ALL 3 3D EBOOK COVERS DIRECTLY BELOW) -->
   <section class="hero" id="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker neutral">Buy 1, get 1 free · Two practical business guides</p>
+    <div class="wrap hero-stack">
+      <div class="hero-top-copy">
         <h1>YOU'RE TIRED OF CHASING CLIENTS. <mark>AREN'T YOU?</mark></h1>
         <p class="hero-sub">You keep posting. You keep promoting. You keep explaining why people should choose your business.</p>
         <p class="hero-lead">Yet somehow, getting customers still feels harder than it should. Maybe the problem isn't how hard you're working. Maybe it's how you're positioning your value.</p>
@@ -2472,31 +2423,61 @@ footer {
         </div>
       </div>
 
-      <!-- REAL 3D DUAL BOOK MOCKUPS (BRIGHT STUDIO) -->
-      <div class="hero-visual-wrap">
-        <div class="books-showcase">
-          <div class="book-col">
-            <div class="book-cover-big">
-              <img src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png" width="1254" height="1254" alt="STOP CHASING CLIENTS 3D ebook cover by Onifade Sulaiman (Mr. Clarity)" fetchpriority="high" decoding="async">
+      <!-- ALL 3 3D EBOOK COVERS IN EXACT ORDER -->
+      <div class="hero-covers-wrap" id="flyer" aria-label="3-Ebook 3D Bundle Showcase">
+        <div class="flyer-trio">
+          <a href="#buy" class="flyer-book is-main" data-cta="flyer_main">
+            <div class="flyer-book-frame">
+              <span class="flyer-book-tag main-tag">MAIN EBOOK</span>
+              <img
+                src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png"
+                width="1254"
+                height="1254"
+                alt="MAIN EBOOK: STOP CHASING CLIENTS 3D book cover by Onifade Sulaiman (Mr. Clarity)"
+                decoding="async"
+                fetchpriority="high"
+                loading="eager"
+              >
             </div>
-            <div class="book-cap">
+            <div class="flyer-book-label">
               STOP CHASING CLIENTS
-              <small>Main Ebook</small>
+              <small>Main Ebook · By Mr. Clarity</small>
             </div>
-          </div>
-
-          <div class="showcase-plus" aria-hidden="true">+</div>
-
-          <div class="book-col bonus-col">
-            <div class="book-cover-big">
-              <span class="free-stamp">FREE BONUS #1</span>
-              <img src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png" width="1254" height="1254" alt="STOP BEGGING FOR SALES! 3D free bonus ebook cover by Onifade Sulaiman" decoding="async">
+          </a>
+          <a href="#bonus-begging" class="flyer-book" data-cta="flyer_bonus1">
+            <div class="flyer-book-frame">
+              <span class="flyer-book-tag">FREE BONUS #1</span>
+              <img
+                src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png"
+                width="1254"
+                height="1254"
+                alt="FREE BONUS #1: STOP BEGGING FOR SALES! 3D book cover by Onifade Sulaiman"
+                decoding="async"
+                loading="eager"
+              >
             </div>
-            <div class="book-cap">
+            <div class="flyer-book-label">
               STOP BEGGING FOR SALES!
-              <small class="free-txt">Free With Purchase</small>
+              <small>Free Bonus #1</small>
             </div>
-          </div>
+          </a>
+          <a href="#bonus-daily-income" class="flyer-book" data-cta="flyer_bonus2">
+            <div class="flyer-book-frame">
+              <span class="flyer-book-tag">FREE BONUS #2</span>
+              <img
+                src="/assets/aistudio/mock_up_cd56ee41.png"
+                width="1254"
+                height="1254"
+                alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027 3D book cover by Onifade Sulaiman"
+                decoding="async"
+                loading="eager"
+              >
+            </div>
+            <div class="flyer-book-label">
+              DAILY INCOME EARNER IN 2027
+              <small>Free Bonus #2</small>
+            </div>
+          </a>
         </div>
         <p class="visual-foot">By <strong>Onifade Sulaiman (Mr. Clarity)</strong> · All 3 PDF ebooks included for <strong class="P nums">₦2,000</strong>.</p>
       </div>
