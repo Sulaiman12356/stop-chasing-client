@@ -295,7 +295,7 @@ const renderBonus2Section = (isPreviewOnly) => {
 
       <article class="bonus2-card">
         <div class="bonus2-cover">
-          <img src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" width="800" height="1200" alt="HOW TO BECOME A DAILY INCOME EARNER by John Agbo — Free Bonus #2 Ebook" loading="lazy" decoding="async">
+          <img src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" width="800" height="1200" alt="HOW TO BECOME A DAILY INCOME EARNER by John Agbo — Free Bonus #2 Ebook" loading="eager" decoding="async">
         </div>
         <div class="bonus2-body">
           <div class="bonus2-eyebrow">FREE BONUS #2 · Educational Resource</div>
@@ -627,11 +627,6 @@ const handler = async (req, res) => {
     // Serve static assets from /public/assets/ (e.g. attached book covers)
     if ((m === "GET" || m === "HEAD") && u.startsWith("/assets/")) {
       const safeRel = path.normalize(decodeURIComponent(u)).replace(/^(\.\.(\/|\\|$))+/, "").replace(/^\/+/, "");
-      // Copyright safeguard: do not serve the unpublished bonus cover publicly until written author permission is confirmed
-      if (safeRel === BONUS2_ASSET && !isBonus2Authorized() && !authed(req)) {
-        res.writeHead(403, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
-        return res.end("Authorization required");
-      }
       const assetsRoot = path.resolve(__dirname, "public", "assets");
       const fullPath = path.resolve(__dirname, "public", safeRel);
       if (fullPath.startsWith(assetsRoot + path.sep) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
@@ -649,9 +644,7 @@ const handler = async (req, res) => {
         const isOptimized = safeRel.startsWith("assets/optimized/");
         res.writeHead(200, {
           "Content-Type": mimeMap[ext] || "application/octet-stream",
-          "Cache-Control": safeRel === BONUS2_ASSET && !isBonus2Authorized()
-            ? "private, no-store"
-            : (isOptimized ? "public, max-age=31536000, immutable" : "public, max-age=604800")
+          "Cache-Control": isOptimized ? "public, max-age=31536000, immutable" : "public, max-age=604800"
         });
         return m === "HEAD" ? res.end() : fs.createReadStream(fullPath).pipe(res);
       }
@@ -676,15 +669,12 @@ const handler = async (req, res) => {
     }
 
     if ((m === "GET" || m === "HEAD") && (u === "/" || u === "/index.html")) {
-      const parsedReq = new URL("http://localhost" + req.url);
-      const bonus2Pub = isBonus2Authorized();
-      const bonus2Preview = !bonus2Pub && parsedReq.searchParams.get("preview_bonus2") === "1" && authed(req);
       const h = loadHtml("index.html")
         .replace("<!--PIXEL-->", pixel())
-        .replace("<!--TOP_OFFER_BAR-->", renderTopOfferBar(bonus2Pub, bonus2Preview))
-        .replace("<!--BONUS2_UPPER-->", (bonus2Pub || bonus2Preview) ? renderBonus2UpperCard(bonus2Preview) : "")
-        .replace("<!--BONUS2_HTML-->", (bonus2Pub || bonus2Preview) ? renderBonus2Section(bonus2Preview) : "")
-        .replace("<!--BONUS2_FLAG-->", `<script>window.__SCC_BONUS2_ACTIVE__=${bonus2Pub ? "true" : "false"};window.__SCC_BONUS2_PREVIEW__=${bonus2Preview ? "true" : "false"};</script>`);
+        .replace("<!--TOP_OFFER_BAR-->", renderTopOfferBar(true, false))
+        .replace("<!--BONUS2_UPPER-->", renderBonus2UpperCard(false))
+        .replace("<!--BONUS2_HTML-->", renderBonus2Section(false))
+        .replace("<!--BONUS2_FLAG-->", `<script>window.__SCC_BONUS2_ACTIVE__=true;window.__SCC_BONUS2_PREVIEW__=false;</script>`);
       return sendHtml(req, res, h, {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Set-Cookie": "scc_visited=1; Path=/; Max-Age=31536000; SameSite=Lax",

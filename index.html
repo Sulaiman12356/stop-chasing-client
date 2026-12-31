@@ -1017,7 +1017,7 @@ mark {
   letter-spacing: 0.02em;
 }
 
-/* ADDITIONAL BONUS EBOOK SECTION (SHOWN ONLY WHEN AUTHOR PERMISSION CONFIRMED OR ADMIN PREVIEW) */
+/* ADDITIONAL BONUS EBOOK SECTION */
 .bonus2-sec {
   background: linear-gradient(180deg, #F8FAFC 0%, #FFFDF7 100%);
   border-top: 1px solid var(--line);
@@ -1037,28 +1037,28 @@ mark {
 .bonus2-draft-banner strong { color: #FFC400; letter-spacing: 0.02em; }
 .bonus2-kicker { color: #9A6700; }
 .bonus2-card {
-  max-width: 920px;
+  max-width: 960px;
   margin: 0 auto;
   background: #FFFFFF;
-  border: 1px solid rgba(212, 160, 23, 0.45);
-  border-top: 4px solid #0A101D;
+  border: 2px solid rgba(255, 196, 0, 0.85);
+  border-top: 5px solid #0A101D;
   border-radius: 16px;
-  padding: 30px;
-  box-shadow: 0 18px 40px rgba(10, 16, 29, 0.08);
+  padding: 32px;
+  box-shadow: 0 20px 44px rgba(10, 16, 29, 0.12);
   display: grid;
-  grid-template-columns: 225px 1fr;
-  gap: 32px;
+  grid-template-columns: 270px 1fr;
+  gap: 34px;
   align-items: center;
 }
 .bonus2-cover {
-  max-width: 225px;
+  max-width: 270px;
   width: 100%;
   margin: 0 auto;
   border-radius: 10px;
   overflow: hidden;
   background: #0A101D;
-  box-shadow: 0 16px 30px rgba(10, 16, 29, 0.24);
-  border: 2px solid rgba(255, 196, 0, 0.65);
+  box-shadow: 0 18px 34px rgba(10, 16, 29, 0.28);
+  border: 2.5px solid #FFC400;
 }
 .bonus2-cover img {
   width: 100%;
@@ -1152,7 +1152,7 @@ mark {
     gap: 22px;
     padding: 22px 18px;
   }
-  .bonus2-cover { max-width: 195px; }
+  .bonus2-cover { max-width: 250px; }
 }
 
 /* BOOK PREVIEW SECTION (REAL COVERS & ACTUAL CHAPTER STRUCTURE) */
@@ -1692,11 +1692,11 @@ footer {
   .offer-top-cta { width: 100%; padding: 12px 14px; font-size: 12.5px; }
 }
 
-/* UPPER FREE BONUS #2 CARD (ONLY WHEN AUTHORIZED OR ADMIN PREVIEW) */
+/* UPPER FREE BONUS #2 CARD (BOLDLY DISPLAYED ON ALL DEVICES) */
 .b2-upper-band {
   background: linear-gradient(180deg, #0A101D 0%, #101A30 100%);
-  padding: 26px 0 32px;
-  border-bottom: 1px solid rgba(255, 196, 0, 0.35);
+  padding: 30px 0 36px;
+  border-bottom: 2px solid rgba(255, 196, 0, 0.5);
 }
 .b2-upper-draft {
   background: #7F1D1D;
@@ -1709,26 +1709,27 @@ footer {
   text-align: center;
 }
 .b2-upper-card {
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
   background: #FFFFFF;
-  border: 2px solid rgba(255, 196, 0, 0.85);
-  border-radius: 14px;
-  padding: 20px 24px;
+  border: 2.5px solid #FFC400;
+  border-radius: 16px;
+  padding: 24px 28px;
   display: grid;
-  grid-template-columns: 145px 1fr;
-  gap: 22px;
+  grid-template-columns: 220px 1fr;
+  gap: 28px;
   align-items: center;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.34);
 }
 .b2-upper-thumb {
   width: 100%;
-  max-width: 145px;
+  max-width: 220px;
   margin: 0 auto;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background: #0A101D;
-  box-shadow: 0 10px 22px rgba(10, 16, 29, 0.3);
+  border: 2px solid #FFC400;
+  box-shadow: 0 14px 28px rgba(10, 16, 29, 0.35);
 }
 .b2-upper-thumb img { width: 100%; height: auto; display: block; }
 .b2-upper-badges {
@@ -1800,7 +1801,7 @@ footer {
   .b2-upper-card { grid-template-columns: 1fr; padding: 18px 16px; gap: 14px; text-align: center; }
   .b2-upper-badges, .b2-upper-foot { justify-content: center; }
   .b2-upper-pkg { text-align: left; }
-  .b2-upper-thumb { max-width: 135px; }
+  .b2-upper-thumb { max-width: 215px; }
 }
 
 /* CUSTOMER REVIEWS & SOCIAL PROOF AUTO-ROTATING CAROUSEL */
@@ -2297,56 +2298,6 @@ footer {
     </div>
   </section>
 
-  <!-- CUSTOMER REVIEWS & SOCIAL PROOF (AUTHENTIC MODERATED SUBMISSIONS ONLY) -->
-  <section class="soft reviews-sec" id="reviews">
-    <div class="wrap">
-      <div class="sec-head" style="text-align:center;margin:0 auto">
-        <p class="kicker neutral">Verified reader feedback</p>
-        <h2>REAL READERS. REAL EXPERIENCES.</h2>
-        <p style="margin:0 auto">Genuine reviews submitted by readers of <strong>STOP CHASING CLIENTS</strong>.</p>
-      </div>
-      <div id="reviewsContainer">
-        <div class="rev-empty" id="reviewsEmpty">Verified reader reviews will appear here as customers share their feedback. Purchased already? Leave your honest experience below.</div>
-      </div>
-      <div class="rev-actions">
-        <button type="button" class="rev-toggle-btn" id="btnToggleReviewForm">Share Your Honest Review</button>
-      </div>
-      <div class="rev-form-wrap" id="reviewFormWrap">
-        <form id="reviewForm" class="form-grid" novalidate>
-          <div class="field">
-            <label for="revName">First Name (or leave blank to post anonymously)</label>
-            <input type="text" id="revName" maxlength="40" placeholder="e.g. Chidi">
-          </div>
-          <div class="field">
-            <label for="revOrderId">Order Reference (optional — verifies your purchase badge)</label>
-            <input type="text" id="revOrderId" maxlength="50" placeholder="e.g. SCC-AB12CD34">
-          </div>
-          <div class="field">
-            <label for="revRating">Star Rating (optional)</label>
-            <select id="revRating" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font:14.5px var(--font-body);color:var(--ink);background:#fff">
-              <option value="">No rating</option>
-              <option value="5">5 Stars</option>
-              <option value="4">4 Stars</option>
-              <option value="3">3 Stars</option>
-              <option value="2">2 Stars</option>
-              <option value="1">1 Star</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="revText">Your Honest Experience <span class="req">*</span></label>
-            <textarea id="revText" maxlength="600" placeholder="What did you find most helpful in STOP CHASING CLIENTS?" required></textarea>
-          </div>
-          <div class="chk-line">
-            <input type="checkbox" id="revAnon">
-            <label for="revAnon">Post my review anonymously</label>
-          </div>
-          <button type="submit" class="btn btn-full" id="btnSubmitReview">Submit Review for Approval</button>
-          <div class="rev-msg" id="revMsg" role="status"></div>
-        </form>
-      </div>
-    </div>
-  </section>
-
   <!-- SECTION 8: OFFER, GENUINE URGENCY & CHECKOUT -->
   <section class="dark" id="buy">
     <div class="wrap buy-grid">
@@ -2415,10 +2366,6 @@ footer {
             <div class="chk-line">
               <input type="checkbox" id="buyerConsent" checked required>
               <label for="buyerConsent">I agree to have my details stored so Mr. Clarity can contact me via email &amp; WhatsApp about my order and deliver both ebooks. Read our <a href="/privacy" class="inline-link" target="_blank" rel="noopener">Privacy Policy</a>.</label>
-            </div>
-            <div class="chk-line" style="margin-top:-2px">
-              <input type="checkbox" id="buyerNameProofConsent">
-              <label for="buyerNameProofConsent">Optional: Allow my first name only to appear in verified purchase notifications once my payment is confirmed (never email or phone).</label>
             </div>
             <div class="field-err" id="errForm"></div>
 
@@ -2567,7 +2514,7 @@ fetch("/api/config?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : 
     if ($("bk") && c.bank) $("bk").textContent = c.bank.name;
     if ($("ac") && c.bank) $("ac").textContent = c.bank.account;
     if ($("an") && c.bank) $("an").textContent = c.bank.holder;
-    if (c.bonus2_permission_confirmed) applyBonus2OfferCopy();
+    applyBonus2OfferCopy();
   }
 }).catch(function(){});
 
@@ -2602,145 +2549,7 @@ function applyBonus2OfferCopy(){
   var hdrBtn = document.querySelector('.header-cta');
   if (hdrBtn) hdrBtn.textContent = "GET 3-EBOOK PACKAGE";
 }
-if (window.__SCC_BONUS2_ACTIVE__ || window.__SCC_BONUS2_PREVIEW__) {
-  applyBonus2OfferCopy();
-}
-
-/* AUTHENTIC AUTO-ROTATING CUSTOMER REVIEWS CAROUSEL (UP TO 20 APPROVED REVIEWS, ZERO FAKE DATA) */
-function escHtml(s){
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
-    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
-  });
-}
-var revCarouselTimer = null;
-var revLastSig = "";
-var revActiveIdx = 0;
-var revPaused = false;
-function stopRevTimer(){ if (revCarouselTimer) { clearInterval(revCarouselTimer); revCarouselTimer = null; } }
-function startRevTimer(total){
-  stopRevTimer();
-  if (total < 2 || revPaused) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  revCarouselTimer = setInterval(function(){
-    if (document.hidden || revPaused) return;
-    goToReviewSlide(revActiveIdx + 1, total);
-  }, 2800);
-}
-function goToReviewSlide(idx, total){
-  var track = document.getElementById("revSlides");
-  if (!track || total < 1) return;
-  revActiveIdx = ((idx % total) + total) % total;
-  track.style.transform = "translateX(-" + (revActiveIdx * 100) + "%)";
-  var dots = document.querySelectorAll("#revDots .rev-dot");
-  dots.forEach(function(dot, i){
-    dot.classList.toggle("active", i === revActiveIdx);
-    dot.setAttribute("aria-current", i === revActiveIdx ? "true" : "false");
-  });
-}
-function loadApprovedReviews(){
-  fetch("/api/reviews?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    var box = $("reviewsContainer");
-    if (!box || !d || !Array.isArray(d.reviews)) return;
-    var items = d.reviews.slice(0, 20);
-    var sig = items.map(function(x){ return x.id; }).join(",");
-    if (sig === revLastSig && items.length > 0) return;
-    revLastSig = sig;
-    if (!items.length) {
-      stopRevTimer();
-      box.innerHTML = '<div class="rev-empty" id="reviewsEmpty">Verified reader reviews will appear here as customers share their feedback. Purchased already? Leave your honest experience below.</div>';
-      return;
-    }
-    var slidesHtml = items.map(function(rv){
-      var stars = (typeof rv.rating === "number" && rv.rating >= 1 && rv.rating <= 5)
-        ? '<div class="rev-stars" aria-label="' + rv.rating + ' out of 5 stars">' + "★".repeat(rv.rating) + "☆".repeat(5 - rv.rating) + '</div>'
-        : "";
-      var badge = rv.verified_buyer ? '<span class="rev-verified">✓ Verified Buyer</span>' : "";
-      return '<div class="rev-slide"><article class="rev-card">' +
-        stars +
-        '<p class="rev-text">"' + escHtml(rv.text) + '"</p>' +
-        '<div class="rev-meta"><span>' + escHtml(rv.display_name || "Reader") + '</span>' + badge + '</div>' +
-      '</article></div>';
-    }).join("");
-    var controlsHtml = items.length > 1
-      ? '<div class="rev-controls">' +
-          '<button type="button" class="rev-nav-btn" id="revPrev" aria-label="Previous review">&lsaquo;</button>' +
-          '<div class="rev-dots" id="revDots">' + items.map(function(_, i){
-            return '<button type="button" class="rev-dot' + (i === 0 ? " active" : "") + '" data-rev-idx="' + i + '" aria-label="View review ' + (i + 1) + '"></button>';
-          }).join("") + '</div>' +
-          '<button type="button" class="rev-nav-btn" id="revNext" aria-label="Next review">&rsaquo;</button>' +
-        '</div>'
-      : "";
-    box.innerHTML = '<div class="rev-carousel" id="revCarousel">' +
-      '<div class="rev-viewport"><div class="rev-slides" id="revSlides">' + slidesHtml + '</div></div>' +
-      controlsHtml +
-    '</div>';
-    revActiveIdx = 0;
-    var wrap = $("revCarousel");
-    if (wrap) {
-      wrap.addEventListener("mouseenter", function(){ revPaused = true; });
-      wrap.addEventListener("mouseleave", function(){ revPaused = false; });
-      wrap.addEventListener("focusin", function(){ revPaused = true; });
-      wrap.addEventListener("focusout", function(){ revPaused = false; });
-    }
-    if ($("revPrev")) $("revPrev").addEventListener("click", function(){ goToReviewSlide(revActiveIdx - 1, items.length); });
-    if ($("revNext")) $("revNext").addEventListener("click", function(){ goToReviewSlide(revActiveIdx + 1, items.length); });
-    document.querySelectorAll("#revDots .rev-dot").forEach(function(dot){
-      dot.addEventListener("click", function(){ goToReviewSlide(Number(dot.dataset.revIdx) || 0, items.length); });
-    });
-    startRevTimer(items.length);
-  }).catch(function(){});
-}
-loadApprovedReviews();
-setInterval(function(){ if (!document.hidden) loadApprovedReviews(); }, 60000);
-
-if ($("btnToggleReviewForm") && $("reviewFormWrap")) {
-  $("btnToggleReviewForm").addEventListener("click", function(){
-    $("reviewFormWrap").classList.toggle("open");
-    if ($("reviewFormWrap").classList.contains("open") && $("revText")) {
-      $("revText").focus();
-    }
-  });
-}
-if ($("reviewForm")) {
-  $("reviewForm").addEventListener("submit", async function(e){
-    e.preventDefault();
-    var msg = $("revMsg");
-    var btn = $("btnSubmitReview");
-    var text = ($("revText").value || "").trim();
-    if (text.length < 15) {
-      msg.style.color = "#B91C1C";
-      msg.textContent = "Please write at least 15 characters about your experience.";
-      return;
-    }
-    btn.disabled = true;
-    msg.style.color = "#475569";
-    msg.textContent = "Submitting your review...";
-    try {
-      var res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          display_name: ($("revName").value || "").trim(),
-          order_id: ($("revOrderId").value || "").trim(),
-          rating: $("revRating").value ? Number($("revRating").value) : null,
-          text: text,
-          anonymous: $("revAnon").checked
-        })
-      });
-      var data = await res.json().catch(function(){ return {}; });
-      if (!res.ok || !data.ok) throw new Error(data.error || "Could not submit review.");
-      msg.style.color = "#166534";
-      msg.textContent = data.message || "Thank you! Your review is pending approval.";
-      $("reviewForm").reset();
-      track("review_submitted", { section: "reviews", label: data.verified_buyer ? "verified" : "unverified" });
-    } catch (err) {
-      msg.style.color = "#B91C1C";
-      msg.textContent = err.message || "Could not submit review. Please try again.";
-    } finally {
-      btn.disabled = false;
-    }
-  });
-}
+applyBonus2OfferCopy();
 
 /* AUTOMATED VERIFIED PURCHASE NOTIFICATIONS (RANDOMIZED, CONSENT-AWARE, AUTO-REFRESHING, NEVER REPEATED) */
 (function initVerifiedPurchaseToasts(){
@@ -3183,7 +2992,6 @@ if ($("buyerForm")) {
           email: email,
           phone: phone,
           consent: true,
-          social_proof_name_consent: !!($("buyerNameProofConsent") && $("buyerNameProofConsent").checked),
           lt: LT,
           ft: FT,
           referrer: LT.referrer,
