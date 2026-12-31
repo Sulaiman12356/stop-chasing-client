@@ -2097,16 +2097,19 @@ footer {
   line-height: 1.42;
   margin: 0;
   color: var(--sp-fg);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 .sp-rev .sp-text { font-style: italic; }
 .sp-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
   margin-top: 6px;
   font-size: 11px;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--sp-muted);
 }
 .sp-rev .sp-meta { font-weight: 700; }
@@ -2123,31 +2126,55 @@ footer {
 }
 .sp-close {
   position: absolute;
-  top: 7px;
-  right: 8px;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: 0;
   color: var(--sp-close);
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1;
   cursor: pointer;
-  padding: 2px 5px;
-  border-radius: 6px;
+  padding: 0;
+  border-radius: 8px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .sp-close:hover { color: var(--sp-fg); background: var(--sp-close-hover); }
 
 @media (max-width: 899px) {
   .sp-card {
     width: auto;
+    max-width: min(400px, calc(100vw - 20px));
+    margin-left: auto;
+    margin-right: auto;
     left: 10px !important;
     right: 10px !important;
-    padding: 11px 32px 11px 12px;
+    padding: 12px 36px 12px 12px;
   }
-  .sp-pos-tl, .sp-pos-tc, .sp-pos-tr { top: 68px; bottom: auto; --tx: 0px; --ty: 0px; }
+  .sp-pos-tl, .sp-pos-tc, .sp-pos-tr { top: calc(68px + env(safe-area-inset-top, 0px)); bottom: auto; --tx: 0px; --ty: 0px; }
   .sp-pos-ml, .sp-pos-mc, .sp-pos-mr { top: 50%; bottom: auto; --tx: 0px; --ty: -50%; }
-  .sp-pos-bl, .sp-pos-bc, .sp-pos-br { top: auto; bottom: 84px; --tx: 0px; --ty: 0px; }
+  .sp-pos-bl, .sp-pos-bc, .sp-pos-br { top: auto; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); --tx: 0px; --ty: 0px; }
   .sp-icon { flex: 0 0 32px; width: 32px; height: 32px; font-size: 13px; }
   .sp-text { font-size: 12.5px; }
+}
+
+@media (max-width: 360px) {
+  .sp-card { padding: 10px 32px 10px 10px; }
+  .sp-icon { flex: 0 0 28px; width: 28px; height: 28px; font-size: 12px; }
+  .sp-title { font-size: 10.5px; }
+  .sp-text { font-size: 12px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .sp-card { padding: 9px 32px 9px 11px; max-width: min(320px, calc(100vw - 24px)); }
+  .sp-pos-tl, .sp-pos-tc, .sp-pos-tr { top: calc(62px + env(safe-area-inset-top, 0px)); bottom: auto; --ty: 0px; }
+  .sp-pos-ml, .sp-pos-mc, .sp-pos-mr { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); --ty: 0px; }
+  .sp-pos-bl, .sp-pos-bc, .sp-pos-br { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); --ty: 0px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2797,29 +2824,34 @@ applyBonus2OfferCopy();
           var active = document.activeElement;
           if (!active || !buySec.contains(active)) buyBlocked = false;
         }
-      }, { threshold: 0.25 });
+      }, { threshold: 0.35 });
       io.observe(buySec);
     }
   }
 
+  var hideTimers = { pay: null, rev: null };
+  function timerKey(el){ return el === payEl ? "pay" : "rev"; }
   function hideCard(el){
     if (!el) return;
+    var k = timerKey(el);
+    if (hideTimers[k]) { clearTimeout(hideTimers[k]); hideTimers[k] = null; }
     el.classList.remove("show");
-    setTimeout(function(){
+    hideTimers[k] = setTimeout(function(){
       if (!el.classList.contains("show")) el.style.display = "none";
-    }, 360);
+      hideTimers[k] = null;
+    }, 450);
   }
   function showCard(el){
     if (!el || buyBlocked || document.hidden) return;
+    var k = timerKey(el);
+    if (hideTimers[k]) { clearTimeout(hideTimers[k]); hideTimers[k] = null; }
     el.style.display = "block";
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        if (!buyBlocked) el.classList.add("show");
-      });
-    });
+    void el.offsetWidth;
+    if (!buyBlocked && !document.hidden) el.classList.add("show");
   }
   function isMobile(){
-    return window.matchMedia && window.matchMedia("(max-width: 899px)").matches;
+    if (window.matchMedia) return window.matchMedia("(max-width: 899px)").matches;
+    return (window.innerWidth || document.documentElement.clientWidth || 1024) < 900;
   }
   function shuffleNoImmediateRepeat(arr, lastId){
     var a = arr.slice();
