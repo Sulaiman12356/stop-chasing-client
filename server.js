@@ -217,6 +217,58 @@ const isBonus2Authorized = () => {
   return !!(db.config && db.config.bonus2_permission_confirmed === true);
 };
 
+// Strictly blocks demo social-proof data in production (Vercel / NODE_ENV=production / live domain)
+const isSocialDemoPreview = (req) => {
+  if (E.VERCEL || E.VERCEL_ENV === "production" || E.NODE_ENV === "production") return false;
+  if (String(E.SOCIAL_PROOF_DEMO || "").toLowerCase() === "false") return false;
+  const host = String((req && req.headers && req.headers.host) || "").toLowerCase();
+  if (host.includes("stop-chasing-client-guide.vercel.app")) return false;
+  return E.NODE_ENV !== "production";
+};
+
+// 15 fictional demonstration payment notifications (DEVELOPMENT PREVIEW ONLY — never served in production)
+const DEMO_PURCHASES = [
+  { id: "demo-p-01", demo: true, name: "Daniel", title: "Payment Successful!", text: "Daniel just purchased STOP CHASING CLIENTS.", time: "Sample · Moments ago" },
+  { id: "demo-p-02", demo: true, name: "Michael", title: "New Order Received!", text: "Michael purchased the business ebook package for ₦2,000.", time: "Sample · 1 min ago" },
+  { id: "demo-p-03", demo: true, name: "Sarah", title: "Purchase Confirmed!", text: "Sarah just got her copy of STOP CHASING CLIENTS.", time: "Sample · 2 min ago" },
+  { id: "demo-p-04", demo: true, name: "David", title: "Payment Received!", text: "David has secured his ebook package.", time: "Sample · 3 min ago" },
+  { id: "demo-p-05", demo: true, name: "Grace", title: "New Customer!", text: "Grace purchased STOP CHASING CLIENTS.", time: "Sample · 4 min ago" },
+  { id: "demo-p-06", demo: true, name: "Samuel", title: "Order Completed!", text: "Samuel has purchased the digital ebook package.", time: "Sample · 5 min ago" },
+  { id: "demo-p-07", demo: true, name: "Esther", title: "Order Confirmed!", text: "Esther grabbed the 3-ebook bundle for a ₦2,000 one-time payment.", time: "Sample · 6 min ago" },
+  { id: "demo-p-08", demo: true, name: "Caleb", title: "Payment Verified!", text: "Caleb just unlocked STOP CHASING CLIENTS plus free bonuses.", time: "Sample · 8 min ago" },
+  { id: "demo-p-09", demo: true, name: "Naomi", title: "New Reader Joined!", text: "Naomi picked up her copy of the business guide package.", time: "Sample · 10 min ago" },
+  { id: "demo-p-10", demo: true, name: "Joshua", title: "Purchase Completed!", text: "Joshua ordered STOP CHASING CLIENTS for ₦2,000.", time: "Sample · 12 min ago" },
+  { id: "demo-p-11", demo: true, name: "Hannah", title: "Payment Approved!", text: "Hannah now has access to all three business ebooks.", time: "Sample · 15 min ago" },
+  { id: "demo-p-12", demo: true, name: "Victor", title: "Bundle Secured!", text: "Victor just checked out the STOP CHASING CLIENTS package.", time: "Sample · 18 min ago" },
+  { id: "demo-p-13", demo: true, name: "Abigail", title: "New Ebook Order!", text: "Abigail paid ₦2,000 once for the full digital ebook pack.", time: "Sample · 21 min ago" },
+  { id: "demo-p-14", demo: true, name: "Emmanuel", title: "Order Successful!", text: "Emmanuel just claimed his copy of STOP CHASING CLIENTS.", time: "Sample · 25 min ago" },
+  { id: "demo-p-15", demo: true, name: "Ruth", title: "Copy Reserved!", text: "Ruth completed her one-time purchase of the ebook bundle.", time: "Sample · 30 min ago" }
+];
+
+// 20 fictional demonstration testimonials covering all 10 themes (DEVELOPMENT PREVIEW ONLY — never served in production)
+const DEMO_REVIEWS = [
+  { id: "demo-r-01", demo: true, name: "Tobi A.", theme: "Buyer Hesitation", text: "I never realized how often small doubts make people pause before saying yes. This made me rethink how I answer common buyer questions." },
+  { id: "demo-r-02", demo: true, name: "Kemi O.", theme: "Communicating Value", text: "Clear and straightforward. I stopped listing features and started explaining the actual outcome clients care about." },
+  { id: "demo-r-03", demo: true, name: "Chinedu M.", theme: "Sales Confidence", text: "Talking about my prices used to feel awkward. The practical framing here gave me a calmer, more confident way to hold sales conversations." },
+  { id: "demo-r-04", demo: true, name: "Amaka N.", theme: "Customer Psychology", text: "Really enjoyed the breakdown of why buyers delay decisions. It reads like practical advice rather than vague textbook theory." },
+  { id: "demo-r-05", demo: true, name: "Ibrahim K.", theme: "Marketing Approaches", text: "Short enough to finish in one sitting, yet it gave me several marketing angles I hadn't thought to test with my audience." },
+  { id: "demo-r-06", demo: true, name: "Blessing E.", theme: "Customer Attraction", text: "Helpful reminder that constantly sending cold messages isn't the only option. Focusing on attracting the right people feels far more sustainable." },
+  { id: "demo-r-07", demo: true, name: "Femi D.", theme: "Business Positioning", text: "The positioning section clicked immediately. When your offer is clearly framed, people understand why they should talk to you first." },
+  { id: "demo-r-08", demo: true, name: "Zainab S.", theme: "Approaching Clients", text: "Loved the respectful way it talks about reaching out to potential clients without sounding desperate or pushy." },
+  { id: "demo-r-09", demo: true, name: "Peter G.", theme: "Building Trust", text: "Trust really is the foundation. The chapters on consistency and clear communication stood out the most for me." },
+  { id: "demo-r-10", demo: true, name: "Ngozi I.", theme: "Business Growth Ideas", text: "Sparked a handful of fresh ideas for packaging my services better. Well worth reading with a notebook nearby." },
+  { id: "demo-r-11", demo: true, name: "Seun B.", theme: "Buyer Hesitation", text: "It helped me spot the exact gaps in my sales message that might be making serious prospects hesitate." },
+  { id: "demo-r-12", demo: true, name: "Miriam T.", theme: "Communicating Value", text: "Straight to the point. Communicating value clearly turns out to be simpler than over-explaining everything." },
+  { id: "demo-r-13", demo: true, name: "Sola R.", theme: "Sales Confidence", text: "As someone who dislikes hard selling, this gave me a grounded approach that actually feels natural." },
+  { id: "demo-r-14", demo: true, name: "Lekan W.", theme: "Customer Psychology", text: "Easy language, sharp observations about how customers think, and zero unnecessary fluff." },
+  { id: "demo-r-15", demo: true, name: "Chidinma P.", theme: "Marketing Approaches", text: "I appreciated the focus on message clarity before chasing more traffic. Solid marketing fundamentals." },
+  { id: "demo-r-16", demo: true, name: "Yusuf H.", theme: "Customer Attraction", text: "Practical perspective on how to present your work so the right clients naturally pay attention." },
+  { id: "demo-r-17", demo: true, name: "Joy C.", theme: "Business Positioning", text: "Made me look closely at my bio and offer description. Small positioning tweaks make a noticeable difference in clarity." },
+  { id: "demo-r-18", demo: true, name: "Bola F.", theme: "Approaching Clients", text: "Good reminder to lead with listening and relevance when starting a conversation with a prospect." },
+  { id: "demo-r-19", demo: true, name: "Andrew J.", theme: "Building Trust", text: "Honesty, proof, and clear expectations build far more credibility than hype. Great emphasis throughout the guide." },
+  { id: "demo-r-20", demo: true, name: "Damilola V.", theme: "Business Growth Ideas", text: "A very approachable read packed with ideas you can revisit whenever you want to sharpen your business strategy." }
+];
+
 const renderTopOfferBar = (bonus2Pub, bonus2Preview) => {
   const showThree = bonus2Pub || bonus2Preview;
   const draftTag = (bonus2Preview && !bonus2Pub) ? ` <span class="bar-draft-tag">ADMIN DRAFT PREVIEW</span>` : "";
@@ -669,12 +721,13 @@ const handler = async (req, res) => {
     }
 
     if ((m === "GET" || m === "HEAD") && (u === "/" || u === "/index.html")) {
+      const demoOn = isSocialDemoPreview(req);
       const h = loadHtml("index.html")
         .replace("<!--PIXEL-->", pixel())
         .replace("<!--TOP_OFFER_BAR-->", renderTopOfferBar(true, false))
         .replace("<!--BONUS2_UPPER-->", renderBonus2UpperCard(false))
         .replace("<!--BONUS2_HTML-->", renderBonus2Section(false))
-        .replace("<!--BONUS2_FLAG-->", `<script>window.__SCC_BONUS2_ACTIVE__=true;window.__SCC_BONUS2_PREVIEW__=false;</script>`);
+        .replace("<!--BONUS2_FLAG-->", `<script>window.__SCC_BONUS2_ACTIVE__=true;window.__SCC_BONUS2_PREVIEW__=false;window.__SCC_DEMO_PREVIEW__=${demoOn ? "true" : "false"};</script>`);
       return sendHtml(req, res, h, {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Set-Cookie": "scc_visited=1; Path=/; Max-Age=31536000; SameSite=Lax",
@@ -972,6 +1025,24 @@ const handler = async (req, res) => {
           confirmed: o.confirmed,
           delivery_links: (links.main_url || links.bonus_url || links.bonus2_url) ? links : null
         }
+      });
+    }
+
+    // Development-Preview-Only Fictional Social Proof Feed (STRICTLY 404 in production)
+    if (m === "GET" && u === "/api/demo-social-proof") {
+      if (!isSocialDemoPreview(req)) {
+        return send(res, 404, { ok: false, enabled: false, purchases: [], reviews: [] }, {
+          "Cache-Control": "no-cache, no-store, must-revalidate"
+        });
+      }
+      return send(res, 200, {
+        ok: true,
+        enabled: true,
+        demo: true,
+        purchases: DEMO_PURCHASES,
+        reviews: DEMO_REVIEWS
+      }, {
+        "Cache-Control": "no-cache, no-store, must-revalidate"
       });
     }
 

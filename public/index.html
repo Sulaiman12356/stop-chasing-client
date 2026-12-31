@@ -1938,50 +1938,216 @@ footer {
 }
 .rev-msg { font-size: 13.5px; margin-top: 8px; font-weight: 600; }
 
-/* REAL-TIME VERIFIED PURCHASE NOTIFICATION TOAST */
-.purchase-toast {
+/* PREMIUM ANIMATED SOCIAL-PROOF POPUP CARDS (ALL CORNERS, TOP/MIDDLE/BOTTOM, 10 COLOUR THEMES) */
+.sp-card {
+  --sp-bg: #FFFFFF;
+  --sp-fg: #0F172A;
+  --sp-muted: #475569;
+  --sp-accent: #16A34A;
+  --sp-title: #15803D;
+  --sp-badge-bg: rgba(22, 163, 74, 0.14);
+  --sp-badge-fg: #166534;
+  --sp-badge-bd: transparent;
+  --sp-icon-bg: rgba(22, 163, 74, 0.14);
+  --sp-icon-fg: #15803D;
+  --sp-close: #64748B;
+  --sp-close-hover: rgba(15, 23, 42, 0.08);
+  --sp-border: rgba(15, 23, 42, 0.12);
+  --tx: 0px;
+  --ty: 0px;
+
   position: fixed;
-  left: 16px;
-  bottom: 20px;
-  z-index: 60;
-  max-width: 315px;
-  background: #FFFFFF;
-  color: var(--ink);
-  border: 1px solid rgba(212, 160, 23, 0.55);
-  border-left: 4px solid #16A34A;
-  border-radius: 10px;
-  padding: 12px 34px 12px 14px;
-  box-shadow: 0 14px 32px rgba(10, 16, 29, 0.22);
+  z-index: 55;
+  width: min(328px, calc(100vw - 28px));
+  background: var(--sp-bg);
+  color: var(--sp-fg);
+  border: 1px solid var(--sp-border);
+  border-left: 5px solid var(--sp-accent);
+  border-radius: 14px;
+  padding: 13px 34px 13px 14px;
   display: none;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transform: translate(var(--tx), calc(var(--ty) + 12px)) scale(0.95);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  box-shadow: 0 20px 44px rgba(10, 16, 29, 0.28);
 }
-.purchase-toast.show { display: block; opacity: 1; transform: translateY(0); }
-.purchase-toast-title {
-  font: 800 12px/1.2 var(--font-display);
-  color: #15803D;
+.sp-card.show {
+  display: block;
+  opacity: 1;
+  transform: translate(var(--tx), var(--ty)) scale(1);
+  pointer-events: auto;
+}
+
+/* 9 Desktop Viewport Positions (Top / Middle / Bottom x Left / Center / Right) */
+.sp-pos-tl { top: 76px; left: 20px; --tx: 0px; --ty: 0px; }
+.sp-pos-tc { top: 76px; left: 50%; --tx: -50%; --ty: 0px; }
+.sp-pos-tr { top: 76px; right: 20px; --tx: 0px; --ty: 0px; }
+.sp-pos-ml { top: 50%; left: 20px; --tx: 0px; --ty: -50%; }
+.sp-pos-mc { top: 50%; left: 50%; --tx: -50%; --ty: -50%; }
+.sp-pos-mr { top: 50%; right: 20px; --tx: 0px; --ty: -50%; }
+.sp-pos-bl { bottom: 20px; left: 20px; --tx: 0px; --ty: 0px; }
+.sp-pos-bc { bottom: 20px; left: 50%; --tx: -50%; --ty: 0px; }
+.sp-pos-br { bottom: 20px; right: 20px; --tx: 0px; --ty: 0px; }
+
+/* 10 Rich High-Contrast Background Colour Themes */
+.sp-bg-0 { /* Deep Navy & Gold */
+  --sp-bg: #0A101D; --sp-fg: #F8FAFC; --sp-muted: #CBD5E1; --sp-accent: #FFC400; --sp-title: #FFC400;
+  --sp-badge-bg: rgba(255, 196, 0, 0.18); --sp-badge-fg: #FDE68A; --sp-badge-bd: rgba(255, 196, 0, 0.55);
+  --sp-icon-bg: #FFC400; --sp-icon-fg: #0A101D; --sp-close: #94A3B8; --sp-close-hover: rgba(255, 255, 255, 0.12);
+  --sp-border: rgba(255, 196, 0, 0.48);
+}
+.sp-bg-1 { /* Crisp White & Emerald */
+  --sp-bg: #FFFFFF; --sp-fg: #0F172A; --sp-muted: #475569; --sp-accent: #16A34A; --sp-title: #15803D;
+  --sp-badge-bg: #DCFCE7; --sp-badge-fg: #166534; --sp-badge-bd: rgba(22, 163, 74, 0.35);
+  --sp-icon-bg: #ECFDF5; --sp-icon-fg: #15803D; --sp-close: #64748B; --sp-close-hover: #F1F5F9;
+  --sp-border: rgba(22, 163, 74, 0.38);
+}
+.sp-bg-2 { /* Rich Emerald & Gold */
+  --sp-bg: #065F46; --sp-fg: #ECFDF5; --sp-muted: #D1FAE5; --sp-accent: #FCD34D; --sp-title: #FCD34D;
+  --sp-badge-bg: rgba(252, 211, 77, 0.2); --sp-badge-fg: #FEF3C7; --sp-badge-bd: rgba(252, 211, 77, 0.55);
+  --sp-icon-bg: #FCD34D; --sp-icon-fg: #064E3B; --sp-close: #A7F3D0; --sp-close-hover: rgba(255, 255, 255, 0.14);
+  --sp-border: rgba(252, 211, 77, 0.42);
+}
+.sp-bg-3 { /* Royal Blue & Gold */
+  --sp-bg: #1E3A8A; --sp-fg: #EFF6FF; --sp-muted: #DBEAFE; --sp-accent: #FFC400; --sp-title: #FFC400;
+  --sp-badge-bg: rgba(255, 196, 0, 0.2); --sp-badge-fg: #FEF3C7; --sp-badge-bd: rgba(255, 196, 0, 0.5);
+  --sp-icon-bg: #FFC400; --sp-icon-fg: #1E3A8A; --sp-close: #BFDBFE; --sp-close-hover: rgba(255, 255, 255, 0.14);
+  --sp-border: rgba(255, 196, 0, 0.42);
+}
+.sp-bg-4 { /* Deep Crimson & Warm Gold */
+  --sp-bg: #7F1D1D; --sp-fg: #FEF2F2; --sp-muted: #FECACA; --sp-accent: #FDE68A; --sp-title: #FDE68A;
+  --sp-badge-bg: rgba(253, 230, 138, 0.2); --sp-badge-fg: #FEF3C7; --sp-badge-bd: rgba(253, 230, 138, 0.5);
+  --sp-icon-bg: #FDE68A; --sp-icon-fg: #7F1D1D; --sp-close: #FECACA; --sp-close-hover: rgba(255, 255, 255, 0.14);
+  --sp-border: rgba(253, 230, 138, 0.4);
+}
+.sp-bg-5 { /* Rich Amber Gold & Navy */
+  --sp-bg: #FEF3C7; --sp-fg: #0A101D; --sp-muted: #78350F; --sp-accent: #B45309; --sp-title: #92400E;
+  --sp-badge-bg: #FDE68A; --sp-badge-fg: #78350F; --sp-badge-bd: #D97706;
+  --sp-icon-bg: #0A101D; --sp-icon-fg: #FFC400; --sp-close: #92400E; --sp-close-hover: rgba(146, 64, 14, 0.1);
+  --sp-border: #D97706;
+}
+.sp-bg-6 { /* Slate Charcoal & Sky */
+  --sp-bg: #1E293B; --sp-fg: #F8FAFC; --sp-muted: #CBD5E1; --sp-accent: #38BDF8; --sp-title: #7DD3FC;
+  --sp-badge-bg: rgba(56, 189, 248, 0.18); --sp-badge-fg: #BAE6FD; --sp-badge-bd: rgba(56, 189, 248, 0.5);
+  --sp-icon-bg: #38BDF8; --sp-icon-fg: #0F172A; --sp-close: #94A3B8; --sp-close-hover: rgba(255, 255, 255, 0.12);
+  --sp-border: rgba(56, 189, 248, 0.42);
+}
+.sp-bg-7 { /* Deep Teal & Amber */
+  --sp-bg: #115E59; --sp-fg: #F0FDFA; --sp-muted: #CCFBF1; --sp-accent: #FBBF24; --sp-title: #FCD34D;
+  --sp-badge-bg: rgba(251, 191, 36, 0.2); --sp-badge-fg: #FEF3C7; --sp-badge-bd: rgba(251, 191, 36, 0.5);
+  --sp-icon-bg: #FBBF24; --sp-icon-fg: #134E4A; --sp-close: #99F6E4; --sp-close-hover: rgba(255, 255, 255, 0.14);
+  --sp-border: rgba(251, 191, 36, 0.4);
+}
+.sp-bg-8 { /* Imperial Plum & Gold */
+  --sp-bg: #581C87; --sp-fg: #FAF5FF; --sp-muted: #E9D5FF; --sp-accent: #FCD34D; --sp-title: #FCD34D;
+  --sp-badge-bg: rgba(252, 211, 77, 0.2); --sp-badge-fg: #FEF3C7; --sp-badge-bd: rgba(252, 211, 77, 0.5);
+  --sp-icon-bg: #FCD34D; --sp-icon-fg: #581C87; --sp-close: #E9D5FF; --sp-close-hover: rgba(255, 255, 255, 0.14);
+  --sp-border: rgba(252, 211, 77, 0.4);
+}
+.sp-bg-9 { /* Warm Cream & Bronze */
+  --sp-bg: #FFFBEB; --sp-fg: #0F172A; --sp-muted: #57534E; --sp-accent: #9A6700; --sp-title: #9A6700;
+  --sp-badge-bg: #FEF3C7; --sp-badge-fg: #78350F; --sp-badge-bd: rgba(154, 103, 0, 0.45);
+  --sp-icon-bg: #9A6700; --sp-icon-fg: #FFFFFF; --sp-close: #78716C; --sp-close-hover: rgba(120, 113, 108, 0.12);
+  --sp-border: rgba(212, 160, 23, 0.6);
+}
+
+.sp-row { display: flex; align-items: flex-start; gap: 11px; }
+.sp-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sp-icon-bg);
+  color: var(--sp-icon-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 14px/1 var(--font-display);
+}
+.sp-rev .sp-icon { border-radius: 999px; }
+.sp-body { min-width: 0; flex: 1; }
+.sp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.sp-title {
+  font: 800 11.5px/1.2 var(--font-display);
+  color: var(--sp-title);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+.sp-badge {
+  display: inline-block;
+  font: 800 9.5px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  background: var(--sp-badge-bg);
+  color: var(--sp-badge-fg);
+  border: 1px solid var(--sp-badge-bd);
+}
+.sp-text {
+  font-size: 13px;
+  line-height: 1.42;
+  margin: 0;
+  color: var(--sp-fg);
+}
+.sp-rev .sp-text { font-style: italic; }
+.sp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--sp-muted);
+}
+.sp-rev .sp-meta { font-weight: 700; }
+.sp-theme {
+  font-weight: 700;
+  color: var(--sp-title);
+  font-size: 10.5px;
+}
+.sp-stars {
+  color: var(--sp-title);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
   margin-bottom: 3px;
 }
-.purchase-toast-text { font-size: 13.5px; line-height: 1.38; color: var(--ink); margin: 0; }
-.purchase-toast-time { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-.purchase-toast-close {
+.sp-close {
   position: absolute;
-  top: 6px;
+  top: 7px;
   right: 8px;
   background: none;
   border: 0;
-  color: var(--muted);
+  color: var(--sp-close);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  padding: 2px 4px;
+  padding: 2px 5px;
+  border-radius: 6px;
 }
-.purchase-toast-close:hover { color: var(--ink); }
-@media (max-width: 839px) {
-  .purchase-toast { left: 10px; right: 10px; max-width: none; bottom: 72px; }
+.sp-close:hover { color: var(--sp-fg); background: var(--sp-close-hover); }
+
+@media (max-width: 899px) {
+  .sp-card {
+    width: auto;
+    left: 10px !important;
+    right: 10px !important;
+    padding: 11px 32px 11px 12px;
+  }
+  .sp-pos-tl, .sp-pos-tc, .sp-pos-tr { top: 68px; bottom: auto; --tx: 0px; --ty: 0px; }
+  .sp-pos-ml, .sp-pos-mc, .sp-pos-mr { top: 50%; bottom: auto; --tx: 0px; --ty: -50%; }
+  .sp-pos-bl, .sp-pos-bc, .sp-pos-br { top: auto; bottom: 84px; --tx: 0px; --ty: 0px; }
+  .sp-icon { flex: 0 0 32px; width: 32px; height: 32px; font-size: 13px; }
+  .sp-text { font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2476,12 +2642,45 @@ footer {
   </div>
 </footer>
 
-<!-- REAL-TIME VERIFIED PURCHASE NOTIFICATION (ONLY REAL CONFIRMED ORDERS) -->
-<div class="purchase-toast" id="purchaseToast" role="status" aria-live="polite">
-  <button type="button" class="purchase-toast-close" id="purchaseToastClose" aria-label="Dismiss notification">&times;</button>
-  <div class="purchase-toast-title" id="ptTitle">Purchase confirmed</div>
-  <p class="purchase-toast-text" id="ptText"></p>
-  <div class="purchase-toast-time" id="ptTime"></div>
+<!-- PREMIUM ANIMATED PAYMENT NOTIFICATION CARD (DEMO ONLY IN DEV PREVIEW; REAL VERIFIED PAID ORDERS IN PRODUCTION) -->
+<div class="sp-card sp-pay" id="purchaseToast" role="status" aria-live="polite" aria-atomic="true">
+  <button type="button" class="sp-close" id="purchaseToastClose" aria-label="Dismiss payment notification">&times;</button>
+  <div class="sp-row">
+    <div class="sp-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <div class="sp-body">
+      <div class="sp-top">
+        <span class="sp-title" id="ptTitle">Purchase Confirmed</span>
+        <span class="sp-badge sp-badge-demo" id="ptBadge" style="display:none">Sample</span>
+      </div>
+      <p class="sp-text" id="ptText"></p>
+      <div class="sp-meta">
+        <span id="ptTime"></span>
+        <span id="ptPrice">₦2,000 · One-time</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREMIUM ANIMATED TESTIMONIAL POPUP CARD (SAMPLE ONLY IN DEV PREVIEW; REAL APPROVED REVIEWS IN PRODUCTION) -->
+<div class="sp-card sp-rev" id="reviewToast" role="status" aria-live="polite" aria-atomic="true">
+  <button type="button" class="sp-close" id="reviewToastClose" aria-label="Dismiss reader feedback popup">&times;</button>
+  <div class="sp-row">
+    <div class="sp-icon" id="rtAvatar" aria-hidden="true">R</div>
+    <div class="sp-body">
+      <div class="sp-top">
+        <span class="sp-title" id="rtTitle">Reader Feedback</span>
+        <span class="sp-badge sp-badge-demo" id="rtBadge" style="display:none">Sample</span>
+      </div>
+      <div class="sp-stars" id="rtStars" style="display:none"></div>
+      <p class="sp-text" id="rtText"></p>
+      <div class="sp-meta">
+        <span id="rtName"></span>
+        <span class="sp-theme" id="rtTheme"></span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -2551,27 +2750,93 @@ function applyBonus2OfferCopy(){
 }
 applyBonus2OfferCopy();
 
-/* AUTOMATED VERIFIED PURCHASE NOTIFICATIONS (RANDOMIZED, CONSENT-AWARE, AUTO-REFRESHING, NEVER REPEATED) */
-(function initVerifiedPurchaseToasts(){
-  var toast = $("purchaseToast");
-  var closeBtn = $("purchaseToastClose");
-  if (!toast) return;
-  try { if (sessionStorage.getItem("scc_notif_dismissed") === "1") return; } catch(e){}
-  var dismissed = false;
-  var displaying = false;
-  var queue = [];
-  if (closeBtn) {
-    closeBtn.addEventListener("click", function(){
-      dismissed = true;
-      toast.classList.remove("show");
-      setTimeout(function(){ toast.style.display = "none"; }, 300);
-      try { sessionStorage.setItem("scc_notif_dismissed", "1"); } catch(e){}
+/* PREMIUM ANIMATED SOCIAL-PROOF ENGINE
+ * - Development preview (server flag window.__SCC_DEMO_PREVIEW__ === true):
+ *   Fetches /api/demo-social-proof (15 fictional payment samples + 20 fictional review samples),
+ *   visibly marked DEMO DATA / SAMPLE REVIEW. Never runs in production.
+ * - Production live website:
+ *   Fetches ONLY /api/recent-purchases (real verified PAID orders, consent-aware)
+ *   and /api/reviews (real approved reader reviews). Stays hidden when empty.
+ */
+(function initSocialProofSystem(){
+  var payEl = $("purchaseToast");
+  var revEl = $("reviewToast");
+  var payClose = $("purchaseToastClose");
+  var revClose = $("reviewToastClose");
+  if (!payEl && !revEl) return;
+
+  var qs = "";
+  try { qs = window.location.search || ""; } catch(e){}
+  var forceLive = /[?&]social_mode=live\b/i.test(qs);
+  var isDemo = (window.__SCC_DEMO_PREVIEW__ === true) && !forceLive;
+
+  var payDismissed = false;
+  var revDismissed = false;
+  try {
+    payDismissed = sessionStorage.getItem("scc_pay_notif_dismissed") === "1";
+    revDismissed = sessionStorage.getItem("scc_rev_notif_dismissed") === "1";
+  } catch(e){}
+
+  var buyBlocked = false;
+  var buySec = $("buy");
+  if (buySec) {
+    buySec.addEventListener("focusin", function(){ buyBlocked = true; hideCard(payEl); hideCard(revEl); });
+    buySec.addEventListener("focusout", function(){
+      setTimeout(function(){
+        var active = document.activeElement;
+        if (!active || !buySec.contains(active)) buyBlocked = false;
+      }, 150);
     });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function(entries){
+        if (entries[0] && entries[0].isIntersecting) {
+          buyBlocked = true;
+          hideCard(payEl);
+          hideCard(revEl);
+        } else {
+          var active = document.activeElement;
+          if (!active || !buySec.contains(active)) buyBlocked = false;
+        }
+      }, { threshold: 0.25 });
+      io.observe(buySec);
+    }
+  }
+
+  function hideCard(el){
+    if (!el) return;
+    el.classList.remove("show");
+    setTimeout(function(){
+      if (!el.classList.contains("show")) el.style.display = "none";
+    }, 360);
+  }
+  function showCard(el){
+    if (!el || buyBlocked || document.hidden) return;
+    el.style.display = "block";
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        if (!buyBlocked) el.classList.add("show");
+      });
+    });
+  }
+  function isMobile(){
+    return window.matchMedia && window.matchMedia("(max-width: 899px)").matches;
+  }
+  function shuffleNoImmediateRepeat(arr, lastId){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    if (a.length > 1 && lastId && (a[0].id || a[0].id_hash) === lastId) {
+      var swap = a[0]; a[0] = a[a.length - 1]; a[a.length - 1] = swap;
+    }
+    return a;
   }
   function getSeen(){
     try { return JSON.parse(localStorage.getItem("scc_seen_notif_ids") || "[]"); } catch(e){ return []; }
   }
   function markSeen(id){
+    if (!id) return;
     try {
       var list = getSeen();
       if (list.indexOf(id) === -1) {
@@ -2580,14 +2845,6 @@ applyBonus2OfferCopy();
         localStorage.setItem("scc_seen_notif_ids", JSON.stringify(list));
       }
     } catch(e){}
-  }
-  function shuffle(arr){
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
   }
   function timeAgo(ts){
     if (!ts) return "Verified purchase";
@@ -2598,47 +2855,349 @@ applyBonus2OfferCopy();
     var days = Math.round(secs / 86400);
     return days === 1 ? "Yesterday" : days + " days ago";
   }
-  function showNext(){
-    if (dismissed || displaying || !queue.length || document.hidden) return;
-    var p = queue.shift();
-    displaying = true;
-    var hasConsentName = !!(p.consent_name && p.first_name);
-    if (hasConsentName) {
-      $("ptTitle").textContent = "Payment Received!";
-      $("ptText").textContent = p.first_name + " just purchased STOP CHASING CLIENTS.";
-    } else {
-      $("ptTitle").textContent = "New Purchase Confirmed!";
-      $("ptText").textContent = "Someone just purchased the STOP CHASING CLIENTS ebook package for " + fmt(p.amount || 2000) + ".";
-    }
-    $("ptTime").textContent = timeAgo(p.confirmed_at);
-    markSeen(p.id_hash);
-    toast.style.display = "block";
-    requestAnimationFrame(function(){ toast.classList.add("show"); });
-    setTimeout(function(){
-      toast.classList.remove("show");
-      setTimeout(function(){
-        toast.style.display = "none";
-        displaying = false;
-        if (!dismissed && queue.length) setTimeout(showNext, 2600);
-      }, 300);
-    }, 4800);
+  function getInitial(name){
+    var s = String(name || "R").trim();
+    return s ? s.charAt(0).toUpperCase() : "R";
   }
-  function fetchEligiblePurchases(delayMs){
-    if (dismissed) return;
+
+  if (payClose) {
+    payClose.addEventListener("click", function(){
+      payDismissed = true;
+      hideCard(payEl);
+      try { sessionStorage.setItem("scc_pay_notif_dismissed", "1"); } catch(e){}
+    });
+  }
+  if (revClose) {
+    revClose.addEventListener("click", function(){
+      revDismissed = true;
+      hideCard(revEl);
+      try { sessionStorage.setItem("scc_rev_notif_dismissed", "1"); } catch(e){}
+    });
+  }
+
+  var POS_ALL = ["sp-pos-tl", "sp-pos-tc", "sp-pos-tr", "sp-pos-ml", "sp-pos-mc", "sp-pos-mr", "sp-pos-bl", "sp-pos-bc", "sp-pos-br"];
+  var POS_MOBILE = ["sp-pos-tc", "sp-pos-mc", "sp-pos-bc"];
+  var THEME_COUNT = 10;
+  var activePayPos = "";
+  var activeRevPos = "";
+  var lastPayPos = "";
+  var lastRevPos = "";
+  var lastPayTheme = -1;
+  var lastRevTheme = -1;
+
+  function randomDurationMs(){
+    return 5000 + Math.floor(Math.random() * 5001); // 5 to 10 seconds
+  }
+  function pickPos(isPay){
+    var pool = isMobile() ? POS_MOBILE : POS_ALL;
+    var last = isPay ? lastPayPos : lastRevPos;
+    var other = isPay ? activeRevPos : activePayPos;
+    var candidates = pool.filter(function(p){ return p !== last && p !== other; });
+    if (!candidates.length) candidates = pool.filter(function(p){ return p !== other; });
+    if (!candidates.length) candidates = pool;
+    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    if (isPay) { lastPayPos = chosen; activePayPos = chosen; }
+    else { lastRevPos = chosen; activeRevPos = chosen; }
+    return chosen;
+  }
+  function pickTheme(isPay){
+    var last = isPay ? lastPayTheme : lastRevTheme;
+    var other = isPay ? lastRevTheme : lastPayTheme;
+    var n = Math.floor(Math.random() * THEME_COUNT);
+    var guard = 0;
+    while ((n === last || n === other) && guard < 12) {
+      n = Math.floor(Math.random() * THEME_COUNT);
+      guard++;
+    }
+    if (isPay) lastPayTheme = n;
+    else lastRevTheme = n;
+    return "sp-bg-" + n;
+  }
+  function applyPlacementAndTheme(el, isPay){
+    if (!el) return;
+    POS_ALL.forEach(function(c){ el.classList.remove(c); });
+    for (var i = 0; i < THEME_COUNT; i++) el.classList.remove("sp-bg-" + i);
+    el.classList.add(pickPos(isPay));
+    el.classList.add(pickTheme(isPay));
+  }
+
+  function hideCardWithPos(el, isPay){
+    hideCard(el);
+    if (isPay) activePayPos = "";
+    else activeRevPos = "";
+  }
+
+  function renderPurchase(p, demoFlag){
+    if (!payEl || !p) return;
+    payEl.classList.toggle("is-demo", !!demoFlag);
+    applyPlacementAndTheme(payEl, true);
+    var badge = $("ptBadge");
+    if (demoFlag) {
+      $("ptTitle").textContent = p.title || "Payment Notification";
+      $("ptText").textContent = p.text || "";
+      $("ptTime").textContent = p.time || "Preview sample";
+      $("ptPrice").textContent = fmt(CFG.price || 2000) + " · One-time";
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.className = "sp-badge sp-badge-demo";
+        badge.textContent = "Sample";
+      }
+    } else {
+      var hasConsentName = !!(p.consent_name && p.first_name);
+      if (hasConsentName) {
+        $("ptTitle").textContent = "Payment Received!";
+        $("ptText").textContent = p.first_name + " just purchased STOP CHASING CLIENTS.";
+      } else {
+        $("ptTitle").textContent = "New Purchase Confirmed!";
+        $("ptText").textContent = "Someone just purchased the STOP CHASING CLIENTS ebook package for " + fmt(p.amount || CFG.price || 2000) + ".";
+      }
+      $("ptTime").textContent = timeAgo(p.confirmed_at);
+      $("ptPrice").textContent = fmt(p.amount || CFG.price || 2000) + " · One-time";
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.className = "sp-badge sp-badge-live";
+        badge.textContent = "Verified";
+      }
+      markSeen(p.id_hash);
+    }
+  }
+
+  function renderReview(rv, demoFlag){
+    if (!revEl || !rv) return;
+    applyPlacementAndTheme(revEl, false);
+    var badge = $("rtBadge");
+    var stars = $("rtStars");
+    var name = demoFlag ? (rv.name || "Sample Reader") : (rv.display_name || "Reader");
+    if ($("rtAvatar")) $("rtAvatar").textContent = getInitial(name);
+    if (demoFlag) {
+      $("rtTitle").textContent = "Sample Feedback";
+      if (badge) {
+        badge.style.display = "inline-block";
+        badge.className = "sp-badge sp-badge-demo";
+        badge.textContent = "Sample";
+      }
+      if (stars) stars.style.display = "none";
+      $("rtText").textContent = '"' + (rv.text || "") + '"';
+      $("rtName").textContent = name + " (Fictional)";
+      $("rtTheme").textContent = rv.theme || "";
+    } else {
+      $("rtTitle").textContent = "Reader Feedback";
+      if (badge) {
+        if (rv.verified_buyer) {
+          badge.style.display = "inline-block";
+          badge.className = "sp-badge sp-badge-live";
+          badge.textContent = "Verified Buyer";
+        } else {
+          badge.style.display = "none";
+        }
+      }
+      if (stars) {
+        if (typeof rv.rating === "number" && rv.rating >= 1 && rv.rating <= 5) {
+          stars.style.display = "block";
+          stars.setAttribute("aria-label", rv.rating + " out of 5 stars");
+          stars.textContent = "★".repeat(rv.rating) + "☆".repeat(5 - rv.rating);
+        } else {
+          stars.style.display = "none";
+        }
+      }
+      $("rtText").textContent = '"' + (rv.text || "") + '"';
+      $("rtName").textContent = name;
+      $("rtTheme").textContent = "";
+    }
+  }
+
+  var payAll = [], payQ = [], lastPayId = "";
+  var revAll = [], revQ = [], lastRevId = "";
+  var mobileTurn = "pay";
+
+  function nextPayItem(loop){
+    if (!payAll.length && !payQ.length) return null;
+    if (!payQ.length && loop && payAll.length) {
+      payQ = shuffleNoImmediateRepeat(payAll, lastPayId);
+    }
+    if (!payQ.length) return null;
+    var item = payQ.shift();
+    lastPayId = item.id || item.id_hash || "";
+    return item;
+  }
+  function nextRevItem(loop){
+    if (!revAll.length && !revQ.length) return null;
+    if (!revQ.length && loop && revAll.length) {
+      revQ = shuffleNoImmediateRepeat(revAll, lastRevId);
+    }
+    if (!revQ.length) return null;
+    var item = revQ.shift();
+    lastRevId = item.id || "";
+    return item;
+  }
+
+  if (isDemo) {
+    fetch("/api/demo-social-proof?t=" + Date.now()).then(function(r){
+      return r.ok ? r.json() : null;
+    }).then(function(d){
+      if (!d || !d.enabled || !d.demo) return;
+      payAll = Array.isArray(d.purchases) ? d.purchases.slice(0, 15) : [];
+      revAll = Array.isArray(d.reviews) ? d.reviews.slice(0, 20) : [];
+      payQ = shuffleNoImmediateRepeat(payAll, "");
+      revQ = shuffleNoImmediateRepeat(revAll, "");
+
+      function cyclePay(){
+        if (payDismissed || isMobile() || buyBlocked || document.hidden || !payAll.length) {
+          setTimeout(cyclePay, 1200);
+          return;
+        }
+        var p = nextPayItem(true);
+        if (p) {
+          renderPurchase(p, true);
+          showCard(payEl);
+        }
+        setTimeout(function(){
+          hideCardWithPos(payEl, true);
+          setTimeout(cyclePay, 900);
+        }, randomDurationMs());
+      }
+
+      function cycleRev(){
+        if (revDismissed || isMobile() || buyBlocked || document.hidden || !revAll.length) {
+          setTimeout(cycleRev, 1200);
+          return;
+        }
+        var rv = nextRevItem(true);
+        if (rv) {
+          renderReview(rv, true);
+          showCard(revEl);
+        }
+        setTimeout(function(){
+          hideCardWithPos(revEl, false);
+          setTimeout(cycleRev, 900);
+        }, randomDurationMs());
+      }
+
+      function cycleMobile(){
+        if (!isMobile() || buyBlocked || document.hidden) {
+          setTimeout(cycleMobile, 1200);
+          return;
+        }
+        var canPay = !payDismissed && payAll.length > 0;
+        var canRev = !revDismissed && revAll.length > 0;
+        if (!canPay && !canRev) return;
+        var showPayNow = (mobileTurn === "pay" && canPay) || !canRev;
+        mobileTurn = showPayNow ? "rev" : "pay";
+        var target = showPayNow ? payEl : revEl;
+        var other = showPayNow ? revEl : payEl;
+        hideCardWithPos(other, !showPayNow);
+        if (showPayNow) {
+          var p = nextPayItem(true);
+          if (p) renderPurchase(p, true);
+        } else {
+          var rv = nextRevItem(true);
+          if (rv) renderReview(rv, true);
+        }
+        showCard(target);
+        setTimeout(function(){
+          hideCardWithPos(target, showPayNow);
+          setTimeout(cycleMobile, 700);
+        }, randomDurationMs());
+      }
+
+      setTimeout(cyclePay, 900);
+      setTimeout(cycleRev, 3200);
+      setTimeout(cycleMobile, 1200);
+    }).catch(function(){});
+    return;
+  }
+
+  /* PRODUCTION LIVE MODE — ZERO DEMO DATA */
+  function fetchLivePurchases(){
+    if (payDismissed) return;
     fetch("/api/recent-purchases?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-      if (dismissed || !d || !Array.isArray(d.purchases) || !d.purchases.length) return;
+      if (payDismissed || !d || !Array.isArray(d.purchases) || !d.purchases.length) return;
       var seen = getSeen();
-      var queuedIds = queue.map(function(x){ return x.id_hash; });
+      var queuedIds = payQ.map(function(x){ return x.id_hash; });
       var fresh = d.purchases.filter(function(p){
         return p && p.id_hash && seen.indexOf(p.id_hash) === -1 && queuedIds.indexOf(p.id_hash) === -1;
       });
-      if (!fresh.length) return;
-      queue = queue.concat(shuffle(fresh));
-      if (!displaying) setTimeout(showNext, delayMs || 0);
+      if (fresh.length) {
+        payQ = payQ.concat(shuffleNoImmediateRepeat(fresh, lastPayId));
+      }
     }).catch(function(){});
   }
-  fetchEligiblePurchases(2800);
-  setInterval(function(){ if (!document.hidden && !dismissed) fetchEligiblePurchases(400); }, 45000);
+  function fetchLiveReviews(){
+    if (revDismissed) return;
+    fetch("/api/reviews?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (revDismissed || !d || !Array.isArray(d.reviews)) return;
+      revAll = d.reviews.slice(0, 20);
+      if (!revQ.length && revAll.length) revQ = shuffleNoImmediateRepeat(revAll, lastRevId);
+    }).catch(function(){});
+  }
+
+  function runLivePay(){
+    if (payDismissed || buyBlocked || document.hidden || isMobile()) {
+      setTimeout(runLivePay, 2200);
+      return;
+    }
+    var p = nextPayItem(false);
+    if (!p) {
+      setTimeout(runLivePay, 3500);
+      return;
+    }
+    renderPurchase(p, false);
+    showCard(payEl);
+    setTimeout(function(){
+      hideCardWithPos(payEl, true);
+      setTimeout(runLivePay, 1800);
+    }, randomDurationMs());
+  }
+  function runLiveRev(){
+    if (revDismissed || buyBlocked || document.hidden || isMobile() || !revAll.length) {
+      setTimeout(runLiveRev, 2500);
+      return;
+    }
+    var rv = nextRevItem(true);
+    if (rv) {
+      renderReview(rv, false);
+      showCard(revEl);
+    }
+    setTimeout(function(){
+      hideCardWithPos(revEl, false);
+      setTimeout(runLiveRev, 1800);
+    }, randomDurationMs());
+  }
+  function runLiveMobile(){
+    if (!isMobile() || buyBlocked || document.hidden) {
+      setTimeout(runLiveMobile, 2200);
+      return;
+    }
+    var canPay = !payDismissed && payQ.length > 0;
+    var canRev = !revDismissed && revAll.length > 0;
+    if (!canPay && !canRev) {
+      setTimeout(runLiveMobile, 3000);
+      return;
+    }
+    var showPayNow = (mobileTurn === "pay" && canPay) || !canRev;
+    mobileTurn = showPayNow ? "rev" : "pay";
+    var target = showPayNow ? payEl : revEl;
+    hideCardWithPos(showPayNow ? revEl : payEl, !showPayNow);
+    if (showPayNow) {
+      var p = nextPayItem(false);
+      if (p) { renderPurchase(p, false); showCard(target); }
+    } else {
+      var rv = nextRevItem(true);
+      if (rv) { renderReview(rv, false); showCard(target); }
+    }
+    setTimeout(function(){
+      hideCardWithPos(target, showPayNow);
+      setTimeout(runLiveMobile, 1800);
+    }, randomDurationMs());
+  }
+
+  fetchLivePurchases();
+  fetchLiveReviews();
+  setInterval(function(){ if (!document.hidden) fetchLivePurchases(); }, 45000);
+  setInterval(function(){ if (!document.hidden) fetchLiveReviews(); }, 60000);
+  setTimeout(runLivePay, 2600);
+  setTimeout(runLiveRev, 4200);
+  setTimeout(runLiveMobile, 2600);
 })();
 
 /* REAL CHAPTER ROADMAP FOR STOP CHASING CLIENTS */
