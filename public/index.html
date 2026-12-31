@@ -330,69 +330,169 @@ mark {
   border-radius: 3px;
 }
 
-/* UPPERMOST FULL-SCREEN FLYER SHOWCASE */
+/* UPPERMOST FULL-SCREEN 3D BUNDLE SHOWCASE (BRIGHT STUDIO, ZERO BLACK SCREEN) */
 .flyer-band {
-  background: radial-gradient(circle at 50% 35%, #162440 0%, #0A101D 68%, #070B14 100%);
-  padding: 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  padding: 20px 0 0;
   border-bottom: 3px solid var(--gold);
   position: relative;
   overflow: hidden;
+  text-align: center;
 }
-.flyer-link {
+.flyer-head {
+  max-width: 960px;
+  margin: 0 auto 14px;
+  padding: 0 18px;
+  text-align: center;
+}
+.flyer-eyebrow {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--ink);
+  font: 800 11.5px/1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.flyer-head h1,
+.flyer-head .flyer-title {
+  margin: 0 0 6px;
+  font: 800 clamp(22px, 3.2vw, 38px)/1.12 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.flyer-head p {
+  margin: 0 auto;
+  max-width: 64ch;
+  font-size: clamp(14px, 1.5vw, 16.5px);
+  line-height: 1.45;
+  color: var(--body);
+}
+.flyer-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 6px 20px 20px;
+  align-items: end;
+}
+.flyer-book {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: calc(100svh - 104px);
-  padding: 14px 16px;
   text-decoration: none;
-  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.22s ease;
 }
-.flyer-img {
+.flyer-book:hover { transform: translateY(-4px); }
+.flyer-book-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 2px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 18px 40px rgba(10, 16, 29, 0.14);
+}
+.flyer-book.is-main .flyer-book-frame {
+  border: 3px solid var(--gold);
+  box-shadow: 0 24px 52px rgba(10, 16, 29, 0.2);
+}
+.flyer-book-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  width: auto;
-  height: auto;
-  max-width: min(100%, 920px);
-  max-height: calc(100svh - 132px);
-  object-fit: contain;
-  border-radius: 10px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
-  transition: transform 0.25s ease;
 }
-.flyer-link:hover .flyer-img { transform: scale(1.008); }
+.flyer-book-label {
+  margin-top: 10px;
+  font: 800 13px/1.25 var(--font-display);
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.flyer-book-label small {
+  display: block;
+  margin-top: 2px;
+  font: 700 11.5px/1.2 var(--font-display);
+  color: #9A6700;
+}
+.flyer-book.is-main .flyer-book-label small { color: #0F172A; }
+.flyer-book-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font: 800 10.5px/1 var(--font-display);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 6px 9px;
+  border-radius: 5px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+.flyer-book-tag.main-tag {
+  background: #0A101D;
+  color: var(--gold);
+}
 .flyer-caption {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 10px 18px;
   flex-wrap: wrap;
-  padding: 10px 16px 12px;
-  background: #070B14;
-  border-top: 1px solid rgba(255, 196, 0, 0.22);
-  color: #E2E8F0;
-  font: 600 13px/1.35 var(--font-display);
+  padding: 14px 18px 18px;
+  background: #FFFDF5;
+  border-top: 1px solid rgba(212, 160, 23, 0.35);
+  color: var(--ink);
+  font: 700 13.5px/1.35 var(--font-display);
   text-align: center;
 }
-.flyer-caption strong { color: var(--gold); }
-.flyer-caption a {
-  color: var(--gold);
+.flyer-caption strong { color: #9A6700; }
+.flyer-caption a.flyer-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: var(--ink);
+  text-decoration: none;
+  font: 800 13.5px/1 var(--font-display);
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(212, 160, 23, 0.28);
+}
+.flyer-caption a.flyer-sub-link {
+  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 700;
 }
 @media (max-width: 768px) {
-  .flyer-link {
-    min-height: auto;
-    padding: 0;
+  .flyer-band { padding-top: 16px; }
+  .flyer-head { margin-bottom: 10px; }
+  .flyer-trio {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 0 14px;
   }
-  .flyer-img {
-    width: 100%;
-    max-width: 100%;
-    max-height: none;
+  .flyer-book-frame {
     border-radius: 0;
-    box-shadow: none;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: 0 8px 24px rgba(10, 16, 29, 0.12);
   }
-  .flyer-caption { font-size: 12.5px; padding: 10px 14px; }
+  .flyer-book.is-main .flyer-book-frame {
+    border-left: 0;
+    border-right: 0;
+  }
+  .flyer-book-label { padding: 0 14px; }
+  .flyer-caption { font-size: 12.5px; padding: 12px 14px 16px; }
+  .flyer-caption a.flyer-cta-btn { width: 100%; }
 }
 
 /* STORYTELLING, PROBLEM, COMPARISON & OFFER SECTIONS */
@@ -734,35 +834,34 @@ mark {
   line-height: 1.5;
 }
 
-/* 3D DUAL BOOK COVER MOCKUP SHOWCASE */
+/* REAL 3D DUAL BOOK MOCKUP SHOWCASE (LIGHT STUDIO, ZERO BLACK SCREEN) */
 .hero-visual-wrap {
   width: 100%;
 }
 .books-showcase {
   display: grid;
-  grid-template-columns: 1.18fr 0.9fr;
-  gap: 20px;
-  align-items: end;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
   position: relative;
-  padding: 26px 22px 24px;
-  background: linear-gradient(155deg, #0A101D 0%, #111A2E 100%);
+  padding: 20px;
+  background: #FFFFFF;
   border-radius: 16px;
-  border: 1px solid #222F48;
-  box-shadow: 0 22px 48px rgba(10, 16, 29, 0.2);
-  perspective: 1100px;
+  border: 2px solid rgba(212, 160, 23, 0.45);
+  box-shadow: 0 20px 44px rgba(10, 16, 29, 0.1);
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .books-showcase {
-    grid-template-columns: 1.14fr 0.88fr;
-    gap: 12px;
-    padding: 18px 12px 18px;
-    border-radius: 12px;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 14px;
+    border-radius: 14px;
   }
 }
 .showcase-plus {
   position: absolute;
-  left: 56%;
-  top: 46%;
+  left: 50%;
+  top: 40%;
   transform: translate(-50%, -50%);
   width: 38px;
   height: 38px;
@@ -773,52 +872,44 @@ mark {
   align-items: center;
   justify-content: center;
   font: 800 22px/1 var(--font-display);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
-  border: 3px solid var(--ink);
+  box-shadow: 0 8px 18px rgba(10, 16, 29, 0.22);
+  border: 3px solid #FFFFFF;
   z-index: 4;
 }
-@media (max-width: 480px) {
-  .showcase-plus { width: 30px; height: 30px; font-size: 18px; border-width: 2px; }
+@media (max-width: 560px) {
+  .showcase-plus {
+    position: static;
+    transform: none;
+    margin: -8px auto;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
 }
 .book-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-align: center;
 }
 .book-cover-big {
   width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: 4px 9px 9px 4px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(145deg, #1E293B, #0F172A);
-  box-shadow:
-    -8px 0 0 rgba(255, 255, 255, 0.14) inset,
-    6px 0 0 rgba(226, 232, 240, 0.9),
-    0 20px 34px rgba(0, 0, 0, 0.46);
+  background: #FFFFFF;
+  box-shadow: 0 16px 32px rgba(10, 16, 29, 0.16);
+  border: 2px solid rgba(212, 160, 23, 0.45);
   position: relative;
-  transform: rotateY(-12deg) rotateX(2deg);
-  transform-style: preserve-3d;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 .book-col.bonus-col .book-cover-big {
-  width: 92%;
-  transform: rotateY(-10deg) rotateX(2deg);
-}
-.book-cover-big::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 10px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0%, rgba(255, 255, 255, 0.18) 55%, transparent 100%);
-  pointer-events: none;
-  z-index: 2;
+  width: 100%;
 }
 .book-cover-big:hover {
-  transform: rotateY(-4deg) translateY(-4px);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 42px rgba(10, 16, 29, 0.22);
 }
 .book-cover-big img {
   width: 100%;
@@ -830,26 +921,26 @@ mark {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: var(--gold);
-  color: var(--ink);
+  background: #DC2626;
+  color: #FFFFFF;
   font: 800 10.5px/1 var(--font-display);
   letter-spacing: 0.05em;
   padding: 6px 9px;
-  border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  border-radius: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   z-index: 3;
 }
 .book-cap {
-  font: 700 13.5px/1.3 var(--font-display);
-  color: #FFFFFF;
+  font: 800 13.5px/1.3 var(--font-display);
+  color: var(--ink);
 }
 .book-cap small {
   display: block;
-  font: 500 12px/1.3 var(--font-body);
-  color: #CBD5E1;
+  font: 600 12px/1.3 var(--font-body);
+  color: var(--muted);
   margin-top: 2px;
 }
-.book-cap small.free-txt { color: var(--gold); font-weight: 700; }
+.book-cap small.free-txt { color: #9A6700; font-weight: 800; }
 .visual-foot {
   text-align: center;
   font-size: 13.5px;
@@ -969,20 +1060,21 @@ mark {
   .bundle-card {
     grid-template-columns: 1fr;
     gap: 18px;
-    padding: 22px 18px;
+    padding: 20px 16px;
   }
   .bundle-thumb {
-    max-width: 220px;
+    max-width: 100%;
     margin: 0 auto;
   }
 }
 .bundle-thumb {
   width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: 4px 8px 8px 4px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
   overflow: hidden;
-  background: #0F172A;
-  box-shadow: 0 14px 26px rgba(10, 16, 29, 0.18);
+  background: #FFFFFF;
+  border: 2px solid rgba(212, 160, 23, 0.4);
+  box-shadow: 0 14px 28px rgba(10, 16, 29, 0.14);
   position: relative;
 }
 .bundle-thumb img {
@@ -1315,33 +1407,40 @@ mark {
   color: var(--body);
 }
 .preview-bonus-box {
-  background: #0A101D;
-  color: #FFFFFF;
-  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 2px solid rgba(212, 160, 23, 0.55);
+  border-radius: 14px;
   padding: 22px;
   text-align: center;
+  box-shadow: 0 14px 32px rgba(10, 16, 29, 0.08);
 }
 .preview-bonus-box .pb-img {
-  max-width: 190px;
+  max-width: 280px;
+  width: 100%;
   margin: 0 auto 14px;
-  border-radius: 4px 8px 8px 4px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+  background: #FFFFFF;
+  border: 2px solid rgba(212, 160, 23, 0.4);
+  box-shadow: 0 14px 28px rgba(10, 16, 29, 0.14);
 }
 .preview-bonus-box .pb-img img {
   width: 100%;
   height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   display: block;
 }
 .preview-bonus-box h4 {
-  font-size: 16px;
+  font-size: 16.5px;
   margin: 0 0 6px;
-  color: #FFFFFF;
+  color: var(--ink);
 }
 .preview-bonus-box p {
   font-size: 13.5px;
-  color: #CBD5E1;
-  margin: 0;
+  color: var(--body);
+  margin: 0 auto;
   line-height: 1.5;
 }
 .preview-note {
@@ -1744,21 +1843,27 @@ footer {
   .sticky { display: none !important; }
 }
 
-/* TOP-OF-PAGE OFFER ANNOUNCEMENT */
+/* TOP-OF-PAGE OFFER ANNOUNCEMENT (CENTERED) */
 .offer-top-bar {
   background: linear-gradient(90deg, #070C17 0%, #0F1E3A 55%, #070C17 100%);
   color: #FFFFFF;
   border-bottom: 3px solid #FFC400;
   padding: 14px 0;
+  text-align: center;
 }
 .offer-top-inner {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
 }
-.offer-top-copy { flex: 1 1 320px; }
+.offer-top-copy {
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
+}
 .offer-top-kicker {
   font: 700 11.5px/1.2 var(--font-display);
   letter-spacing: 0.08em;
@@ -1776,13 +1881,13 @@ footer {
   font-size: 10px;
 }
 .offer-top-headline {
-  font: 800 clamp(17px, 2.5vw, 23px)/1.18 var(--font-display);
+  font: 800 clamp(17px, 2.5vw, 24px)/1.18 var(--font-display);
   letter-spacing: 0.01em;
   color: #FFFFFF;
   margin: 0 0 4px;
 }
 .offer-top-sub {
-  margin: 0;
+  margin: 0 auto;
   font-size: 14px;
   line-height: 1.45;
   color: #E2E8F0;
@@ -1797,7 +1902,7 @@ footer {
   font: 800 13px/1 var(--font-display);
   letter-spacing: 0.03em;
   text-decoration: none;
-  padding: 13px 18px;
+  padding: 12px 22px;
   border-radius: 8px;
   white-space: nowrap;
   box-shadow: 0 6px 16px rgba(255, 196, 0, 0.28);
@@ -1809,9 +1914,9 @@ footer {
   .offer-top-cta { width: 100%; padding: 12px 14px; font-size: 12.5px; }
 }
 
-/* UPPER FULL-SCREEN FREE BONUS #2 SHOWCASE (BOLDLY DISPLAYED ON ALL DEVICES) */
+/* UPPER FULL-SCREEN FREE BONUS #2 SHOWCASE (BRIGHT STUDIO, ZERO BLACK SCREEN) */
 .b2-upper-band {
-  background: radial-gradient(circle at 50% 42%, #1A2A48 0%, #0A101D 68%, #060A12 100%);
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 55%, #F8FAFC 100%);
   padding: 0;
   border-top: 3px solid #FFC400;
   border-bottom: 3px solid #FFC400;
@@ -1820,10 +1925,11 @@ footer {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  text-align: center;
 }
 .b2-upper-head {
   text-align: center;
-  padding: 22px 18px 12px;
+  padding: 24px 18px 12px;
   max-width: 980px;
   margin: 0 auto;
 }
@@ -1846,22 +1952,22 @@ footer {
 .b2-tag-sub {
   font: 800 12px/1 var(--font-display);
   letter-spacing: 0.06em;
-  color: #FFC400;
+  color: #9A6700;
 }
 .b2-upper-head h2 {
   margin: 0 0 6px;
-  font-size: clamp(22px, 3.2vw, 38px);
+  font-size: clamp(23px, 3.3vw, 40px);
   line-height: 1.08;
   letter-spacing: -0.02em;
-  color: #FFFFFF;
+  color: var(--ink);
 }
 .b2-upper-subtitle {
-  margin: 0;
+  margin: 0 auto;
   font-size: clamp(14px, 1.6vw, 17px);
   line-height: 1.4;
-  color: #E2E8F0;
+  color: var(--body);
 }
-.b2-upper-subtitle strong { color: #FFC400; }
+.b2-upper-subtitle strong { color: var(--ink); }
 .b2-upper-stage {
   display: flex;
   align-items: center;
@@ -1878,16 +1984,17 @@ footer {
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  border-radius: 14px;
-  border: 3px solid rgba(255, 196, 0, 0.85);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 196, 0, 0.25);
+  border-radius: 16px;
+  border: 3px solid #FFC400;
+  box-shadow: 0 24px 56px rgba(10, 16, 29, 0.16);
+  background: #FFFFFF;
   transition: transform 0.25s ease;
 }
 .b2-upper-stage:hover .b2-upper-img { transform: scale(1.01); }
 .b2-upper-bar {
-  background: #070B14;
-  border-top: 1px solid rgba(255, 196, 0, 0.35);
-  padding: 16px 20px 20px;
+  background: #FFFDF5;
+  border-top: 1px solid rgba(212, 160, 23, 0.35);
+  padding: 16px 20px 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1895,11 +2002,11 @@ footer {
   text-align: center;
 }
 .b2-upper-msg {
-  margin: 0;
+  margin: 0 auto;
   max-width: 78ch;
   font-size: 14.5px;
   line-height: 1.5;
-  color: #CBD5E1;
+  color: var(--body);
 }
 .b2-upper-pkg {
   display: flex;
@@ -1907,9 +2014,9 @@ footer {
   justify-content: center;
   gap: 8px 18px;
   font: 700 12.5px/1.35 var(--font-display);
-  color: #F8FAFC;
+  color: var(--ink);
 }
-.b2-upper-pkg strong { color: #FFC400; }
+.b2-upper-pkg strong { color: #9A6700; }
 .b2-upper-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1922,10 +2029,10 @@ footer {
   font-size: 15px;
 }
 .b2-upper-link {
-  color: #FFC400;
+  color: #9A6700;
   text-decoration: underline;
   text-underline-offset: 3px;
-  font: 700 13.5px/1.3 var(--font-display);
+  font: 800 13.5px/1.3 var(--font-display);
 }
 @media (max-width: 768px) {
   .b2-upper-band { min-height: auto; }
@@ -2089,7 +2196,8 @@ footer {
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 55;
+  z-index: 95;
+  box-sizing: border-box;
   width: min(336px, calc(100vw - 32px));
   background: #FFFFFF;
   color: #0F172A;
@@ -2223,10 +2331,10 @@ footer {
 
 @media (max-width: 899px) {
   .sp-card {
-    right: 10px;
+    right: 12px;
     left: auto;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-    width: min(330px, calc(100vw - 20px));
+    width: min(330px, calc(100vw - 24px));
     padding: 12px 36px 12px 12px;
   }
   .sp-icon { flex: 0 0 32px; width: 32px; height: 32px; font-size: 13px; }
@@ -2270,25 +2378,71 @@ footer {
 </header>
 
 <main id="top">
-  <!-- UPPERMOST FULL-SCREEN FLYER -->
-  <section class="flyer-band" id="flyer" aria-label="Bundle offer flyer">
-    <a href="#buy" class="flyer-link" data-cta="flyer">
-      <img
-        src="/assets/optimized/hero-flyer-1000.webp"
-        srcset="/assets/optimized/hero-flyer-640.webp 640w, /assets/optimized/hero-flyer-1000.webp 1000w"
-        sizes="(max-width: 768px) 100vw, 920px"
-        width="1000"
-        height="1000"
-        alt="Get both ebooks today: STOP CHASING CLIENTS and FREE bonus STOP BEGGING FOR SALES! by Onifade Sulaiman (Mr. Clarity)"
-        class="flyer-img"
-        decoding="async"
-        fetchpriority="high"
-      >
-    </a>
+  <!-- UPPERMOST BRIGHT 3D 3-BOOK SHOWCASE (ZERO BLACK SCREEN, CENTERED HEADING) -->
+  <section class="flyer-band" id="flyer" aria-label="3-Ebook 3D Bundle Showcase">
+    <div class="flyer-head">
+      <div class="flyer-eyebrow">One-Time Payment · 3 Complete 3D Guides</div>
+      <div class="flyer-title">ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</div>
+      <p>Get <strong>STOP CHASING CLIENTS</strong> plus <strong>STOP BEGGING FOR SALES!</strong> and <strong>HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong> for just <strong class="P nums">₦2,000</strong> once.</p>
+    </div>
+    <div class="flyer-trio">
+      <a href="#bonus-begging" class="flyer-book" data-cta="flyer_bonus1">
+        <div class="flyer-book-frame">
+          <span class="flyer-book-tag">FREE BONUS #1</span>
+          <img
+            src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png"
+            width="1254"
+            height="1254"
+            alt="FREE BONUS #1: STOP BEGGING FOR SALES! 3D book cover by Onifade Sulaiman"
+            decoding="async"
+            loading="eager"
+          >
+        </div>
+        <div class="flyer-book-label">
+          STOP BEGGING FOR SALES!
+          <small>Free Bonus #1</small>
+        </div>
+      </a>
+      <a href="#buy" class="flyer-book is-main" data-cta="flyer_main">
+        <div class="flyer-book-frame">
+          <span class="flyer-book-tag main-tag">MAIN EBOOK</span>
+          <img
+            src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png"
+            width="1254"
+            height="1254"
+            alt="MAIN EBOOK: STOP CHASING CLIENTS 3D book cover by Onifade Sulaiman (Mr. Clarity)"
+            decoding="async"
+            fetchpriority="high"
+            loading="eager"
+          >
+        </div>
+        <div class="flyer-book-label">
+          STOP CHASING CLIENTS
+          <small>Main Ebook · By Mr. Clarity</small>
+        </div>
+      </a>
+      <a href="#bonus2-upper" class="flyer-book" data-cta="flyer_bonus2">
+        <div class="flyer-book-frame">
+          <span class="flyer-book-tag">FREE BONUS #2</span>
+          <img
+            src="/assets/aistudio/mock_up_cd56ee41.png"
+            width="1254"
+            height="1254"
+            alt="FREE BONUS #2: HOW TO BECOME A DAILY INCOME EARNER IN 2027 3D book cover by Onifade Sulaiman"
+            decoding="async"
+            loading="eager"
+          >
+        </div>
+        <div class="flyer-book-label">
+          DAILY INCOME EARNER IN 2027
+          <small>Free Bonus #2</small>
+        </div>
+      </a>
+    </div>
     <div class="flyer-caption">
-      <span><strong>STOP CHASING CLIENTS</strong> + <strong>STOP BEGGING FOR SALES! FREE</strong></span>
-      <span>· Both digital ebooks for <strong class="P nums">₦2,000</strong></span>
-      <a href="#hero">Read why this matters &darr;</a>
+      <span>All 3 digital ebooks · Just <strong class="P nums">₦2,000</strong> one-time</span>
+      <a href="#buy" class="flyer-cta-btn" data-cta="flyer_cta">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
+      <a href="#bonus2-upper" class="flyer-sub-link">See Bonus #2 Full View &darr;</a>
     </div>
   </section>
   <!--BONUS2_UPPER-->
@@ -2318,12 +2472,12 @@ footer {
         </div>
       </div>
 
-      <!-- 3D DUAL BOOK MOCKUPS (MAIN BOOK LARGER) -->
+      <!-- REAL 3D DUAL BOOK MOCKUPS (BRIGHT STUDIO) -->
       <div class="hero-visual-wrap">
         <div class="books-showcase">
           <div class="book-col">
             <div class="book-cover-big">
-              <img src="/assets/optimized/stop-chasing-clients-orig.webp" srcset="/assets/optimized/stop-chasing-clients-480.webp 480w, /assets/optimized/stop-chasing-clients-orig.webp 600w" sizes="(max-width: 640px) 48vw, 250px" width="600" height="900" alt="STOP CHASING CLIENTS ebook cover by Onifade Sulaiman" fetchpriority="high" decoding="async">
+              <img src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png" width="1254" height="1254" alt="STOP CHASING CLIENTS 3D ebook cover by Onifade Sulaiman (Mr. Clarity)" fetchpriority="high" decoding="async">
             </div>
             <div class="book-cap">
               STOP CHASING CLIENTS
@@ -2335,8 +2489,8 @@ footer {
 
           <div class="book-col bonus-col">
             <div class="book-cover-big">
-              <span class="free-stamp">FREE BONUS</span>
-              <img src="/assets/optimized/stop-begging-bonus-480.webp" srcset="/assets/optimized/stop-begging-bonus-480.webp 480w, /assets/optimized/stop-begging-bonus-800.webp 800w" sizes="(max-width: 640px) 44vw, 230px" width="800" height="1200" alt="STOP BEGGING FOR SALES! free bonus ebook cover by Onifade Sulaiman" decoding="async">
+              <span class="free-stamp">FREE BONUS #1</span>
+              <img src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png" width="1254" height="1254" alt="STOP BEGGING FOR SALES! 3D free bonus ebook cover by Onifade Sulaiman" decoding="async">
             </div>
             <div class="book-cap">
               STOP BEGGING FOR SALES!
@@ -2344,7 +2498,7 @@ footer {
             </div>
           </div>
         </div>
-        <p class="visual-foot">By <strong>Onifade Sulaiman (Mr. Clarity)</strong> · Both PDF ebooks included for <strong class="P nums">₦2,000</strong>.</p>
+        <p class="visual-foot">By <strong>Onifade Sulaiman (Mr. Clarity)</strong> · All 3 PDF ebooks included for <strong class="P nums">₦2,000</strong>.</p>
       </div>
     </div>
   </section>
@@ -2418,7 +2572,7 @@ footer {
       <div class="bundle-grid">
         <article class="bundle-card">
           <div class="bundle-thumb">
-            <img src="/assets/optimized/stop-chasing-clients-orig.webp" srcset="/assets/optimized/stop-chasing-clients-480.webp 480w, /assets/optimized/stop-chasing-clients-orig.webp 600w" sizes="(max-width: 640px) 220px, 240px" width="600" height="900" alt="STOP CHASING CLIENTS full book cover" loading="lazy" decoding="async">
+            <img src="/assets/aistudio/stop_chasing_client_new_cover_549f32a8.png" width="1254" height="1254" alt="STOP CHASING CLIENTS 3D book cover by Onifade Sulaiman (Mr. Clarity)" loading="lazy" decoding="async">
           </div>
           <div>
             <div class="b-kicker">Main Ebook · By Onifade Sulaiman (Mr. Clarity)</div>
@@ -2435,10 +2589,10 @@ footer {
           </div>
         </article>
 
-        <article class="bundle-card free-card">
+        <article class="bundle-card free-card" id="bonus-begging">
           <div class="bundle-thumb">
-            <span class="free-stamp">FREE BONUS</span>
-            <img src="/assets/optimized/stop-begging-bonus-480.webp" srcset="/assets/optimized/stop-begging-bonus-480.webp 480w, /assets/optimized/stop-begging-bonus-800.webp 800w" sizes="(max-width: 640px) 220px, 240px" width="800" height="1200" alt="STOP BEGGING FOR SALES! free bonus ebook cover" loading="lazy" decoding="async">
+            <span class="free-stamp">FREE BONUS #1</span>
+            <img src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png" width="1254" height="1254" alt="STOP BEGGING FOR SALES! 3D free bonus ebook cover by Onifade Sulaiman" loading="lazy" decoding="async">
           </div>
           <div>
             <div class="b-kicker free">But that's not all... Free Bonus Ebook</div>
@@ -2478,7 +2632,7 @@ footer {
 
         <aside class="preview-bonus-box">
           <div class="pb-img">
-            <img src="/assets/optimized/stop-begging-bonus-480.webp" srcset="/assets/optimized/stop-begging-bonus-480.webp 480w, /assets/optimized/stop-begging-bonus-800.webp 800w" sizes="190px" width="800" height="1200" alt="Cover preview of free bonus ebook STOP BEGGING FOR SALES!" loading="lazy" decoding="async">
+            <img src="/assets/aistudio/stop_begging_for_sales_new_cover_f7cec481.png" width="1254" height="1254" alt="3D cover preview of free bonus ebook STOP BEGGING FOR SALES!" loading="lazy" decoding="async">
           </div>
           <h4>Free Bonus: STOP BEGGING FOR SALES!</h4>
           <p>Explores customer psychology, trust, clear value, and natural attraction so your business earns consideration without pushy tactics.</p>
@@ -3079,38 +3233,57 @@ applyBonus2OfferCopy();
     return item;
   }
 
+  var loopTimer = null;
+  function scheduleLoop(delayMs, loopDemo){
+    if (loopTimer) clearTimeout(loopTimer);
+    loopTimer = setTimeout(function(){
+      loopTimer = null;
+      runSingleRightCornerLoop(loopDemo);
+    }, delayMs);
+  }
+  var autoHideTimer = null;
   function runSingleRightCornerLoop(loopDemo){
     if (buyBlocked || document.hidden) {
-      setTimeout(function(){ runSingleRightCornerLoop(loopDemo); }, 2000);
+      scheduleLoop(2000, loopDemo);
       return;
     }
-    var canPay = !payDismissed && (loopDemo ? payAll.length > 0 : payQ.length > 0);
+    var canPay = !payDismissed && (loopDemo ? payAll.length > 0 : (payQ.length > 0 || payAll.length > 0));
     var canRev = !revDismissed && revAll.length > 0;
     if (!canPay && !canRev) {
-      setTimeout(function(){ runSingleRightCornerLoop(loopDemo); }, 3000);
+      scheduleLoop(3000, loopDemo);
       return;
     }
     var showPay = (nextTurn === "pay" && canPay) || !canRev;
     nextTurn = showPay ? "rev" : "pay";
     var target = showPay ? payEl : revEl;
     var other = showPay ? revEl : payEl;
+    if (autoHideTimer) { clearTimeout(autoHideTimer); autoHideTimer = null; }
     hideCard(other);
 
     if (showPay) {
-      var p = nextPayItem(loopDemo);
+      var p = nextPayItem(true);
       if (p) renderPurchase(p, loopDemo);
     } else {
       var rv = nextRevItem(true);
       if (rv) renderReview(rv, loopDemo);
     }
     showCard(target);
-    setTimeout(function(){
+    autoHideTimer = setTimeout(function(){
       hideCard(target);
-      setTimeout(function(){
-        runSingleRightCornerLoop(loopDemo);
-      }, GAP_INTERVAL_MS);
+      autoHideTimer = null;
     }, SHOW_DURATION_MS);
+    scheduleLoop(SHOW_DURATION_MS + GAP_INTERVAL_MS, loopDemo);
   }
+
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && !buyBlocked) {
+      if (!isDemo) {
+        fetchLivePurchases();
+        fetchLiveReviews();
+      }
+      if (!loopTimer) scheduleLoop(1200, isDemo);
+    }
+  });
 
   if (isDemo) {
     fetch("/api/demo-social-proof?t=" + Date.now()).then(function(r){
@@ -3121,29 +3294,32 @@ applyBonus2OfferCopy();
       revAll = Array.isArray(d.reviews) ? d.reviews.slice(0, 20) : [];
       payQ = shuffleNoImmediateRepeat(payAll, "");
       revQ = shuffleNoImmediateRepeat(revAll, "");
-      setTimeout(function(){ runSingleRightCornerLoop(true); }, 1200);
+      scheduleLoop(1200, true);
     }).catch(function(){});
     return;
   }
 
-  /* PRODUCTION LIVE MODE — ZERO DEMO DATA */
+  /* PRODUCTION LIVE MODE — ZERO DEMO DATA (ONLY VERIFIED PAID ORDERS & APPROVED REVIEWS) */
   function fetchLivePurchases(){
     if (payDismissed) return;
-    fetch("/api/recent-purchases?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch("/api/recent-purchases?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (payDismissed || !d || !Array.isArray(d.purchases) || !d.purchases.length) return;
+      payAll = d.purchases.slice(0, 25);
       var seen = getSeen();
       var queuedIds = payQ.map(function(x){ return x.id_hash; });
-      var fresh = d.purchases.filter(function(p){
+      var fresh = payAll.filter(function(p){
         return p && p.id_hash && seen.indexOf(p.id_hash) === -1 && queuedIds.indexOf(p.id_hash) === -1;
       });
       if (fresh.length) {
-        payQ = payQ.concat(shuffleNoImmediateRepeat(fresh, lastPayId));
+        payQ = shuffleNoImmediateRepeat(fresh, lastPayId).concat(payQ);
+      } else if (!payQ.length) {
+        payQ = shuffleNoImmediateRepeat(payAll, lastPayId);
       }
     }).catch(function(){});
   }
   function fetchLiveReviews(){
     if (revDismissed) return;
-    fetch("/api/reviews?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch("/api/reviews?t=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (revDismissed || !d || !Array.isArray(d.reviews)) return;
       revAll = d.reviews.slice(0, 20);
       if (!revQ.length && revAll.length) revQ = shuffleNoImmediateRepeat(revAll, lastRevId);
@@ -3154,7 +3330,7 @@ applyBonus2OfferCopy();
   fetchLiveReviews();
   setInterval(function(){ if (!document.hidden) fetchLivePurchases(); }, 45000);
   setInterval(function(){ if (!document.hidden) fetchLiveReviews(); }, 60000);
-  setTimeout(function(){ runSingleRightCornerLoop(false); }, 2500);
+  scheduleLoop(2500, false);
 })();
 
 /* REAL CHAPTER ROADMAP FOR STOP CHASING CLIENTS */
