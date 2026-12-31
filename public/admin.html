@@ -333,6 +333,29 @@ body.in #lg{display:none}
     <div class="g3" id="attrGrids"></div>
   </section>
 
+  <!-- SECTION: CUSTOMER REVIEWS MODERATION -->
+  <section id="sec-reviews" style="margin-top:28px">
+    <h2><span>Customer Reviews Moderation (<span id="revCountText">0</span>)</span></h2>
+    <div class="box" style="padding:0;overflow:hidden">
+      <div class="tw" style="border:0;border-radius:0">
+        <table style="min-width:820px">
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>Reader</th>
+              <th>Verified?</th>
+              <th>Rating</th>
+              <th>Review Text</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyReviews"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- SECTION: SETTINGS & META TRACKING -->
   <section id="sec-settings" style="margin-top:28px">
     <h2>Settings, Live Synchronization &amp; Meta Advertising Code</h2>
@@ -445,6 +468,41 @@ body.in #lg{display:none}
             <button type="submit" style="padding:10px 18px">Save OpenAI Ads Settings</button>
           </div>
         </form>
+      </div>
+
+      <div class="box" style="grid-column:1/-1;border-left:4px solid #FFC400">
+        <h3 style="margin-top:0">Additional Bonus Ebook (Copyright Authorization Required)</h3>
+        <p style="font-size:13px;color:var(--g)"><b>HOW TO BECOME A DAILY INCOME EARNER</b> by <b>John Agbo</b>. Kept <b>unpublished</b> and blocked from public download until explicit written permission covering free promotional bonus distribution is confirmed.</p>
+        <div id="bonus2StatusBadge" style="margin-bottom:12px;padding:8px 12px;border-radius:4px;font-size:12px;font-weight:700"></div>
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start;max-width:860px">
+          <div style="border-radius:8px;overflow:hidden;border:1px solid var(--bd,#e2e8f0);background:#0A101D">
+            <img id="bonus2AdminThumb" data-src="/assets/aistudio/Daily_Income__Free_Bonus_Ebook_84011d2e.png" alt="HOW TO BECOME A DAILY INCOME EARNER by John Agbo" style="width:100%;height:auto;display:block">
+          </div>
+          <form id="bonus2Form" style="display:grid;gap:12px">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;cursor:pointer">
+              <input id="cfgBonus2Perm" type="checkbox" style="width:auto;margin-top:3px">
+              <span><b>I confirm written author permission:</b> I have obtained explicit written permission from <b>John Agbo</b> (the copyright owner) covering free distribution of <i>HOW TO BECOME A DAILY INCOME EARNER</i> as a promotional bonus with the ₦2,000 offer.</span>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Permission Reference / Date (Internal Record)</label>
+                <input id="cfgBonus2Ref" placeholder="e.g. Written email/letter dated 2026-..." style="width:100%">
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">Authorized Bonus 2 PDF URL (https://...)</label>
+                <input id="cfgBonus2Url" type="url" placeholder="Delivered only when paid AND authorized" style="width:100%">
+                <small id="bonus2UrlNote" style="color:var(--g);display:block;margin-top:2px"></small>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--g);line-height:1.4">
+              Keep the original PDF, author name (<b>John Agbo</b>), and copyright notices unmodified. The public landing page price stays locked at <b>₦2,000</b> with no extra charge.
+            </div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:2px">
+              <button type="submit" style="padding:10px 18px">Save Additional Bonus Settings</button>
+              <a href="/?preview_bonus2=1" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #cbd5e1;border-radius:4px;font-size:12.5px;font-weight:700;color:#0f172a;text-decoration:none;background:#f8fafc">Preview Draft Section &rarr;</a>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -667,8 +725,60 @@ function render(){
   renderOrdersTable();
   renderLeadsTable();
   renderActivity();
+  renderReviewsTable();
   renderAttribution();
   populateSettings(cfg);
+}
+
+function renderReviewsTable(){
+  var revs = (DB.reviews || []).slice().sort(function(a, b){ return (b.created || 0) - (a.created || 0); });
+  if ($("revCountText")) $("revCountText").textContent = revs.length;
+  var tb = $("tbodyReviews");
+  if (!tb) return;
+  if (!revs.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="empty">No customer reviews submitted yet. Reviews submitted on the landing page will appear here for moderation.</td></tr>';
+    return;
+  }
+  tb.innerHTML = revs.map(function(r){
+    var ratingTxt = (typeof r.rating === "number" && r.rating >= 1 && r.rating <= 5) ? (r.rating + " / 5") : "-";
+    var verBadge = r.verified_buyer
+      ? '<span class="b" style="background:#dcfce7;color:#166534">Verified</span>'
+      : '<span class="b" style="background:#f1f5f9;color:#475569">Unverified</span>';
+    var stColor = r.status === "APPROVED" ? "#dcfce7;color:#166534" : (r.status === "REJECTED" ? "#fee2e2;color:#991b1b" : "#fef3c7;color:#92400e");
+    return '<tr>' +
+      '<td style="font-size:12px">' + esc(dtFull(r.created)) + '</td>' +
+      '<td><b>' + esc(r.display_name || "Reader") + '</b>' + (r.order_id ? '<div style="font-size:11px;color:var(--g)">' + esc(r.order_id) + '</div>' : '') + '</td>' +
+      '<td>' + verBadge + '</td>' +
+      '<td>' + esc(ratingTxt) + '</td>' +
+      '<td style="max-width:300px;font-size:12.5px">' + esc(r.text || "") + '</td>' +
+      '<td><span class="b" style="background:' + stColor + '">' + esc(r.status || "PENDING") + '</span></td>' +
+      '<td style="white-space:nowrap">' +
+        (r.status !== "APPROVED" ? '<button type="button" class="l" data-rev-act="APPROVED" data-rev-id="' + esc(r.id) + '" style="font-size:11px;padding:4px 8px;margin-right:4px">Approve</button>' : '') +
+        (r.status !== "REJECTED" ? '<button type="button" class="l" data-rev-act="REJECTED" data-rev-id="' + esc(r.id) + '" style="font-size:11px;padding:4px 8px;margin-right:4px">Reject</button>' : '') +
+        '<button type="button" class="l" data-rev-act="DELETE" data-rev-id="' + esc(r.id) + '" style="font-size:11px;padding:4px 8px;color:#b91c1c">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+if ($("tbodyReviews")) {
+  $("tbodyReviews").addEventListener("click", async function(e){
+    var btn = e.target.closest("button[data-rev-act]");
+    if (!btn) return;
+    var act = btn.dataset.revAct;
+    var id = btn.dataset.revId;
+    try {
+      if (act === "DELETE") {
+        var del = await api("/api/admin/reviews/" + encodeURIComponent(id), { method: "DELETE" });
+        if (del && del.ok) { flash("Review deleted.", false); pull(); }
+      } else {
+        var res = await api("/api/admin/reviews/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ status: act }) });
+        if (res && res.ok) { flash("Review marked " + act + ".", false); pull(); }
+      }
+    } catch(x){
+      flash("Failed to update review", true);
+    }
+  });
 }
 
 function renderActivity(){
@@ -1301,6 +1411,40 @@ function populateSettings(cfg){
       oaiBadge.innerHTML = "⚪ <b>Not Configured:</b> Enter your OpenAI Ads Pixel ID below.";
     }
   }
+
+  var b2Thumb = $("bonus2AdminThumb");
+  if (b2Thumb && !b2Thumb.getAttribute("src") && b2Thumb.dataset.src) {
+    b2Thumb.src = b2Thumb.dataset.src + "?t=" + Date.now();
+  }
+  if ($("cfgBonus2Perm") && document.activeElement !== $("cfgBonus2Perm")) {
+    $("cfgBonus2Perm").checked = !!cfg.bonus2_permission_confirmed;
+    $("cfgBonus2Perm").disabled = !!cfg.bonus2_permission_env;
+  }
+  if ($("cfgBonus2Ref") && document.activeElement !== $("cfgBonus2Ref")) {
+    $("cfgBonus2Ref").value = cfg.bonus2_permission_ref || "";
+  }
+  if ($("cfgBonus2Url") && document.activeElement !== $("cfgBonus2Url")) {
+    $("cfgBonus2Url").value = cfg.ebook_bonus2_url || "";
+  }
+  var b2Note = $("bonus2UrlNote");
+  if (b2Note) {
+    b2Note.textContent = cfg.bonus2_url_env
+      ? "EBOOK_BONUS2_URL is set via server environment variable."
+      : "Only released to verified paid orders after written permission is confirmed.";
+  }
+  var b2Badge = $("bonus2StatusBadge");
+  if (b2Badge) {
+    if (cfg.bonus2_permission_confirmed) {
+      b2Badge.style.background = "#d4edda";
+      b2Badge.style.color = "#155724";
+      b2Badge.innerHTML = "🟢 <b>Published (Written Permission Confirmed):</b> Displayed on the landing page as Bonus #2 by John Agbo at no extra charge."
+        + (cfg.bonus2_permission_confirmed_at ? " (Confirmed " + esc(dtFull(cfg.bonus2_permission_confirmed_at)) + ")" : "");
+    } else {
+      b2Badge.style.background = "#fff3cd";
+      b2Badge.style.color = "#856404";
+      b2Badge.innerHTML = "🔒 <b>Unpublished (Authorization Required):</b> Hidden from public visitors and blocked from download until written permission from John Agbo is confirmed below.";
+    }
+  }
 }
 
 function describeCapiFlash(prefix, capiRes){
@@ -1513,6 +1657,29 @@ $("oaiForm").addEventListener("submit", async function(e){
     }
   } catch(x){
     flash("Failed to save OpenAI Ads settings", true);
+  }
+});
+
+// Additional Bonus Ebook (Copyright Authorization Gate) Save
+$("bonus2Form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  try {
+    var payload = {
+      bonus2_permission_confirmed: $("cfgBonus2Perm").checked,
+      bonus2_permission_ref: $("cfgBonus2Ref").value.trim(),
+      ebook_bonus2_url: $("cfgBonus2Url").value.trim()
+    };
+    var res = await api("/api/admin/config", { method: "PATCH", body: JSON.stringify(payload) });
+    if (res && res.ok) {
+      flash(payload.bonus2_permission_confirmed
+        ? "Additional bonus published (written permission confirmed)."
+        : "Additional bonus settings saved (kept UNPUBLISHED).", false);
+      pull();
+    } else {
+      flash((res && res.error) || "Failed to save bonus authorization settings", true);
+    }
+  } catch(x){
+    flash("Failed to save bonus authorization settings", true);
   }
 });
 

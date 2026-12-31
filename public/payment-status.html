@@ -81,6 +81,7 @@ footer a{color:var(--ink);text-decoration:underline;margin:0 6px}
           <h3>Your Verified Ebook Downloads</h3>
           <a href="#" class="btn" id="dlMainBtn" target="_blank" rel="noopener" style="display:none">DOWNLOAD STOP CHASING CLIENTS (PDF)</a>
           <a href="#" class="btn btn-dark" id="dlBonusBtn" target="_blank" rel="noopener" style="display:none">DOWNLOAD STOP BEGGING FOR SALES! (FREE BONUS PDF)</a>
+          <a href="#" class="btn btn-dark" id="dlBonus2Btn" target="_blank" rel="noopener" style="display:none">DOWNLOAD HOW TO BECOME A DAILY INCOME EARNER (FREE BONUS PDF)</a>
         </div>
 
         <div class="info-box">
@@ -203,6 +204,13 @@ function renderConfirmed(o){
   } else {
     $("dlBonusBtn").style.display = "none";
   }
+  if (dl.bonus2_authorized && dl.bonus2_url && $("dlBonus2Btn")) {
+    $("dlBonus2Btn").href = dl.bonus2_url;
+    $("dlBonus2Btn").style.display = "block";
+    hasDl = true;
+  } else if ($("dlBonus2Btn")) {
+    $("dlBonus2Btn").style.display = "none";
+  }
   $("downloadBox").style.display = hasDl ? "block" : "none";
 
   // Deduplicated Purchase event — fires once per verified paid order, matching server CAPI event_id
@@ -318,6 +326,11 @@ if ($("dlMainBtn")) {
 if ($("dlBonusBtn")) {
   $("dlBonusBtn").addEventListener("click", function(){
     trackStatusAct("bonus_access", "bonus_ebook_pdf", "BonusEbookDownload");
+  });
+}
+if ($("dlBonus2Btn")) {
+  $("dlBonus2Btn").addEventListener("click", function(){
+    trackStatusAct("bonus_access", "bonus2_daily_income_pdf", "Bonus2EbookDownload");
   });
 }
 document.querySelectorAll('a[href="/privacy"], a[href="/terms"], a[href="/refund"]').forEach(function(a){

@@ -115,6 +115,7 @@
 </script>
 
 <!--PIXEL-->
+<!--BONUS2_FLAG-->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1016,6 +1017,144 @@ mark {
   letter-spacing: 0.02em;
 }
 
+/* ADDITIONAL BONUS EBOOK SECTION (SHOWN ONLY WHEN AUTHOR PERMISSION CONFIRMED OR ADMIN PREVIEW) */
+.bonus2-sec {
+  background: linear-gradient(180deg, #F8FAFC 0%, #FFFDF7 100%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid rgba(212, 160, 23, 0.28);
+  padding: 58px 0;
+}
+.bonus2-draft-banner {
+  background: #0A101D;
+  color: #FEF3C7;
+  border: 1px solid #FFC400;
+  border-left: 5px solid #FFC400;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 26px;
+  font: 500 13.5px/1.45 var(--font-body);
+}
+.bonus2-draft-banner strong { color: #FFC400; letter-spacing: 0.02em; }
+.bonus2-kicker { color: #9A6700; }
+.bonus2-card {
+  max-width: 920px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1px solid rgba(212, 160, 23, 0.45);
+  border-top: 4px solid #0A101D;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 18px 40px rgba(10, 16, 29, 0.08);
+  display: grid;
+  grid-template-columns: 225px 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.bonus2-cover {
+  max-width: 225px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0A101D;
+  box-shadow: 0 16px 30px rgba(10, 16, 29, 0.24);
+  border: 2px solid rgba(255, 196, 0, 0.65);
+}
+.bonus2-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.bonus2-eyebrow {
+  display: inline-block;
+  font: 800 11.5px/1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: #B91C1C;
+  padding: 6px 11px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.bonus2-body h3 {
+  font-size: clamp(21px, 2.6vw, 27px);
+  line-height: 1.18;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.bonus2-author {
+  font: 600 14px/1.3 var(--font-display);
+  color: #9A6700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.bonus2-author strong { color: var(--ink); }
+.bonus2-intro {
+  font-size: 15px;
+  color: var(--body);
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+.bonus2-list { margin-bottom: 18px; }
+.bonus2-list li { margin-bottom: 7px; font-size: 14.5px; }
+.bonus2-bundle-note {
+  background: #0A101D;
+  color: #E2E8F0;
+  border-radius: 10px;
+  padding: 15px 18px;
+  border-left: 4px solid #FFC400;
+  margin-bottom: 12px;
+}
+.bonus2-bundle-note strong {
+  display: block;
+  color: #FFC400;
+  font: 800 13.5px/1.35 var(--font-display);
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+}
+.bonus2-bundle-note > span {
+  display: block;
+  font-size: 13.5px;
+  color: #CBD5E1;
+  margin-bottom: 6px;
+}
+.bonus2-ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.bonus2-ol li { margin-bottom: 3px; }
+.bonus2-disclaimer {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin: 0 0 18px;
+}
+.bonus2-cta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.bonus2-cta-sub {
+  font-size: 13.5px;
+  color: var(--body);
+  max-width: 48ch;
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .bonus2-sec { padding: 44px 0; }
+  .bonus2-card {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 18px;
+  }
+  .bonus2-cover { max-width: 195px; }
+}
+
 /* BOOK PREVIEW SECTION (REAL COVERS & ACTUAL CHAPTER STRUCTURE) */
 .preview-grid {
   display: grid;
@@ -1488,6 +1627,362 @@ footer {
   .sticky { display: none !important; }
 }
 
+/* TOP-OF-PAGE OFFER ANNOUNCEMENT */
+.offer-top-bar {
+  background: linear-gradient(90deg, #070C17 0%, #0F1E3A 55%, #070C17 100%);
+  color: #FFFFFF;
+  border-bottom: 3px solid #FFC400;
+  padding: 14px 0;
+}
+.offer-top-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+.offer-top-copy { flex: 1 1 320px; }
+.offer-top-kicker {
+  font: 700 11.5px/1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FFC400;
+  margin-bottom: 4px;
+}
+.bar-draft-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  background: #B91C1C;
+  color: #FFFFFF;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.offer-top-headline {
+  font: 800 clamp(17px, 2.5vw, 23px)/1.18 var(--font-display);
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  margin: 0 0 4px;
+}
+.offer-top-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #E2E8F0;
+}
+.offer-top-sub strong { color: #FFC400; }
+.offer-top-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFC400;
+  color: #0A101D;
+  font: 800 13px/1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  padding: 13px 18px;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(255, 196, 0, 0.28);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.offer-top-cta:hover { background: #FFD233; transform: translateY(-1px); }
+@media (max-width: 640px) {
+  .offer-top-bar { padding: 12px 0; }
+  .offer-top-cta { width: 100%; padding: 12px 14px; font-size: 12.5px; }
+}
+
+/* UPPER FREE BONUS #2 CARD (ONLY WHEN AUTHORIZED OR ADMIN PREVIEW) */
+.b2-upper-band {
+  background: linear-gradient(180deg, #0A101D 0%, #101A30 100%);
+  padding: 26px 0 32px;
+  border-bottom: 1px solid rgba(255, 196, 0, 0.35);
+}
+.b2-upper-draft {
+  background: #7F1D1D;
+  color: #FEF3C7;
+  border: 1px solid #FFC400;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: 700 12px/1.35 var(--font-display);
+  margin-bottom: 14px;
+  text-align: center;
+}
+.b2-upper-card {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 2px solid rgba(255, 196, 0, 0.85);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 22px;
+  align-items: center;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
+.b2-upper-thumb {
+  width: 100%;
+  max-width: 145px;
+  margin: 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0A101D;
+  box-shadow: 0 10px 22px rgba(10, 16, 29, 0.3);
+}
+.b2-upper-thumb img { width: 100%; height: auto; display: block; }
+.b2-upper-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.b2-tag-free {
+  background: #B91C1C;
+  color: #FFFFFF;
+  font: 800 11.5px/1 var(--font-display);
+  letter-spacing: 0.08em;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.b2-tag-sub {
+  font: 700 12px/1 var(--font-display);
+  color: #9A6700;
+}
+.b2-upper-copy h3 {
+  margin: 0 0 4px;
+  font-size: clamp(19px, 2.3vw, 23px);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.b2-upper-author {
+  margin: 0 0 8px;
+  font: 600 13px/1.2 var(--font-display);
+  color: #9A6700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.b2-upper-author strong { color: var(--ink); }
+.b2-upper-msg {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: var(--body);
+}
+.b2-upper-pkg {
+  display: grid;
+  gap: 4px;
+  background: #F8FAFC;
+  border: 1px solid var(--line);
+  border-left: 3px solid #FFC400;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.b2-upper-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font: 700 12px/1.35 var(--font-display);
+  color: var(--ink);
+}
+.b2-upper-link {
+  color: #B91C1C;
+  text-decoration: underline;
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  .b2-upper-card { grid-template-columns: 1fr; padding: 18px 16px; gap: 14px; text-align: center; }
+  .b2-upper-badges, .b2-upper-foot { justify-content: center; }
+  .b2-upper-pkg { text-align: left; }
+  .b2-upper-thumb { max-width: 135px; }
+}
+
+/* CUSTOMER REVIEWS & SOCIAL PROOF AUTO-ROTATING CAROUSEL */
+.reviews-sec { padding: 60px 0; border-top: 1px solid var(--line); }
+.rev-carousel {
+  position: relative;
+  max-width: 780px;
+  margin: 26px auto 0;
+}
+.rev-viewport {
+  overflow: hidden;
+  border-radius: 14px;
+}
+.rev-slides {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.rev-slide {
+  flex: 0 0 100%;
+  padding: 2px;
+}
+.rev-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-top: 4px solid #FFC400;
+  border-radius: 12px;
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(10, 16, 29, 0.05);
+  min-height: 168px;
+}
+.rev-stars { color: #D97706; font-size: 16px; letter-spacing: 2.5px; line-height: 1; }
+.rev-text { margin: 0; font-size: 16px; line-height: 1.6; color: var(--body); flex: 1; }
+.rev-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #F1F5F9;
+  font: 700 14px/1.2 var(--font-display);
+  color: var(--ink);
+}
+.rev-verified {
+  display: inline-block;
+  font: 700 11px/1 var(--font-display);
+  color: #166534;
+  background: #DCFCE7;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+.rev-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.rev-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: 700 16px/1 var(--font-display);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rev-nav-btn:hover { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.rev-dots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.rev-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: #CBD5E1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.rev-dot.active { background: #0A101D; transform: scale(1.25); }
+@media (max-width: 640px) {
+  .rev-card { padding: 20px 18px; min-height: 150px; }
+  .rev-text { font-size: 15px; }
+}
+.rev-empty {
+  max-width: 680px;
+  margin: 18px auto 0;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+.rev-actions { text-align: center; margin-top: 22px; }
+.rev-toggle-btn {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font: 700 13.5px/1 var(--font-display);
+  cursor: pointer;
+}
+.rev-toggle-btn:hover { background: var(--ink); color: #FFFFFF; }
+.rev-form-wrap {
+  max-width: 600px;
+  margin: 18px auto 0;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  display: none;
+}
+.rev-form-wrap.open { display: block; }
+.rev-form-wrap textarea {
+  width: 100%;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: 14.5px/1.45 var(--font-body);
+  color: var(--ink);
+  resize: vertical;
+  min-height: 92px;
+}
+.rev-msg { font-size: 13.5px; margin-top: 8px; font-weight: 600; }
+
+/* REAL-TIME VERIFIED PURCHASE NOTIFICATION TOAST */
+.purchase-toast {
+  position: fixed;
+  left: 16px;
+  bottom: 20px;
+  z-index: 60;
+  max-width: 315px;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 1px solid rgba(212, 160, 23, 0.55);
+  border-left: 4px solid #16A34A;
+  border-radius: 10px;
+  padding: 12px 34px 12px 14px;
+  box-shadow: 0 14px 32px rgba(10, 16, 29, 0.22);
+  display: none;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.purchase-toast.show { display: block; opacity: 1; transform: translateY(0); }
+.purchase-toast-title {
+  font: 800 12px/1.2 var(--font-display);
+  color: #15803D;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.purchase-toast-text { font-size: 13.5px; line-height: 1.38; color: var(--ink); margin: 0; }
+.purchase-toast-time { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.purchase-toast-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.purchase-toast-close:hover { color: var(--ink); }
+@media (max-width: 839px) {
+  .purchase-toast { left: 10px; right: 10px; max-width: none; bottom: 72px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
@@ -1495,10 +1990,8 @@ footer {
 </head>
 <body>
 
-<!-- EVERGREEN TOP OFFER BAR -->
-<div class="bar" id="bar">
-  <strong>BUY 1, GET 1 FREE</strong> · STOP CHASING CLIENTS + STOP BEGGING FOR SALES! (FREE) · Just <strong class="P">₦2,000</strong>
-</div>
+<!-- TOP-OF-PAGE OFFER ANNOUNCEMENT (SERVER-RENDERED & COPYRIGHT-GATED) -->
+<!--TOP_OFFER_BAR-->
 
 <!-- CLEAN 3-ZONE HEADER -->
 <header class="site-header">
@@ -1537,6 +2030,7 @@ footer {
       <a href="#hero">Read why this matters &darr;</a>
     </div>
   </section>
+  <!--BONUS2_UPPER-->
 
   <!-- SECTION 1: HERO -->
   <section class="hero" id="hero">
@@ -1702,6 +2196,7 @@ footer {
       </div>
     </div>
   </section>
+  <!--BONUS2_HTML-->
 
   <!-- SECTION 5: BOOK PREVIEW (REAL CHAPTERS & REAL COVER ONLY) -->
   <section id="preview">
@@ -1802,6 +2297,56 @@ footer {
     </div>
   </section>
 
+  <!-- CUSTOMER REVIEWS & SOCIAL PROOF (AUTHENTIC MODERATED SUBMISSIONS ONLY) -->
+  <section class="soft reviews-sec" id="reviews">
+    <div class="wrap">
+      <div class="sec-head" style="text-align:center;margin:0 auto">
+        <p class="kicker neutral">Verified reader feedback</p>
+        <h2>REAL READERS. REAL EXPERIENCES.</h2>
+        <p style="margin:0 auto">Genuine reviews submitted by readers of <strong>STOP CHASING CLIENTS</strong>.</p>
+      </div>
+      <div id="reviewsContainer">
+        <div class="rev-empty" id="reviewsEmpty">Verified reader reviews will appear here as customers share their feedback. Purchased already? Leave your honest experience below.</div>
+      </div>
+      <div class="rev-actions">
+        <button type="button" class="rev-toggle-btn" id="btnToggleReviewForm">Share Your Honest Review</button>
+      </div>
+      <div class="rev-form-wrap" id="reviewFormWrap">
+        <form id="reviewForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="revName">First Name (or leave blank to post anonymously)</label>
+            <input type="text" id="revName" maxlength="40" placeholder="e.g. Chidi">
+          </div>
+          <div class="field">
+            <label for="revOrderId">Order Reference (optional — verifies your purchase badge)</label>
+            <input type="text" id="revOrderId" maxlength="50" placeholder="e.g. SCC-AB12CD34">
+          </div>
+          <div class="field">
+            <label for="revRating">Star Rating (optional)</label>
+            <select id="revRating" style="width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font:14.5px var(--font-body);color:var(--ink);background:#fff">
+              <option value="">No rating</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="revText">Your Honest Experience <span class="req">*</span></label>
+            <textarea id="revText" maxlength="600" placeholder="What did you find most helpful in STOP CHASING CLIENTS?" required></textarea>
+          </div>
+          <div class="chk-line">
+            <input type="checkbox" id="revAnon">
+            <label for="revAnon">Post my review anonymously</label>
+          </div>
+          <button type="submit" class="btn btn-full" id="btnSubmitReview">Submit Review for Approval</button>
+          <div class="rev-msg" id="revMsg" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- SECTION 8: OFFER, GENUINE URGENCY & CHECKOUT -->
   <section class="dark" id="buy">
     <div class="wrap buy-grid">
@@ -1870,6 +2415,10 @@ footer {
             <div class="chk-line">
               <input type="checkbox" id="buyerConsent" checked required>
               <label for="buyerConsent">I agree to have my details stored so Mr. Clarity can contact me via email &amp; WhatsApp about my order and deliver both ebooks. Read our <a href="/privacy" class="inline-link" target="_blank" rel="noopener">Privacy Policy</a>.</label>
+            </div>
+            <div class="chk-line" style="margin-top:-2px">
+              <input type="checkbox" id="buyerNameProofConsent">
+              <label for="buyerNameProofConsent">Optional: Allow my first name only to appear in verified purchase notifications once my payment is confirmed (never email or phone).</label>
             </div>
             <div class="field-err" id="errForm"></div>
 
@@ -1980,6 +2529,14 @@ footer {
   </div>
 </footer>
 
+<!-- REAL-TIME VERIFIED PURCHASE NOTIFICATION (ONLY REAL CONFIRMED ORDERS) -->
+<div class="purchase-toast" id="purchaseToast" role="status" aria-live="polite">
+  <button type="button" class="purchase-toast-close" id="purchaseToastClose" aria-label="Dismiss notification">&times;</button>
+  <div class="purchase-toast-title" id="ptTitle">Purchase confirmed</div>
+  <p class="purchase-toast-text" id="ptText"></p>
+  <div class="purchase-toast-time" id="ptTime"></div>
+</div>
+
 <script>
 /* CONFIGURATION */
 var CFG = {
@@ -2010,8 +2567,270 @@ fetch("/api/config?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : 
     if ($("bk") && c.bank) $("bk").textContent = c.bank.name;
     if ($("ac") && c.bank) $("ac").textContent = c.bank.account;
     if ($("an") && c.bank) $("an").textContent = c.bank.holder;
+    if (c.bonus2_permission_confirmed) applyBonus2OfferCopy();
   }
 }).catch(function(){});
+
+function applyBonus2OfferCopy(){
+  var buySec = $("buy");
+  if (!buySec) return;
+  var buyKicker = buySec.querySelector(".kicker");
+  if (buyKicker) buyKicker.textContent = "ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES.";
+  var summary = buySec.querySelector(".offer-summary");
+  if (summary) {
+    summary.innerHTML =
+      '<div class="offer-row"><span>Main Ebook</span><strong>STOP CHASING CLIENTS</strong></div>' +
+      '<div class="offer-row"><span>Free Bonus #1</span><strong class="gold-txt">STOP BEGGING FOR SALES!</strong></div>' +
+      '<div class="offer-row"><span>Free Bonus #2</span><strong class="gold-txt">HOW TO BECOME A DAILY INCOME EARNER (John Agbo)</strong></div>' +
+      '<div class="offer-row"><span>Your Package</span><strong>ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES.</strong></div>' +
+      '<div class="offer-row total-row nums"><span>One-Time Payment</span><strong class="P">' + fmt(CFG.price || 2000) + '</strong></div>';
+  }
+  var mini = buySec.querySelector(".order-mini");
+  if (mini) {
+    mini.innerHTML = '<span><strong>3-Ebook Package</strong> (2 Free Bonuses · No Extra Charge)</span><span class="nums"><strong><span class="P">' + fmt(CFG.price || 2000) + '</span></strong></span>';
+  }
+  var buyLead = buySec.querySelector(".buy-grid > div > p[style*='max-width:46ch']");
+  if (buyLead) buyLead.textContent = "Invest once in knowledge that can help you improve your business and selling skills.";
+  var submitBtn = $("btnSubmitBuyer");
+  if (submitBtn && !submitBtn.disabled) {
+    submitBtn.innerHTML = 'GET YOUR 3-EBOOK PACKAGE NOW · <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+  }
+  var finalBtn = document.querySelector('#final-cta [data-cta="final"]');
+  if (finalBtn) finalBtn.textContent = "GET YOUR 3-EBOOK PACKAGE NOW";
+  var stickyBtn = document.querySelector('#st [data-cta="sticky"]');
+  if (stickyBtn) stickyBtn.innerHTML = 'GET YOUR 3-EBOOK PACKAGE NOW · <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+  var hdrBtn = document.querySelector('.header-cta');
+  if (hdrBtn) hdrBtn.textContent = "GET 3-EBOOK PACKAGE";
+}
+if (window.__SCC_BONUS2_ACTIVE__ || window.__SCC_BONUS2_PREVIEW__) {
+  applyBonus2OfferCopy();
+}
+
+/* AUTHENTIC AUTO-ROTATING CUSTOMER REVIEWS CAROUSEL (UP TO 20 APPROVED REVIEWS, ZERO FAKE DATA) */
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c];
+  });
+}
+var revCarouselTimer = null;
+var revLastSig = "";
+var revActiveIdx = 0;
+var revPaused = false;
+function stopRevTimer(){ if (revCarouselTimer) { clearInterval(revCarouselTimer); revCarouselTimer = null; } }
+function startRevTimer(total){
+  stopRevTimer();
+  if (total < 2 || revPaused) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  revCarouselTimer = setInterval(function(){
+    if (document.hidden || revPaused) return;
+    goToReviewSlide(revActiveIdx + 1, total);
+  }, 2800);
+}
+function goToReviewSlide(idx, total){
+  var track = document.getElementById("revSlides");
+  if (!track || total < 1) return;
+  revActiveIdx = ((idx % total) + total) % total;
+  track.style.transform = "translateX(-" + (revActiveIdx * 100) + "%)";
+  var dots = document.querySelectorAll("#revDots .rev-dot");
+  dots.forEach(function(dot, i){
+    dot.classList.toggle("active", i === revActiveIdx);
+    dot.setAttribute("aria-current", i === revActiveIdx ? "true" : "false");
+  });
+}
+function loadApprovedReviews(){
+  fetch("/api/reviews?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    var box = $("reviewsContainer");
+    if (!box || !d || !Array.isArray(d.reviews)) return;
+    var items = d.reviews.slice(0, 20);
+    var sig = items.map(function(x){ return x.id; }).join(",");
+    if (sig === revLastSig && items.length > 0) return;
+    revLastSig = sig;
+    if (!items.length) {
+      stopRevTimer();
+      box.innerHTML = '<div class="rev-empty" id="reviewsEmpty">Verified reader reviews will appear here as customers share their feedback. Purchased already? Leave your honest experience below.</div>';
+      return;
+    }
+    var slidesHtml = items.map(function(rv){
+      var stars = (typeof rv.rating === "number" && rv.rating >= 1 && rv.rating <= 5)
+        ? '<div class="rev-stars" aria-label="' + rv.rating + ' out of 5 stars">' + "★".repeat(rv.rating) + "☆".repeat(5 - rv.rating) + '</div>'
+        : "";
+      var badge = rv.verified_buyer ? '<span class="rev-verified">✓ Verified Buyer</span>' : "";
+      return '<div class="rev-slide"><article class="rev-card">' +
+        stars +
+        '<p class="rev-text">"' + escHtml(rv.text) + '"</p>' +
+        '<div class="rev-meta"><span>' + escHtml(rv.display_name || "Reader") + '</span>' + badge + '</div>' +
+      '</article></div>';
+    }).join("");
+    var controlsHtml = items.length > 1
+      ? '<div class="rev-controls">' +
+          '<button type="button" class="rev-nav-btn" id="revPrev" aria-label="Previous review">&lsaquo;</button>' +
+          '<div class="rev-dots" id="revDots">' + items.map(function(_, i){
+            return '<button type="button" class="rev-dot' + (i === 0 ? " active" : "") + '" data-rev-idx="' + i + '" aria-label="View review ' + (i + 1) + '"></button>';
+          }).join("") + '</div>' +
+          '<button type="button" class="rev-nav-btn" id="revNext" aria-label="Next review">&rsaquo;</button>' +
+        '</div>'
+      : "";
+    box.innerHTML = '<div class="rev-carousel" id="revCarousel">' +
+      '<div class="rev-viewport"><div class="rev-slides" id="revSlides">' + slidesHtml + '</div></div>' +
+      controlsHtml +
+    '</div>';
+    revActiveIdx = 0;
+    var wrap = $("revCarousel");
+    if (wrap) {
+      wrap.addEventListener("mouseenter", function(){ revPaused = true; });
+      wrap.addEventListener("mouseleave", function(){ revPaused = false; });
+      wrap.addEventListener("focusin", function(){ revPaused = true; });
+      wrap.addEventListener("focusout", function(){ revPaused = false; });
+    }
+    if ($("revPrev")) $("revPrev").addEventListener("click", function(){ goToReviewSlide(revActiveIdx - 1, items.length); });
+    if ($("revNext")) $("revNext").addEventListener("click", function(){ goToReviewSlide(revActiveIdx + 1, items.length); });
+    document.querySelectorAll("#revDots .rev-dot").forEach(function(dot){
+      dot.addEventListener("click", function(){ goToReviewSlide(Number(dot.dataset.revIdx) || 0, items.length); });
+    });
+    startRevTimer(items.length);
+  }).catch(function(){});
+}
+loadApprovedReviews();
+setInterval(function(){ if (!document.hidden) loadApprovedReviews(); }, 60000);
+
+if ($("btnToggleReviewForm") && $("reviewFormWrap")) {
+  $("btnToggleReviewForm").addEventListener("click", function(){
+    $("reviewFormWrap").classList.toggle("open");
+    if ($("reviewFormWrap").classList.contains("open") && $("revText")) {
+      $("revText").focus();
+    }
+  });
+}
+if ($("reviewForm")) {
+  $("reviewForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var msg = $("revMsg");
+    var btn = $("btnSubmitReview");
+    var text = ($("revText").value || "").trim();
+    if (text.length < 15) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = "Please write at least 15 characters about your experience.";
+      return;
+    }
+    btn.disabled = true;
+    msg.style.color = "#475569";
+    msg.textContent = "Submitting your review...";
+    try {
+      var res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: ($("revName").value || "").trim(),
+          order_id: ($("revOrderId").value || "").trim(),
+          rating: $("revRating").value ? Number($("revRating").value) : null,
+          text: text,
+          anonymous: $("revAnon").checked
+        })
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !data.ok) throw new Error(data.error || "Could not submit review.");
+      msg.style.color = "#166534";
+      msg.textContent = data.message || "Thank you! Your review is pending approval.";
+      $("reviewForm").reset();
+      track("review_submitted", { section: "reviews", label: data.verified_buyer ? "verified" : "unverified" });
+    } catch (err) {
+      msg.style.color = "#B91C1C";
+      msg.textContent = err.message || "Could not submit review. Please try again.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/* AUTOMATED VERIFIED PURCHASE NOTIFICATIONS (RANDOMIZED, CONSENT-AWARE, AUTO-REFRESHING, NEVER REPEATED) */
+(function initVerifiedPurchaseToasts(){
+  var toast = $("purchaseToast");
+  var closeBtn = $("purchaseToastClose");
+  if (!toast) return;
+  try { if (sessionStorage.getItem("scc_notif_dismissed") === "1") return; } catch(e){}
+  var dismissed = false;
+  var displaying = false;
+  var queue = [];
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function(){
+      dismissed = true;
+      toast.classList.remove("show");
+      setTimeout(function(){ toast.style.display = "none"; }, 300);
+      try { sessionStorage.setItem("scc_notif_dismissed", "1"); } catch(e){}
+    });
+  }
+  function getSeen(){
+    try { return JSON.parse(localStorage.getItem("scc_seen_notif_ids") || "[]"); } catch(e){ return []; }
+  }
+  function markSeen(id){
+    try {
+      var list = getSeen();
+      if (list.indexOf(id) === -1) {
+        list.push(id);
+        if (list.length > 200) list = list.slice(-200);
+        localStorage.setItem("scc_seen_notif_ids", JSON.stringify(list));
+      }
+    } catch(e){}
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function timeAgo(ts){
+    if (!ts) return "Verified purchase";
+    var secs = Math.max(1, Math.round((Date.now() - ts) / 1000));
+    if (secs < 60) return "Just verified";
+    if (secs < 3600) return Math.round(secs / 60) + " min ago";
+    if (secs < 86400) return Math.round(secs / 3600) + " hr ago";
+    var days = Math.round(secs / 86400);
+    return days === 1 ? "Yesterday" : days + " days ago";
+  }
+  function showNext(){
+    if (dismissed || displaying || !queue.length || document.hidden) return;
+    var p = queue.shift();
+    displaying = true;
+    var hasConsentName = !!(p.consent_name && p.first_name);
+    if (hasConsentName) {
+      $("ptTitle").textContent = "Payment Received!";
+      $("ptText").textContent = p.first_name + " just purchased STOP CHASING CLIENTS.";
+    } else {
+      $("ptTitle").textContent = "New Purchase Confirmed!";
+      $("ptText").textContent = "Someone just purchased the STOP CHASING CLIENTS ebook package for " + fmt(p.amount || 2000) + ".";
+    }
+    $("ptTime").textContent = timeAgo(p.confirmed_at);
+    markSeen(p.id_hash);
+    toast.style.display = "block";
+    requestAnimationFrame(function(){ toast.classList.add("show"); });
+    setTimeout(function(){
+      toast.classList.remove("show");
+      setTimeout(function(){
+        toast.style.display = "none";
+        displaying = false;
+        if (!dismissed && queue.length) setTimeout(showNext, 2600);
+      }, 300);
+    }, 4800);
+  }
+  function fetchEligiblePurchases(delayMs){
+    if (dismissed) return;
+    fetch("/api/recent-purchases?t=" + Date.now()).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (dismissed || !d || !Array.isArray(d.purchases) || !d.purchases.length) return;
+      var seen = getSeen();
+      var queuedIds = queue.map(function(x){ return x.id_hash; });
+      var fresh = d.purchases.filter(function(p){
+        return p && p.id_hash && seen.indexOf(p.id_hash) === -1 && queuedIds.indexOf(p.id_hash) === -1;
+      });
+      if (!fresh.length) return;
+      queue = queue.concat(shuffle(fresh));
+      if (!displaying) setTimeout(showNext, delayMs || 0);
+    }).catch(function(){});
+  }
+  fetchEligiblePurchases(2800);
+  setInterval(function(){ if (!document.hidden && !dismissed) fetchEligiblePurchases(400); }, 45000);
+})();
 
 /* REAL CHAPTER ROADMAP FOR STOP CHASING CLIENTS */
 var chapters = [
@@ -2364,6 +3183,7 @@ if ($("buyerForm")) {
           email: email,
           phone: phone,
           consent: true,
+          social_proof_name_consent: !!($("buyerNameProofConsent") && $("buyerNameProofConsent").checked),
           lt: LT,
           ft: FT,
           referrer: LT.referrer,
@@ -2430,7 +3250,7 @@ all("[data-cta]").forEach(function(a){
 });
 
 /* FULL-PAGE SECTION VIEW TRACKING (ONCE PER SECTION PER SESSION) */
-var TRACKED_SECTIONS = ["flyer", "hero", "story", "problem", "bundle", "preview", "compare", "author", "buy", "faq-section", "final-cta"];
+var TRACKED_SECTIONS = ["top-offer-bar", "flyer", "hero", "story", "problem", "bundle", "bonus-daily-income", "preview", "compare", "author", "reviews", "buy", "faq-section", "final-cta"];
 function markSectionViewed(id){
   var key = "scc_sec_" + id;
   try {
