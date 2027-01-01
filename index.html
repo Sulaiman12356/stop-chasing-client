@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>STOP CHASING CLIENTS – Attract Better Clients | Mr. Clarity</title>
+<title>STOP CHASING CLIENTS | Attract Better Clients | Mr. Clarity</title>
 <meta name="description" content="Get STOP CHASING CLIENTS plus the free bonus ebook STOP BEGGING FOR SALES! by Onifade Sulaiman (Mr. Clarity) for ₦2,000 one-time. Two practical business ebooks to attract better clients, build trust, and sell with confidence.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230A101D'/%3E%3Crect x='4' y='4' width='56' height='56' rx='9' fill='none' stroke='%23FFC400' stroke-width='2.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='26' fill='%23FFC400'%3EMC%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="https://stop-chasing-client-guide.vercel.app/">
@@ -13,7 +13,7 @@
 
 <!-- OpenGraph -->
 <meta property="og:site_name" content="Mr. Clarity | Stop Chasing Clients">
-<meta property="og:title" content="STOP CHASING CLIENTS – Attract Better Clients | Mr. Clarity">
+<meta property="og:title" content="STOP CHASING CLIENTS | Attract Better Clients | Mr. Clarity">
 <meta property="og:description" content="You're tired of chasing clients. Buy STOP CHASING CLIENTS for ₦2,000 and get STOP BEGGING FOR SALES! free. Two practical business ebooks to position your value, build customer trust, and sell with confidence.">
 <meta property="og:type" content="product">
 <meta property="og:url" content="https://stop-chasing-client-guide.vercel.app/">
@@ -28,7 +28,7 @@
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="STOP CHASING CLIENTS – Attract Better Clients | Mr. Clarity">
+<meta name="twitter:title" content="STOP CHASING CLIENTS | Attract Better Clients | Mr. Clarity">
 <meta name="twitter:description" content="Two practical business ebooks for ₦2,000 one-time: STOP CHASING CLIENTS plus the free bonus ebook STOP BEGGING FOR SALES!">
 <meta name="twitter:image" content="/assets/aistudio/combine_stop_chasing_client_and_sales_flyer_bc396e09.png">
 <meta name="twitter:creator" content="@claritydigitalacademy">
@@ -1883,12 +1883,64 @@ footer {
   margin: 0 auto;
   text-align: center;
 }
-.offer-top-kicker {
-  font: 700 11.5px/1.2 var(--font-display);
+.ny-badge {
+  display: inline-block;
+  background: #DC2626;
+  color: #FFFFFF;
+  font: 900 clamp(12.5px, 1.8vw, 15px)/1 var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid #FFC400;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+}
+.ny-timer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 196, 0, 0.65);
+  border-radius: 10px;
+  padding: 7px 14px;
+}
+.ny-timer-label {
+  font: 800 12px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: #FFC400;
-  margin-bottom: 4px;
+}
+.ny-timer-boxes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ny-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  background: #FFFFFF;
+  color: #0A101D;
+  border-radius: 6px;
+  padding: 4px 6px 3px;
+  line-height: 1;
+}
+.ny-box b {
+  font: 900 18px/1 var(--font-display);
+}
+.ny-box small {
+  font: 800 8.5px/1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  color: #475569;
+  margin-top: 2px;
+}
+.ny-sep {
+  font: 900 18px/1 var(--font-display);
+  color: #FFC400;
 }
 .bar-draft-tag {
   display: inline-block;
@@ -2210,11 +2262,12 @@ footer {
 }
 .rev-msg { font-size: 13.5px; margin-top: 8px; font-weight: 600; }
 
-/* WHITE BOTTOM-RIGHT CORNER SOCIAL-PROOF POPUP CARDS (10s ON / 10s INTERVAL) */
+/* WHITE TOP-RIGHT CORNER SOCIAL-PROOF POPUP CARDS (10s ON / 10s INTERVAL) */
 .sp-card {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  top: 16px;
+  right: 16px;
+  bottom: auto;
   z-index: 95;
   box-sizing: border-box;
   width: min(336px, calc(100vw - 32px));
@@ -2226,7 +2279,7 @@ footer {
   padding: 13px 36px 13px 14px;
   display: none;
   opacity: 0;
-  transform: translateY(14px) scale(0.97);
+  transform: translateY(-14px) scale(0.97);
   transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   box-shadow: 0 18px 40px rgba(10, 16, 29, 0.18);
@@ -2350,10 +2403,11 @@ footer {
 
 @media (max-width: 899px) {
   .sp-card {
-    right: 12px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    right: 10px;
     left: auto;
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-    width: min(330px, calc(100vw - 24px));
+    bottom: auto;
+    width: min(328px, calc(100vw - 20px));
     padding: 12px 36px 12px 12px;
   }
   .sp-icon { flex: 0 0 32px; width: 32px; height: 32px; font-size: 13px; }
@@ -2361,14 +2415,26 @@ footer {
 }
 
 @media (max-width: 360px) {
-  .sp-card { right: 8px; width: calc(100vw - 16px); padding: 10px 32px 10px 10px; }
+  .sp-card {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    bottom: auto;
+    width: calc(100vw - 16px);
+    padding: 10px 32px 10px 10px;
+  }
   .sp-icon { flex: 0 0 28px; width: 28px; height: 28px; font-size: 12px; }
   .sp-title { font-size: 10.5px; }
   .sp-text { font-size: 12px; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  .sp-card { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: min(320px, calc(100vw - 24px)); padding: 9px 32px 9px 11px; }
+  .sp-card {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    bottom: auto;
+    max-width: min(320px, calc(100vw - 20px));
+    padding: 9px 32px 9px 11px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2404,22 +2470,22 @@ footer {
     <div class="wrap hero-stack">
       <div class="hero-top-copy">
         <h1>YOU'RE TIRED OF CHASING CLIENTS. <mark>AREN'T YOU?</mark></h1>
-        <p class="hero-sub">You keep posting. You keep promoting. You keep explaining why people should choose your business.</p>
-        <p class="hero-lead">Yet somehow, getting customers still feels harder than it should. Maybe the problem isn't how hard you're working. Maybe it's how you're positioning your value.</p>
+        <p class="hero-sub">Let's be honest. You post every day. You pitch. You reply to DMs. You bend over backwards explaining why someone should hire you.</p>
+        <p class="hero-lead">And still, people read your price and go quiet. It hurts, because you know you are good at what you do. You don't need to hustle harder. You just need people to finally see your worth before they ask for your price.</p>
 
         <ul class="hero-list">
-          <li>Discover how to attract better clients who appreciate your work.</li>
-          <li>Communicate your value clearly and build customer trust.</li>
-          <li>Improve the way customers perceive and choose your business.</li>
+          <li>Attract clients who respect your work and stop haggling over every naira.</li>
+          <li>Show people clearly why choosing you is the smartest move they can make.</li>
+          <li>Stop sounding desperate in DMs and start having calm, confident sales talks.</li>
         </ul>
 
         <div class="hero-action">
           <div class="price-line nums">
             <span class="now P">₦2,000</span>
-            <span class="save-text" style="color:var(--body)">STOP CHASING CLIENTS + STOP BEGGING FOR SALES! FREE</span>
+            <span class="save-text" style="color:var(--body)">ALL 3 EBOOKS TODAY (MAIN GUIDE + 2 FREE BONUSES)</span>
           </div>
-          <a href="#buy" class="btn" data-cta="hero">YES! I WANT TO ATTRACT BETTER CLIENTS.</a>
-          <p class="hero-note">Two practical business guides. One payment. Digital delivery after successful payment verification.</p>
+          <a href="#buy" class="btn" data-cta="hero">YES, SEND ME ALL 3 EBOOKS FOR ₦2,000</a>
+          <p class="hero-note">Pay once via bank transfer. Your files arrive straight in your email after confirmation.</p>
         </div>
       </div>
 
@@ -2488,29 +2554,28 @@ footer {
   <section class="soft" id="story">
     <div class="wrap story-shell">
       <div class="sec-head" style="margin-bottom:22px">
-        <p class="kicker neutral">A familiar reality</p>
-        <h2>THE EXHAUSTING SIDE OF RUNNING A BUSINESS NOBODY TALKS ABOUT.</h2>
+        <p class="kicker neutral">Sound familiar?</p>
+        <h2>NOBODY TALKS ABOUT HOW DRAINING IT GETS TO KEEP BEGGING FOR SALES.</h2>
       </div>
 
       <div class="story-body">
-        <p>Imagine waking up every morning with the determination to grow your business.</p>
+        <p>You wake up ready to push your business forward again.</p>
 
         <div class="story-rhythm">
-          <span>You prepare your products.</span>
-          <span>You create promotional graphics.</span>
-          <span>You post on social media.</span>
-          <span>You send messages.</span>
-          <span>You tell people about your services.</span>
-          <span>You follow up with potential customers.</span>
-          <span><strong>And then you wait.</strong></span>
+          <span>You fix up your product or offer.</span>
+          <span>You design fresh flyers.</span>
+          <span>You post on WhatsApp status, Instagram, and Facebook.</span>
+          <span>You reply politely to every "how much?"</span>
+          <span>You follow up kindly.</span>
+          <span><strong>And then silence.</strong></span>
         </div>
 
-        <p>Some people ask for your price and disappear. Some promise to get back to you but never do. Others compare your prices with someone who offers something completely different.</p>
-        <p>Sometimes, you even find yourself reducing your price just to convince someone to buy.</p>
-        <p>And the most frustrating part? You know you have something valuable to offer. You know you can deliver. But getting the right people to recognise that value is another challenge entirely.</p>
+        <p>"I'll get back to you." Then nothing. Next thing you know, someone is comparing your quality work with the cheapest seller down the street.</p>
+        <p>Some days you even cut your price just so the sale won't slip away. And afterwards, you feel annoyed with yourself.</p>
+        <p>The painful part is simple: you KNOW you deliver great work. Getting people to see that before they run off is the real headache.</p>
 
         <div class="story-pivot">
-          What if you don't always need to chase harder? What if you need to position your value better?
+          Maybe you don't need to shout louder or drop your price. Maybe you just need a smarter way to present your value so good buyers come ready to pay.
         </div>
       </div>
     </div>
@@ -2520,23 +2585,23 @@ footer {
   <section id="problem">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker neutral">Why selling feels harder than it should</p>
-        <h2>THE MORE YOU BEG FOR ATTENTION, THE MORE EXHAUSTING SELLING CAN BECOME.</h2>
-        <p>If running your business often leaves you stuck in one or more of these patterns, you are not alone.</p>
+        <p class="kicker neutral">Let's call it what it is</p>
+        <h2>THE HARDER YOU CHASE, THE FASTER GOOD BUYERS PULL BACK.</h2>
+        <p>If even two of these hit close to home, you wrote this moment with your own sweat:</p>
       </div>
 
       <div class="problem-grid">
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Constantly convincing people to buy.</span></div>
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Struggling to explain why your service deserves its price.</span></div>
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Attracting people who only want the cheapest option.</span></div>
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Finding it difficult to establish customer trust.</span></div>
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Getting enquiries without enough completed purchases.</span></div>
-        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Depending entirely on constant promotion to attract attention.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Typing long paragraphs just to beg one person to buy.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Feeling shy or awkward whenever it's time to state your price.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Attracting mostly window shoppers hunting for the cheapest deal.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Hearing "send account details" from people who never actually transfer.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Getting plenty of likes and DMs, yet very few completed sales.</span></div>
+        <div class="problem-item"><span class="problem-mark" aria-hidden="true">×</span><span>Knowing your sales disappear the day you stop posting.</span></div>
       </div>
 
       <div class="insight-band">
-        <p>Your business deserves more than endless promotion. Customers need to understand your value, recognise your credibility and feel confident about choosing you.</p>
-        <p>You cannot control every customer's decision, but you can improve how you communicate and position your offer.</p>
+        <p>Good news: you don't have to keep living like that. When customers truly understand what you bring to the table, trust comes faster and selling stops feeling like a wrestling match.</p>
+        <p>You can't force every person to buy, sure. But you CAN fix how your offer looks, sounds, and feels so the right ones say yes without begging.</p>
       </div>
     </div>
   </section>
@@ -2545,9 +2610,9 @@ footer {
   <section class="soft" id="bundle">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker neutral">Buy 1, get 1 free · Complete <span class="P nums">₦2,000</span> bundle</p>
-        <h2>IT'S TIME TO CHANGE HOW YOU ATTRACT CLIENTS.</h2>
-        <p>Two practical digital guides built to help you rethink positioning, customer trust, and everyday selling without hype or unrealistic promises.</p>
+        <p class="kicker neutral">New Year Discount Bonus · <span class="P nums">₦2,000</span> Only</p>
+        <h2>READY TO START ATTRACTING BETTER CLIENTS?</h2>
+        <p>No fluff. No fake overnight riches promises. Just plain, practical ebooks you can read tonight on your phone and put to work tomorrow morning.</p>
       </div>
 
       <div class="bundle-grid">
@@ -2605,10 +2670,10 @@ footer {
 
       <div class="preview-grid">
         <div class="preview-card">
-          <h3>STOP CHASING CLIENTS – Chapter Roadmap</h3>
+          <h3>STOP CHASING CLIENTS: Chapter Roadmap</h3>
           <p class="p-meta">By Onifade Sulaiman (Mr. Clarity) · 15 practical chapters in digital PDF format</p>
           <ul class="toc-grid" id="tocCompact"></ul>
-          <p class="preview-note">Full PDF editions are delivered privately to your email after payment verification.</p>
+          <p class="preview-note">Your PDF copies are sent straight to your email once payment is confirmed.</p>
         </div>
 
         <aside class="preview-bonus-box">
@@ -2663,13 +2728,12 @@ footer {
   <section id="author">
     <div class="wrap trust-grid">
       <div class="author-msg">
-        <p class="kicker neutral">Author note</p>
-        <h2 style="font-size:clamp(25px,3.2vw,34px);margin-bottom:16px">A MESSAGE FROM MR. CLARITY</h2>
-        <p>I believe that having something valuable to offer is important, but knowing how to communicate that value matters too.</p>
-        <p>Many businesses work hard to attract customers, yet struggle to make potential customers understand why their products or services are worth choosing.</p>
-        <p>These guides were created to explore that important side of business.</p>
-        <p>My goal is to share practical ideas that can help you think differently about attracting clients, building trust and improving the way you sell.</p>
-        <p class="author-sign">— Onifade Sulaiman (Mr. Clarity).</p>
+        <p class="kicker neutral">A word from the author</p>
+        <h2 style="font-size:clamp(25px,3.2vw,34px);margin-bottom:16px">WHY I WROTE THESE BOOKS FOR YOU</h2>
+        <p>I've watched too many talented people struggle to get paid what their work is actually worth.</p>
+        <p>Not because they weren't good. Simply because nobody ever showed them how buyers actually think, why trust wins faster than loud promos, and how to present an offer with quiet confidence.</p>
+        <p>That's why I wrote these guides in plain English, straight from real experience, so you can finish reading and immediately spot what to change in your business.</p>
+        <p class="author-sign">Onifade Sulaiman (Mr. Clarity)</p>
       </div>
 
       <div class="fit-card" id="trust">
@@ -2719,12 +2783,12 @@ footer {
           </div>
         </div>
 
-        <p style="color:#CBD5E1;font-size:15px;max-width:46ch;margin-top:16px">Don't just keep wondering what you could do differently. Take a practical step towards improving how you attract clients and communicate your value.</p>
+        <p style="color:#CBD5E1;font-size:15px;max-width:46ch;margin-top:16px">Think about what one single good client pays you. Investing <span class="P nums">₦2,000</span> once to sharpen how you attract, win, and price your work is an easy call.</p>
 
         <div class="urgency-note">
-          <h3>DON'T LET ANOTHER MONTH PASS WITH THE SAME QUESTIONS.</h3>
-          <p>You can continue using the same approach and hoping that things will eventually improve. Or you can take time to understand the psychology of attracting clients, communicating value and building customer trust.</p>
-          <p>The <span class="P nums">₦2,000</span> offer gives you an opportunity to start learning today. Don't make the decision harder than it needs to be.</p>
+          <h3>DON'T PUT THIS OFF UNTIL NEXT MONTH.</h3>
+          <p>You can close this page and go right back to posting, hoping, and chasing ghost buyers. Or you can grab all three guides tonight for less than the price of a lunch plate and start doing things differently.</p>
+          <p>This New Year Discount Bonus won't stay open long. Grab your copy while it's still <span class="P nums">₦2,000</span>.</p>
         </div>
       </div>
 
@@ -2840,12 +2904,12 @@ footer {
   <section class="dark final-cta" id="final-cta">
     <div class="wrap final-cta-inner">
       <div>
-        <h2>YOUR NEXT CUSTOMER MAY NOT NEED MORE CONVINCING. YOUR BUSINESS MAY NEED BETTER POSITIONING.</h2>
-        <p class="final-cta-sub">Stop relying only on constant promotion. Start understanding how to communicate value, build trust and attract customers who appreciate what you offer. Get <strong style="color:#FFFFFF">STOP CHASING CLIENTS</strong> and receive <strong style="color:#FFFFFF">STOP BEGGING FOR SALES!</strong> free. Both ebooks for just <strong style="color:#FFFFFF" class="P nums">₦2,000</strong>.</p>
+        <h2>STOP CHASING. START ATTRACTING BUYERS WHO VALUE YOUR WORK.</h2>
+        <p class="final-cta-sub">You're literally one <strong style="color:#FFFFFF" class="P nums">₦2,000</strong> decision away from all three guides: <strong style="color:#FFFFFF">STOP CHASING CLIENTS</strong>, <strong style="color:#FFFFFF">STOP BEGGING FOR SALES!</strong>, and <strong style="color:#FFFFFF">HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong>. Don't miss the New Year Discount Bonus before the timer runs out.</p>
       </div>
       <div class="final-cta-actions">
-        <a href="#buy" class="btn" data-cta="final">YES! GET MY TWO EBOOKS NOW.</a>
-        <p class="final-reassure">Secure payment. Digital products. Customer support available.</p>
+        <a href="#buy" class="btn" data-cta="final">YES, CLAIM MY 3 EBOOKS NOW</a>
+        <p class="final-reassure">Pay once. Direct bank transfer. Friendly WhatsApp support.</p>
       </div>
     </div>
   </section>
@@ -2950,14 +3014,14 @@ function applyBonus2OfferCopy(){
   var buySec = $("buy");
   if (!buySec) return;
   var buyKicker = buySec.querySelector(".kicker");
-  if (buyKicker) buyKicker.textContent = "ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES.";
+  if (buyKicker) buyKicker.textContent = "NEW YEAR DISCOUNT BONUS: ALL 3 EBOOKS FOR ₦2,000";
   var summary = buySec.querySelector(".offer-summary");
   if (summary) {
     summary.innerHTML =
       '<div class="offer-row"><span>Main Ebook</span><strong>STOP CHASING CLIENTS</strong></div>' +
       '<div class="offer-row"><span>Free Bonus #1</span><strong class="gold-txt">STOP BEGGING FOR SALES!</strong></div>' +
-      '<div class="offer-row"><span>Free Bonus #2</span><strong class="gold-txt">HOW TO BECOME A DAILY INCOME EARNER IN 2027 (Onifade Sulaiman)</strong></div>' +
-      '<div class="offer-row"><span>Your Package</span><strong>ONE PAYMENT. THREE EBOOKS. NO RECURRING CHARGES.</strong></div>' +
+      '<div class="offer-row"><span>Free Bonus #2</span><strong class="gold-txt">HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong></div>' +
+      '<div class="offer-row"><span>Your Package</span><strong>All 3 Ebooks, Pay Once Only</strong></div>' +
       '<div class="offer-row total-row nums"><span>One-Time Payment</span><strong class="P">' + fmt(CFG.price || 2000) + '</strong></div>';
   }
   var mini = buySec.querySelector(".order-mini");
@@ -2965,17 +3029,17 @@ function applyBonus2OfferCopy(){
     mini.innerHTML = '<span><strong>3-Ebook Package</strong> (2 Free Bonuses · No Extra Charge)</span><span class="nums"><strong><span class="P">' + fmt(CFG.price || 2000) + '</span></strong></span>';
   }
   var buyLead = buySec.querySelector(".buy-grid > div > p[style*='max-width:46ch']");
-  if (buyLead) buyLead.textContent = "Invest once in knowledge that can help you improve your business and selling skills.";
+  if (buyLead) buyLead.textContent = "Think about what one single good client pays you. Paying " + fmt(CFG.price || 2000) + " once to sharpen how you attract, win, and price your work is an easy call.";
   var submitBtn = $("btnSubmitBuyer");
   if (submitBtn && !submitBtn.disabled) {
-    submitBtn.innerHTML = 'GET YOUR 3-EBOOK PACKAGE NOW · <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+    submitBtn.innerHTML = 'SEND ME ALL 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
   }
   var finalBtn = document.querySelector('#final-cta [data-cta="final"]');
-  if (finalBtn) finalBtn.textContent = "GET YOUR 3-EBOOK PACKAGE NOW";
+  if (finalBtn) finalBtn.textContent = "YES, CLAIM MY 3 EBOOKS NOW";
   var stickyBtn = document.querySelector('#st [data-cta="sticky"]');
-  if (stickyBtn) stickyBtn.innerHTML = 'GET YOUR 3-EBOOK PACKAGE NOW · <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+  if (stickyBtn) stickyBtn.innerHTML = 'CLAIM 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
   var hdrBtn = document.querySelector('.header-cta');
-  if (hdrBtn) hdrBtn.textContent = "GET 3-EBOOK PACKAGE";
+  if (hdrBtn) hdrBtn.textContent = "GET 3 EBOOKS";
 }
 applyBonus2OfferCopy();
 
@@ -3342,16 +3406,48 @@ if ($("tocCompact")) {
   $("tocCompact").innerHTML = chapters.map(function(t){ return "<li>" + t + "</li>"; }).join("");
 }
 
+/* NEW YEAR DISCOUNT COUNTDOWN (< 12 HOURS, PERSISTED PER VISITOR) */
+(function initNyCountdown(){
+  var hEl = $("nyH"), mEl = $("nyM"), sEl = $("nyS");
+  if (!hEl || !mEl || !sEl) return;
+  var KEY = "scc_ny_offer_end_v1";
+  var DURATION_MS = (11 * 3600 + 47 * 60 + 23) * 1000; // 11h 47m 23s (strictly under 12 hours)
+  var endTs = 0;
+  try {
+    var saved = Number(localStorage.getItem(KEY) || "0");
+    if (saved && saved > Date.now() && (saved - Date.now()) < 12 * 3600 * 1000) {
+      endTs = saved;
+    } else {
+      endTs = Date.now() + DURATION_MS;
+      localStorage.setItem(KEY, String(endTs));
+    }
+  } catch(e) {
+    endTs = Date.now() + DURATION_MS;
+  }
+  function pad(n){ return n < 10 ? "0" + n : String(n); }
+  function tick(){
+    var left = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
+    var h = Math.floor(left / 3600);
+    var m = Math.floor((left % 3600) / 60);
+    var s = left % 60;
+    hEl.textContent = pad(h);
+    mEl.textContent = pad(m);
+    sEl.textContent = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
 /* FAQ */
 var faq = [
-  ["What exactly am I buying?", "You are purchasing STOP CHASING CLIENTS as a digital PDF ebook, and you receive STOP BEGGING FOR SALES! as a free bonus digital PDF ebook with your order."],
-  ["Are both ebooks really included for ₦2,000?", "Yes. The ₦2,000 payment is a one-time price that covers both STOP CHASING CLIENTS and the free bonus ebook STOP BEGGING FOR SALES! with no hidden charges."],
-  ["Are these physical books or digital ebooks?", "Both are digital PDF ebooks designed to be read easily on your phone, tablet, or computer. No physical shipping is required."],
-  ["How will I receive the ebooks after payment?", "After your payment is confirmed, your digital ebooks are delivered to the email address you provided during checkout. You can also check your order status or contact support on WhatsApp."],
-  ["How long does payment confirmation take?", "Payments are completed via bank transfer to our official Opay account and confirmed manually after you share your transfer receipt and order reference on WhatsApp. Confirmation usually takes 5 to 30 minutes during support hours, and both ebooks are sent straight to your email once verified."],
-  ["Who are these ebooks best suited for?", "They are written for freelancers, designers, marketers, developers, writers, photographers, virtual assistants, coaches, consultants, and service providers who want better-fit clients and stronger customer trust."],
-  ["Can I read them on my phone?", "Yes. Both PDF ebooks open smoothly in standard PDF readers on Android, iPhone, tablets, and laptops."],
-  ["What if I have an issue accessing my order?", "Message Mr. Clarity directly on WhatsApp or email support with your order reference and payment receipt, and we will help you resolve access promptly."]
+  ["What exactly am I getting for ₦2,000?", "You get all three PDF ebooks: STOP CHASING CLIENTS, plus both free bonuses: STOP BEGGING FOR SALES! and HOW TO BECOME A DAILY INCOME EARNER IN 2027."],
+  ["Is ₦2,000 really a one-time payment?", "Yes! You pay ₦2,000 once only. No monthly bills, no hidden charges, no surprise renewals."],
+  ["Are these physical books or digital ebooks?", "All three are digital PDF ebooks made to read easily on your phone, tablet, or laptop. Nothing gets delayed by shipping."],
+  ["How do I get my ebooks after I pay?", "Transfer ₦2,000 to the Opay account shown at checkout, then tap the WhatsApp button to send your receipt. Once confirmed, your ebooks go straight to your email."],
+  ["How fast is confirmation?", "Confirmation usually takes 5 to 30 minutes during support hours once you send your receipt and order reference on WhatsApp."],
+  ["Who will benefit most from these guides?", "Anyone selling a product or skill: freelancers, designers, marketers, coaches, vendors, writers, photographers, and small business owners tired of chasing people who never pay."],
+  ["Can I read them comfortably on my phone?", "Yes! Every file opens cleanly on Android, iPhone, tablets, and laptops with any standard PDF reader."],
+  ["What if I run into any trouble opening my files?", "Just send a quick WhatsApp message to Mr. Clarity with your order reference and receipt. You'll get sorted out quickly."]
 ];
 if ($("faq")) {
   $("faq").innerHTML = faq.map(function(q){

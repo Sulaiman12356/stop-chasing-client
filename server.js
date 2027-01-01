@@ -263,14 +263,24 @@ const DEMO_REVIEWS = [
 ];
 
 const renderTopOfferBar = () => {
-  return `<div class="offer-top-bar" id="top-offer-bar" role="region" aria-label="Package offer announcement">
+  return `<div class="offer-top-bar" id="top-offer-bar" role="region" aria-label="New Year Discount Bonus">
   <div class="wrap offer-top-inner">
     <div class="offer-top-copy">
-      <div class="offer-top-kicker">One-time purchase · No subscription · Instant digital delivery</div>
-      <div class="offer-top-headline">ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</div>
-      <p class="offer-top-sub">Get <strong>STOP CHASING CLIENTS</strong> and receive two practical bonus ebooks at no additional cost — just <strong class="P nums">₦2,000</strong> once.</p>
+      <div class="ny-badge">NEW YEAR DISCOUNT BONUS</div>
+      <div class="offer-top-headline">Get All 3 Ebooks Today for Just <span class="P nums">₦2,000</span></div>
+      <p class="offer-top-sub">Buy <strong>STOP CHASING CLIENTS</strong> right now and get both bonus ebooks free before this offer closes.</p>
     </div>
-    <a href="#buy" class="offer-top-cta" data-cta="top_announcement">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
+    <div class="ny-timer" id="nyCountdown" aria-label="Offer countdown timer">
+      <span class="ny-timer-label">Offer ends in</span>
+      <div class="ny-timer-boxes nums">
+        <span class="ny-box"><b id="nyH">11</b><small>HRS</small></span>
+        <span class="ny-sep">:</span>
+        <span class="ny-box"><b id="nyM">47</b><small>MIN</small></span>
+        <span class="ny-sep">:</span>
+        <span class="ny-box"><b id="nyS">23</b><small>SEC</small></span>
+      </div>
+    </div>
+    <a href="#buy" class="offer-top-cta" data-cta="top_announcement">CLAIM MY ₦2,000 BUNDLE &rarr;</a>
   </div>
 </div>`;
 };
@@ -291,18 +301,18 @@ const renderBonus2Section = () => {
 
       <article class="bonus2-card">
         <div class="bonus2-cover">
-          <img src="/assets/aistudio/mock_up_cd56ee41.png" width="1254" height="1254" alt="HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity) — Free Bonus #2 Ebook" loading="eager" decoding="async">
+          <img src="/assets/aistudio/mock_up_cd56ee41.png" width="1254" height="1254" alt="HOW TO BECOME A DAILY INCOME EARNER IN 2027 by Onifade Sulaiman (Mr. Clarity), Free Bonus #2 Ebook" loading="eager" decoding="async">
         </div>
         <div class="bonus2-body">
           <div class="bonus2-eyebrow">FREE BONUS #2 · Included With Your Order</div>
           <h3>HOW TO BECOME A DAILY INCOME EARNER IN 2027</h3>
           <p class="b2-subtitle"><em>The Practical Guide to Making Money Every Single Day.</em></p>
           <p class="bonus2-author">Author: <strong>ONIFADE SULAIMAN (MR. CLARITY)</strong></p>
-          <p class="bonus2-intro">Discover practical ways to identify income opportunities, turn your skills into money, attract customers, build multiple income streams and manage your earnings more wisely. Included free alongside <strong>STOP CHASING CLIENTS</strong> and <strong>FREE BONUS #1: STOP BEGGING FOR SALES!</strong></p>
+          <p class="bonus2-intro">Looking for practical ways to spot real income ideas, turn the skills you already have into money, win paying customers, and handle your cash wisely? This extra guide comes free right alongside <strong>STOP CHASING CLIENTS</strong> and <strong>STOP BEGGING FOR SALES!</strong>.</p>
 
           <div class="bonus2-bundle-note">
-            <strong>ONE-TIME PAYMENT. 3 EBOOKS. 2 FREE BONUSES!</strong>
-            <span>Get all three digital ebooks for just <span class="P nums">₦2,000</span> — no additional charge:</span>
+            <strong>NEW YEAR DISCOUNT BONUS: 3 EBOOKS FOR <span class="P nums">₦2,000</span></strong>
+            <span>Pay once and get all three ebooks sent straight to you, no extra fees:</span>
             <ol class="bonus2-ol">
               <li>MAIN EBOOK: STOP CHASING CLIENTS</li>
               <li>FREE BONUS #1: STOP BEGGING FOR SALES!</li>
@@ -311,8 +321,8 @@ const renderBonus2Section = () => {
           </div>
 
           <div class="bonus2-cta-row">
-            <a href="#buy" class="btn" data-cta="bonus2_cta">GET YOUR 3-EBOOK PACKAGE NOW &rarr;</a>
-            <span class="bonus2-cta-sub">One-time payment of <strong class="P nums">₦2,000</strong>. Both bonuses are included free.</span>
+            <a href="#buy" class="btn" data-cta="bonus2_cta">CLAIM ALL 3 EBOOKS FOR ₦2,000 &rarr;</a>
+            <span class="bonus2-cta-sub">Pay <strong class="P nums">₦2,000</strong> once. Both bonuses are yours free.</span>
           </div>
         </div>
       </article>
