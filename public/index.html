@@ -142,7 +142,7 @@
   box-sizing: border-box;
 }
 *, *:before, *:after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+html { scroll-behavior: smooth; scroll-padding-top: 86px; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--canvas);
@@ -150,6 +150,7 @@ body {
   font: 400 16px/1.65 var(--font-body);
   -webkit-font-smoothing: antialiased;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: clip;
 }
 h1, h2, h3, .btn, .logo, .nav a, .bar, label {
   font-family: var(--font-display);
@@ -256,6 +257,11 @@ section { padding: 72px 0; }
   transition: background 0.15s ease, transform 0.15s ease;
 }
 .header-cta:hover { background: #1E293B; transform: translateY(-1px); }
+@media (max-width: 420px) {
+  .header-inner { gap: 12px; height: 58px; }
+  .logo { font-size: 15.5px; }
+  .header-cta { padding: 9px 12px; font-size: 11.5px; min-height: 36px; }
+}
 
 /* BUTTONS */
 .btn {
@@ -477,20 +483,15 @@ mark {
   .flyer-head { margin-bottom: 10px; }
   .flyer-trio {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 0 0 14px;
+    gap: 18px;
+    padding: 0 4px 12px;
+    max-width: 440px;
   }
   .flyer-book-frame {
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
-    box-shadow: 0 8px 24px rgba(10, 16, 29, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(10, 16, 29, 0.14);
   }
-  .flyer-book.is-main .flyer-book-frame {
-    border-left: 0;
-    border-right: 0;
-  }
-  .flyer-book-label { padding: 0 14px; }
+  .flyer-book-label { padding: 0 8px; }
   .flyer-caption { font-size: 12.5px; padding: 12px 14px 16px; }
   .flyer-caption a.flyer-cta-btn { width: 100%; }
 }
@@ -647,14 +648,15 @@ mark {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding: 8px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 14px;
   color: #CBD5E1;
 }
 .offer-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.offer-row strong { color: #FFFFFF; text-align: right; }
+.offer-row strong { color: #FFFFFF; text-align: right; overflow-wrap: anywhere; }
 .offer-row .gold-txt { color: var(--gold); font-weight: 800; }
 .offer-row.total-row {
   padding-top: 12px;
@@ -1378,9 +1380,9 @@ mark {
   .bonus2-sec { padding: 40px 0; overflow-x: hidden; }
 }
 @media (max-width: 640px) {
-  .bonus2-card { padding: 0 0 24px; border-left: 0; border-right: 0; border-radius: 0; margin: 0 -18px; }
-  .bonus2-cover { border-radius: 0; border-left: 0; border-right: 0; box-shadow: 0 12px 28px rgba(10, 16, 29, 0.18); }
-  .bonus2-body { padding: 0 18px; }
+  .bonus2-card { padding: 0 0 22px; border-radius: 14px; border: 2px solid rgba(212, 160, 23, 0.78); overflow: hidden; margin: 0 auto; }
+  .bonus2-cover { border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: 0 10px 24px rgba(10, 16, 29, 0.14); }
+  .bonus2-body { padding: 0 16px; }
 }
 
 /* BOOK PREVIEW SECTION (REAL COVERS & ACTUAL CHAPTER STRUCTURE) */
@@ -1634,7 +1636,8 @@ mark {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1671,6 +1674,9 @@ mark {
   border-radius: 8px;
   min-height: 46px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+@media (max-width: 640px) {
+  .field input { font-size: 16px; }
 }
 .field input:focus {
   border-color: var(--ink);
@@ -1748,7 +1754,7 @@ mark {
 }
 .bank-row:last-child { border-bottom: 0; }
 .bank-row span { color: var(--muted); font-size: 13.5px; }
-.bank-row strong { color: var(--ink); }
+.bank-row strong { color: var(--ink); overflow-wrap: anywhere; }
 .copy-btn {
   background: var(--ink);
   color: #FFFFFF;
@@ -1983,6 +1989,10 @@ footer {
 @media (max-width: 640px) {
   .offer-top-bar { padding: 12px 0; }
   .offer-top-cta { width: 100%; padding: 12px 14px; font-size: 12.5px; }
+  .ny-timer { gap: 8px; padding: 6px 11px; }
+  .ny-box { min-width: 38px; padding: 4px 5px 3px; }
+  .ny-box b { font-size: 16px; }
+  .ny-sep { font-size: 16px; }
 }
 
 /* UPPER FULL-SCREEN FREE BONUS #2 SHOWCASE (BRIGHT STUDIO, ZERO BLACK SCREEN) */
@@ -2484,8 +2494,8 @@ footer {
             <span class="now P">₦2,000</span>
             <span class="save-text" style="color:var(--body)">ALL 3 EBOOKS TODAY (MAIN GUIDE + 2 FREE BONUSES)</span>
           </div>
-          <a href="#buy" class="btn" data-cta="hero">YES, SEND ME ALL 3 EBOOKS FOR ₦2,000</a>
-          <p class="hero-note">Pay once via bank transfer. Your files arrive straight in your email after confirmation.</p>
+          <a href="#buy" class="btn" data-cta="hero">GET ALL 3 EBOOKS FOR ₦2,000</a>
+          <p class="hero-note">One-time bank transfer. All three PDF ebooks are sent to your email after confirmation.</p>
         </div>
       </div>
 
@@ -2786,9 +2796,9 @@ footer {
         <p style="color:#CBD5E1;font-size:15px;max-width:46ch;margin-top:16px">Think about what one single good client pays you. Investing <span class="P nums">₦2,000</span> once to sharpen how you attract, win, and price your work is an easy call.</p>
 
         <div class="urgency-note">
-          <h3>DON'T PUT THIS OFF UNTIL NEXT MONTH.</h3>
-          <p>You can close this page and go right back to posting, hoping, and chasing ghost buyers. Or you can grab all three guides tonight for less than the price of a lunch plate and start doing things differently.</p>
-          <p>This New Year Discount Bonus won't stay open long. Grab your copy while it's still <span class="P nums">₦2,000</span>.</p>
+          <h3>NO PRESSURE. TAKE YOUR TIME.</h3>
+          <p>Whenever you feel ready to explore a calmer, clearer way to present your value and attract better clients, all three practical guides are here for one simple payment of <span class="P nums">₦2,000</span>.</p>
+          <p>Fill out the short form on the right to view the bank transfer details. Your ebooks are sent straight to your email once payment is confirmed.</p>
         </div>
       </div>
 
@@ -2796,10 +2806,10 @@ footer {
       <div class="order-card">
         <div id="buyerFormWrap">
           <h3>Enter your details to proceed</h3>
-          <p class="order-sub">We use these details to create your order reference and deliver both ebooks after payment confirmation.</p>
+          <p class="order-sub">We use these details to reserve your order reference, save your inquiry, and deliver all three ebooks after payment confirmation.</p>
 
           <div class="order-mini">
-            <span><strong>Two-Ebook Bundle</strong> (Buy 1, Get 1 Free)</span>
+            <span><strong>3-Ebook Bundle</strong> (2 Free Bonuses · No Extra Charge)</span>
             <span class="nums"><strong><span class="P">₦2,000</span></strong></span>
           </div>
 
@@ -2829,7 +2839,7 @@ footer {
             <div class="field-err" id="errForm"></div>
 
             <button type="submit" class="btn btn-full" id="btnSubmitBuyer">
-              GET BOTH EBOOKS FOR <span class="P nums">₦2,000</span>
+              GET ALL 3 EBOOKS FOR <span class="P nums">₦2,000</span>
             </button>
           </form>
 
@@ -2880,7 +2890,7 @@ footer {
           </div>
 
           <a href="/payment-status" class="unlocked-status-link" id="inlineStatusLink">Already paid? Check your order status</a>
-          <p class="form-lock-note">Use your Order Reference as the transfer remark. Both ebooks are delivered after payment is verified.</p>
+          <p class="form-lock-note">Use your Order Reference as the transfer remark. All three ebooks are delivered after payment is verified.</p>
           <div style="text-align:center">
             <button type="button" class="edit-details-link" id="btnEditDetails">Edit my details</button>
           </div>
@@ -2905,10 +2915,10 @@ footer {
     <div class="wrap final-cta-inner">
       <div>
         <h2>STOP CHASING. START ATTRACTING BUYERS WHO VALUE YOUR WORK.</h2>
-        <p class="final-cta-sub">You're literally one <strong style="color:#FFFFFF" class="P nums">₦2,000</strong> decision away from all three guides: <strong style="color:#FFFFFF">STOP CHASING CLIENTS</strong>, <strong style="color:#FFFFFF">STOP BEGGING FOR SALES!</strong>, and <strong style="color:#FFFFFF">HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong>. Don't miss the New Year Discount Bonus before the timer runs out.</p>
+        <p class="final-cta-sub">Everything is ready whenever you are. One payment of <strong style="color:#FFFFFF" class="P nums">₦2,000</strong> gives you <strong style="color:#FFFFFF">STOP CHASING CLIENTS</strong>, <strong style="color:#FFFFFF">STOP BEGGING FOR SALES!</strong>, and <strong style="color:#FFFFFF">HOW TO BECOME A DAILY INCOME EARNER IN 2027</strong>, sent to your email once payment is confirmed.</p>
       </div>
       <div class="final-cta-actions">
-        <a href="#buy" class="btn" data-cta="final">YES, CLAIM MY 3 EBOOKS NOW</a>
+        <a href="#buy" class="btn" data-cta="final">GET ALL 3 EBOOKS FOR ₦2,000</a>
         <p class="final-reassure">Pay once. Direct bank transfer. Friendly WhatsApp support.</p>
       </div>
     </div>
@@ -3029,15 +3039,15 @@ function applyBonus2OfferCopy(){
     mini.innerHTML = '<span><strong>3-Ebook Package</strong> (2 Free Bonuses · No Extra Charge)</span><span class="nums"><strong><span class="P">' + fmt(CFG.price || 2000) + '</span></strong></span>';
   }
   var buyLead = buySec.querySelector(".buy-grid > div > p[style*='max-width:46ch']");
-  if (buyLead) buyLead.textContent = "Think about what one single good client pays you. Paying " + fmt(CFG.price || 2000) + " once to sharpen how you attract, win, and price your work is an easy call.";
+  if (buyLead) buyLead.textContent = "If even one idea inside helps you attract a better client or price your work with more confidence, this " + fmt(CFG.price || 2000) + " bundle is well worth reading.";
   var submitBtn = $("btnSubmitBuyer");
   if (submitBtn && !submitBtn.disabled) {
-    submitBtn.innerHTML = 'SEND ME ALL 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+    submitBtn.innerHTML = 'GET ALL 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
   }
   var finalBtn = document.querySelector('#final-cta [data-cta="final"]');
-  if (finalBtn) finalBtn.textContent = "YES, CLAIM MY 3 EBOOKS NOW";
+  if (finalBtn) finalBtn.textContent = "GET ALL 3 EBOOKS FOR " + fmt(CFG.price || 2000);
   var stickyBtn = document.querySelector('#st [data-cta="sticky"]');
-  if (stickyBtn) stickyBtn.innerHTML = 'CLAIM 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
+  if (stickyBtn) stickyBtn.innerHTML = 'GET 3 EBOOKS FOR <span class="P nums">' + fmt(CFG.price || 2000) + '</span>';
   var hdrBtn = document.querySelector('.header-cta');
   if (hdrBtn) hdrBtn.textContent = "GET 3 EBOOKS";
 }
@@ -3712,7 +3722,7 @@ if ($("buyerForm")) {
     if (fullName.length < 2) { $("errFirst").textContent = "Enter your full name."; ok = false; }
     if (!/^\+?\d{8,18}$/.test(phone)) { $("errPhone").textContent = "Enter a valid phone or WhatsApp number."; ok = false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("errEmail").textContent = "Enter a valid email address."; ok = false; }
-    if (!consent) { $("errForm").textContent = "Please tick the box above so we can deliver both ebooks."; ok = false; }
+    if (!consent) { $("errForm").textContent = "Please tick the box above so we can deliver all three ebooks."; ok = false; }
     if (!ok) return;
 
     var btn = $("btnSubmitBuyer");

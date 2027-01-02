@@ -13,6 +13,7 @@ const isVercel = !!(process.env.VERCEL || process.env.VERCEL_ENV || process.env.
 const PORT = 3000;
 const HOST = "0.0.0.0";
 let FILE = E.DATA_FILE || (isVercel ? "/tmp/scc_data.json" : path.join(__dirname, "data.json"));
+let LEADS_CSV_FILE = E.LEADS_CSV_FILE || (isVercel ? "/tmp/scc_leads.csv" : path.join(path.dirname(FILE), "leads.csv"));
 const PRICE = 2000;
 
 // Admin authentication - strictly clarityofficial85@gmail.com
@@ -112,6 +113,82 @@ const flush = () => {
     }
   }
 };
+
+// RFC-4180 CSV cell formatter with formula-injection neutralization (=, +, -, @, tab, CR)
+const csvCell = v => {
+  let s = v == null ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+
+const fmtCsvSecs = s => {
+  if (!s) return "0s";
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return mins > 0 ? `${mins}m ${rem}s` : `${rem}s`;
+};
+
+const LEADS_CSV_HEADERS = [
+  "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Registered At", "Lead Status", "Order Payment Status", "WhatsApp Contacted", "Purchase Intention", "Intention Selected At",
+  "Consent Status", "Consent At", "Device", "Source", "First Source",
+  "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Meta Click ID (fbclid)", "Landing Page",
+  "Referrer", "Time on Page (Seconds)", "Time on Page (Formatted)",
+  "First Visit", "Last Visit", "Created At", "Order ID", "Notes"
+];
+
+const buildLeadsCsvContent = () => {
+  const rows = (db.leads || []).map(l => {
+    const secs = l.time_on_page || 0;
+    const sp = splitName(l.name);
+    const regAt = l.registered_at || l.created;
+    const linkedOrder = (db.orders || []).find(o => (l.order_id && o.id === l.order_id) || (l.email && o.email === l.email));
+    return [
+      l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone,
+      regAt ? new Date(regAt).toISOString() : "",
+      l.status || "NEW", linkedOrder ? linkedOrder.status : "NO_ORDER",
+      (linkedOrder && linkedOrder.wa) ? "YES" : "NO",
+      l.intent || "NONE",
+      l.intent_at ? new Date(l.intent_at).toISOString() : "",
+      l.consent === false ? "NO" : "YES",
+      l.consent_at ? new Date(l.consent_at).toISOString() : "",
+      l.dev || "",
+      l.src || "direct", l.fsrc || "direct",
+      l.utm_campaign || "", l.utm_medium || "", l.utm_content || "", l.utm_term || "", l.fbclid || "", l.landing || "/",
+      l.referrer || "", secs, fmtCsvSecs(secs),
+      l.first_visit ? new Date(l.first_visit).toISOString() : "",
+      l.last_visit ? new Date(l.last_visit).toISOString() : "",
+      l.created ? new Date(l.created).toISOString() : "",
+      l.order_id || (linkedOrder ? linkedOrder.id : ""), l.notes || ""
+    ].map(csvCell).join(",");
+  });
+  return "\uFEFF" + [LEADS_CSV_HEADERS.map(csvCell).join(",")].concat(rows).join("\n");
+};
+
+const syncLeadsCsv = () => {
+  const csv = buildLeadsCsvContent();
+  try {
+    fs.mkdirSync(path.dirname(LEADS_CSV_FILE), { recursive: true });
+    fs.writeFileSync(LEADS_CSV_FILE + ".tmp", csv, "utf8");
+    fs.renameSync(LEADS_CSV_FILE + ".tmp", LEADS_CSV_FILE);
+  } catch (e) {
+    if (LEADS_CSV_FILE !== "/tmp/scc_leads.csv") {
+      try {
+        LEADS_CSV_FILE = "/tmp/scc_leads.csv";
+        fs.writeFileSync(LEADS_CSV_FILE + ".tmp", csv, "utf8");
+        fs.renameSync(LEADS_CSV_FILE + ".tmp", LEADS_CSV_FILE);
+      } catch (err2) {
+        console.error("Leads CSV fallback save failed:", err2.message);
+      }
+    } else {
+      console.error("Leads CSV save failed:", e.message);
+    }
+  }
+};
+
+// Keep leads.csv initialized on startup so records are always ready
+try {
+  if (!fs.existsSync(LEADS_CSV_FILE)) syncLeadsCsv();
+} catch {}
 
 process.on("SIGTERM", () => { flush(); process.exit(0); });
 process.on("SIGINT", () => { flush(); process.exit(0); });
@@ -267,8 +344,8 @@ const renderTopOfferBar = () => {
   <div class="wrap offer-top-inner">
     <div class="offer-top-copy">
       <div class="ny-badge">NEW YEAR DISCOUNT BONUS</div>
-      <div class="offer-top-headline">Get All 3 Ebooks Today for Just <span class="P nums">₦2,000</span></div>
-      <p class="offer-top-sub">Buy <strong>STOP CHASING CLIENTS</strong> right now and get both bonus ebooks free before this offer closes.</p>
+      <div class="offer-top-headline">All 3 Business Ebooks for <span class="P nums">₦2,000</span> One-Time</div>
+      <p class="offer-top-sub">Purchase <strong>STOP CHASING CLIENTS</strong> and receive both companion bonus ebooks free during this New Year offer.</p>
     </div>
     <div class="ny-timer" id="nyCountdown" aria-label="Offer countdown timer">
       <span class="ny-timer-label">Offer ends in</span>
@@ -280,7 +357,7 @@ const renderTopOfferBar = () => {
         <span class="ny-box"><b id="nyS">23</b><small>SEC</small></span>
       </div>
     </div>
-    <a href="#buy" class="offer-top-cta" data-cta="top_announcement">CLAIM MY ₦2,000 BUNDLE &rarr;</a>
+    <a href="#buy" class="offer-top-cta" data-cta="top_announcement">VIEW THE ₦2,000 BUNDLE &rarr;</a>
   </div>
 </div>`;
 };
@@ -969,6 +1046,7 @@ const handler = async (req, res) => {
       }
 
       flush();
+      syncLeadsCsv();
       const publicLead = Object.assign({}, lead);
       delete publicLead.oai_capi_error;
       return send(res, 200, { ok: true, lead_id: lead.id, lead: publicLead });
@@ -1006,6 +1084,7 @@ const handler = async (req, res) => {
       if (db.events.length > 5e4) db.events.shift();
 
       flush();
+      syncLeadsCsv();
       return send(res, 200, { ok: true, lead_id: leadId, intent: b.intent });
     }
 
@@ -1315,6 +1394,7 @@ const handler = async (req, res) => {
       if (!newOrder.lead_id && lead && lead.id) newOrder.lead_id = lead.id;
 
       flush();
+      syncLeadsCsv();
       return send(res, 200, { ref: id });
     }
 
@@ -1330,6 +1410,7 @@ const handler = async (req, res) => {
         const l = db.leads.find(x => x.order_id === o.id || x.email === o.email);
         if (l && l.status === "NEW") l.status = "PAYMENT_PENDING";
         flush();
+        syncLeadsCsv();
       }
       return send(res, 200, { ok: 1 });
     }
@@ -1424,17 +1505,6 @@ const handler = async (req, res) => {
           "Created At", "Payment Confirmed At", "Purchase Event ID", "CAPI Status", "CAPI Sent At", "Source", "First Source", "Campaign", "Ad/Content", "Medium", "Term", "Meta Click ID (fbclid)",
           "Time on Page (Seconds)", "Time on Page (Formatted)", "WhatsApp Status", "Device", "Notes"
         ];
-        const q = v => {
-          v = v == null ? "" : String(v);
-          if (/^[=+\-@]/.test(v)) v = "'" + v;
-          return '"' + v.replace(/"/g, '""') + '"';
-        };
-        const fmtSecs = s => {
-          if (!s) return "0s";
-          const m = Math.floor(s / 60);
-          const rem = s % 60;
-          return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
-        };
         const rows = (db.orders || []).map(o => {
           const secs = o.time_on_page || 0;
           const sp = splitName(o.name);
@@ -1449,66 +1519,27 @@ const handler = async (req, res) => {
             o.purchase_event_id || "", o.capi_status || "NOT_TRIGGERED",
             o.capi_sent_at ? new Date(o.capi_sent_at).toISOString() : "",
             o.src, o.fsrc, o.camp, o.content, o.medium, o.term, o.fbclid || "",
-            secs, fmtSecs(secs),
+            secs, fmtCsvSecs(secs),
             o.wa ? "CLICKED" : "NO", o.dev || "", o.notes || ""
-          ].map(q).join(",");
+          ].map(csvCell).join(",");
         });
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": "attachment; filename=orders.csv"
+          "Content-Disposition": 'attachment; filename="orders.csv"',
+          "Cache-Control": "no-store"
         });
-        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
+        return res.end("\uFEFF" + [headers.map(csvCell).join(",")].concat(rows).join("\n"));
       }
 
-      // Leads CSV Export (Excel-ready UTF-8 BOM)
+      // Leads CSV Export (Excel-ready UTF-8 BOM, synced with on-disk leads.csv)
       if (m === "GET" && u === "/api/admin/export-leads.csv") {
-        const headers = [
-          "Lead ID", "First Name", "Last Name", "Name", "Email", "Phone", "Registered At", "Lead Status", "Order Payment Status", "WhatsApp Contacted", "Purchase Intention", "Intention Selected At",
-          "Consent Status", "Consent At", "Device", "Source", "First Source",
-          "UTM Campaign", "UTM Medium", "UTM Content", "UTM Term", "Meta Click ID (fbclid)", "Landing Page",
-          "Referrer", "Time on Page (Seconds)", "Time on Page (Formatted)",
-          "First Visit", "Last Visit", "Created At", "Order ID", "Notes"
-        ];
-        const q = v => {
-          v = v == null ? "" : String(v);
-          if (/^[=+\-@]/.test(v)) v = "'" + v;
-          return '"' + v.replace(/"/g, '""') + '"';
-        };
-        const fmtSecs = s => {
-          if (!s) return "0s";
-          const m = Math.floor(s / 60);
-          const rem = s % 60;
-          return m > 0 ? `${m}m ${rem}s` : `${rem}s`;
-        };
-        const rows = (db.leads || []).map(l => {
-          const secs = l.time_on_page || 0;
-          const sp = splitName(l.name);
-          const regAt = l.registered_at || l.created;
-          const linkedOrder = (db.orders || []).find(o => (l.order_id && o.id === l.order_id) || (l.email && o.email === l.email));
-          return [
-            l.id, l.first_name || sp.first, l.last_name || sp.last, l.name, l.email, l.phone,
-            regAt ? new Date(regAt).toISOString() : "",
-            l.status, linkedOrder ? linkedOrder.status : "NO_ORDER",
-            (linkedOrder && linkedOrder.wa) ? "YES" : "NO",
-            l.intent || "NONE",
-            l.intent_at ? new Date(l.intent_at).toISOString() : "",
-            l.consent ? "YES" : "NO",
-            l.consent_at ? new Date(l.consent_at).toISOString() : "",
-            l.dev || "",
-            l.src, l.fsrc,
-            l.utm_campaign, l.utm_medium, l.utm_content, l.utm_term, l.fbclid || "", l.landing,
-            l.referrer, secs, fmtSecs(secs),
-            l.first_visit ? new Date(l.first_visit).toISOString() : "",
-            l.last_visit ? new Date(l.last_visit).toISOString() : "",
-            l.created ? new Date(l.created).toISOString() : "",
-            l.order_id || (linkedOrder ? linkedOrder.id : ""), l.notes || ""
-          ].map(q).join(",");
-        });
+        syncLeadsCsv();
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": "attachment; filename=leads.csv"
+          "Content-Disposition": 'attachment; filename="leads.csv"',
+          "Cache-Control": "no-store"
         });
-        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
+        return res.end(buildLeadsCsvContent());
       }
 
       // Website Activity & Section Tracking CSV Export (Excel-ready UTF-8 BOM)
@@ -1518,22 +1549,18 @@ const handler = async (req, res) => {
           "Source", "Medium", "Campaign", "Content", "Term", "Meta Click ID (fbclid)",
           "Device", "Time on Page (Seconds)"
         ];
-        const q = v => {
-          v = v == null ? "" : String(v);
-          if (/^[=+\-@]/.test(v)) v = "'" + v;
-          return '"' + v.replace(/"/g, '""') + '"';
-        };
         const rows = (db.events || []).slice().reverse().map(e => [
           e.t ? new Date(e.t).toISOString() : "",
           e.n || "", e.section || "", e.label || "", e.depth || "",
           e.src || "direct", e.medium || "", e.camp || "", e.content || "", e.term || "", e.fbclid || "",
           e.dev || "", e.duration || 0
-        ].map(q).join(","));
+        ].map(csvCell).join(","));
         res.writeHead(200, {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": "attachment; filename=website-activity.csv"
+          "Content-Disposition": 'attachment; filename="website-activity.csv"',
+          "Cache-Control": "no-store"
         });
-        return res.end("\uFEFF" + [headers.map(q).join(",")].concat(rows).join("\n"));
+        return res.end("\uFEFF" + [headers.map(csvCell).join(",")].concat(rows).join("\n"));
       }
 
       // Safely retry Meta CAPI Purchase event without duplicating order or event_id
@@ -1593,6 +1620,7 @@ const handler = async (req, res) => {
         }
 
         flush();
+        syncLeadsCsv();
         return send(res, 200, { ok: 1, order: o, capi: capiResult });
       }
 
@@ -1609,6 +1637,7 @@ const handler = async (req, res) => {
         if (b.notes !== undefined) l.notes = clip(b.notes, 500);
         l.updated = Date.now();
         flush();
+        syncLeadsCsv();
         return send(res, 200, { ok: 1, lead: l });
       }
 
@@ -1656,6 +1685,7 @@ const handler = async (req, res) => {
           }
         }
         flush();
+        syncLeadsCsv();
         return send(res, 200, { ok: 1, deleted_id: removed.id, removed_unpaid_orders: removedUnpaidOrders });
       }
     }
